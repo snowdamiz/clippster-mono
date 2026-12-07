@@ -6,6 +6,7 @@ import { previewDiag } from '../lib/preview-stall-diagnostics';
 const SLOW_DECODE_WARN_MS = 40;
 
 interface VideoSinkData {
+  file: File;
   input: Input;
   sink: CanvasSink;
   iterator: AsyncGenerator<WrappedCanvas, void, unknown> | null;
@@ -777,10 +778,18 @@ export class VideoCache {
     }
   }
   private async ensureSink({ sinkKey, file }: { sinkKey: string; file: File }): Promise<void> {
-    if (this.sinks.has(sinkKey)) return;
+    const existing = this.sinks.get(sinkKey);
+    if (existing) {
+      if (existing.file === file) return;
+      this.clearVideo({ sinkKey });
+    }
 
     if (this.initPromises.has(sinkKey)) {
       await this.initPromises.get(sinkKey);
+      const initialized = this.sinks.get(sinkKey);
+      if (initialized && initialized.file !== file) {
+        await this.ensureSink({ sinkKey, file });
+      }
       return;
     }
 
@@ -835,6 +844,7 @@ export class VideoCache {
         return;
       }
       this.sinks.set(sinkKey, {
+        file,
         input,
         sink,
         iterator: null,

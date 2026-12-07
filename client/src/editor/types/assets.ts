@@ -5,6 +5,8 @@ export type MediaType = "image" | "video" | "audio";
 export interface MediaAsset
 	extends Omit<MediaAssetData, "size" | "lastModified"> {
 	file: File;
+	/** Runtime-only AVC compatibility copy for browser decoding; file/filePath stay original. */
+	videoDecodeFile?: File;
 	url?: string;
 	filePath?: string;
 	/** False when only metadata/path is loaded; hydrate before decode. */
