@@ -194,7 +194,7 @@ export function buildScene(params: BuildSceneParams) {
 					decodeKey: continuousVideoDecodeKeys.get(videoEl.id),
 					prewarmBeforeStart: coldStartElementIds.has(videoEl.id),
 					url: mediaAsset.url ?? "",
-					file: mediaAsset.file,
+					file: mediaAsset.videoDecodeFile ?? mediaAsset.file,
 					duration: videoEl.duration,
 					timeOffset: videoEl.startTime,
 					trimStart: videoEl.trimStart,

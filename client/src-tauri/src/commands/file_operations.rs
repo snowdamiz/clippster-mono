@@ -462,6 +462,21 @@ pub async fn generate_proxy_file(
 
         args.extend(["-c:v".to_string(), encoder.to_string()]);
         args.extend(encoder_args);
+        if codec == "h264_compat" {
+            // Full-resolution browser compatibility copies need not be all-intra.
+            // Short GOPs keep seeks quick without the enormous 4K proxy files
+            // produced by ultrafast/GOP=1. Disable B-frames for predictable decode.
+            args.extend([
+                "-preset".to_string(),
+                "veryfast".to_string(),
+                "-g".to_string(),
+                "30".to_string(),
+                "-bf".to_string(),
+                "0".to_string(),
+                "-keyint_min".to_string(),
+                "30".to_string(),
+            ]);
+        }
     }
 
     args.extend([

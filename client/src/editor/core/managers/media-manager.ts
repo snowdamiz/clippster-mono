@@ -8,6 +8,7 @@ import { hasMediaId } from "../../lib/timeline/element-utils";
 import { healOrphanVideoMediaReferences } from "../../lib/timeline/heal-orphan-video-media";
 import { waveformService } from "@/services/waveformService";
 import { fileNameFromPathOrName } from "@/utils/fsNames";
+import { prepareCompatibleVideo } from "../../lib/media/compatible-video";
 
 export class MediaManager {
 	private static readonly MAX_UNUSED_HYDRATED_ASSETS = 4;
@@ -47,6 +48,7 @@ export class MediaManager {
 			delete newAsset.alreadyResolvedFilePath;
 			delete newAsset.importFileSizeBytes;
 			delete newAsset.importFileLastModifiedMs;
+			Object.assign(newAsset, await prepareCompatibleVideo(newAsset));
 			this.notify();
 
 			// Pre-load waveform for video/audio assets so it's ready when added to timeline.
@@ -126,7 +128,11 @@ export class MediaManager {
 				projectId,
 				hydrateIds,
 			});
-			this.assets = mediaAssets;
+			const preparedAssets: MediaAsset[] = [];
+			for (const asset of mediaAssets) {
+				preparedAssets.push(await prepareCompatibleVideo(asset));
+			}
+			this.assets = preparedAssets;
 			// Run before notify(): listeners (audio) call collectAudioClips immediately and need
 			// orphan mediaId aliases / timeline rewires applied first — project-manager heal was too late.
 			healOrphanVideoMediaReferences({ editor: this.editor, projectId });
@@ -151,6 +157,7 @@ export class MediaManager {
 		if (existing) return existing;
 
 		const hydration = storageService.hydrateMediaAsset({ asset })
+			.then(prepareCompatibleVideo)
 			.then((hydrated) => {
 				const index = this.assets.findIndex((item) => item.id === id);
 				if (index >= 0) {
@@ -297,6 +304,7 @@ export class MediaManager {
 					lastModified: asset.file.lastModified,
 				}),
 				url: undefined,
+				videoDecodeFile: undefined,
 				isHydrated: false,
 			};
 		});

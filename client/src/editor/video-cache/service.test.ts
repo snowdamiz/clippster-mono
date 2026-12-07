@@ -57,6 +57,24 @@ describe("video cache catch-up policy", () => {
 });
 
 describe("bounded preview frames", () => {
+	it("replaces a decoder when a compatibility file arrives for the same clip", async () => {
+		const cache = new VideoCache();
+		const original = new File(["hevc"], "original.mp4");
+		const compatible = new File(["avc"], "compatible.mp4");
+		const dispose = vi.fn();
+		const internals = cache as unknown as {
+			sinks: Map<string, unknown>;
+			ensureSink(args: { sinkKey: string; file: File }): Promise<void>;
+			initializeSink(args: { sinkKey: string; file: File }): Promise<void>;
+		};
+		internals.sinks.set("clip", { file: original, input: { dispose }, iterator: null });
+		const initialize = vi.spyOn(internals, "initializeSink").mockResolvedValue();
+		await internals.ensureSink({ sinkKey: "clip", file: original });
+		expect(initialize).not.toHaveBeenCalled();
+		await internals.ensureSink({ sinkKey: "clip", file: compatible });
+		expect(dispose).toHaveBeenCalledOnce();
+		expect(initialize).toHaveBeenCalledWith(expect.objectContaining({ file: compatible }));
+	});
 	afterEach(() => {
 		vi.unstubAllGlobals();
 	});
