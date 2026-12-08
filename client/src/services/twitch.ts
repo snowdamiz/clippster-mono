@@ -25,11 +25,6 @@ export interface TwitchVod {
 }
 
 /**
- * Extract channel name from a Twitch URL
- */
-
-
-/**
  * Check if a Twitch channel is currently live
  * Uses Twitch's public GQL endpoint (no API key needed)
  */
@@ -40,9 +35,7 @@ export async function checkTwitchLivestream(channel: string): Promise<TwitchLive
     return JSON.parse(result);
   } catch (error: unknown) {
     console.error('[Twitch] Failed to check live status:', error);
-    return {
-      isLive: false,
-    };
+    throw error;
   }
 }
 

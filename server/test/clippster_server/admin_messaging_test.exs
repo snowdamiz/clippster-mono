@@ -148,8 +148,8 @@ defmodule ClippsterServer.AdminMessagingTest do
       assert updated.failed_count == 0
 
       assert_email_sent(fn email ->
-        assert recipient_email?(email, "retry@example.com")
         refute recipient_email?(email, "sent@example.com")
+        assert recipient_email?(email, "retry@example.com")
       end)
     end
 

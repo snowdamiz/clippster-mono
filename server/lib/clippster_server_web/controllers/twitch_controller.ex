@@ -19,7 +19,6 @@ defmodule ClippsterServerWeb.TwitchController do
         user(login: "#{String.downcase(channel_name)}") {
           id
           login
-          displayName
           profileImageURL(width: 300)
           description
           stream {
@@ -46,7 +45,7 @@ defmodule ClippsterServerWeb.TwitchController do
         # Extract user data from GraphQL response
         user = get_in(body, ["data", "user"])
 
-        if user do
+        if is_map(user) and not Map.has_key?(body, "errors") do
           stream = user["stream"]
           is_live = stream != nil
 
@@ -54,7 +53,7 @@ defmodule ClippsterServerWeb.TwitchController do
             isLive: is_live,
             channelId: user["id"],
             channelName: user["login"],
-            displayName: user["displayName"],
+            displayName: user["login"],
             profileImageUrl: user["profileImageURL"],
             streamTitle: stream && stream["title"],
             viewerCount: stream && stream["viewersCount"],
@@ -64,12 +63,18 @@ defmodule ClippsterServerWeb.TwitchController do
 
           json(conn, response)
         else
-          # User not found
-          json(conn, %{
-            isLive: false,
-            channelName: channel_name,
-            error: "Channel not found"
-          })
+          Logger.warning(
+            "Twitch returned no valid channel data for #{channel_name}: #{inspect(body)}"
+          )
+
+          if retries_left > 1 do
+            Process.sleep(500 * (4 - retries_left))
+            do_get_channel_with_retry(conn, channel_name, retries_left - 1)
+          else
+            conn
+            |> put_status(:bad_gateway)
+            |> json(%{error: "Twitch live status is unavailable"})
+          end
         end
 
       {:ok, %Req.Response{status: status, body: _body}} when status >= 500 and retries_left > 1 ->

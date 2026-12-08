@@ -253,7 +253,7 @@ async function fetchTwitchLiveStatus(channelName: string): Promise<LiveStatus> {
     };
   } catch (error) {
     console.warn('[LiveMonitor] Failed to check Twitch live status', error);
-    return { isLive: false };
+    throw error;
   }
 }
 
@@ -2736,15 +2736,25 @@ export async function initGlobalLiveStatusPolling(): Promise<void> {
           const wasLive = Boolean(record.is_currently_live);
 
           // Check live status with a 10s timeout per streamer
-          const status = await Promise.race([
-            fetchLiveStatus(
-              record.mint_id,
-              (record.platform as SupportedLivestreamPlatform) || 'PumpFun'
-            ),
-            new Promise<LiveStatus>((resolve) =>
-              setTimeout(() => resolve({ isLive: false }), 10_000)
-            ),
-          ]);
+          let status: LiveStatus;
+          try {
+            status = await Promise.race([
+              fetchLiveStatus(
+                record.mint_id,
+                (record.platform as SupportedLivestreamPlatform) || 'PumpFun'
+              ),
+              new Promise<LiveStatus>((_resolve, reject) =>
+                setTimeout(() => reject(new Error('Live status check timed out')), 10_000)
+              ),
+            ]);
+          } catch (error) {
+            console.warn('[GlobalLiveStatus] Live status unavailable for', record.mint_id, error);
+            await updateStreamer(record.id, {
+              is_currently_live: 0,
+              last_check_timestamp: null,
+            });
+            return;
+          }
 
           // Update database
           await updateStreamer(record.id, {

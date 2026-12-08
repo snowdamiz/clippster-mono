@@ -102,6 +102,7 @@ const TWITCH_CLIENT_ID: &str = "kimne78kx3ncx6brgo4mv6wki5h1ko";
 #[derive(Debug, Deserialize, Serialize)]
 pub struct TwitchGqlResponse {
     pub data: Option<TwitchGqlData>,
+    pub errors: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -171,6 +172,20 @@ pub struct TwitchVod {
 #[tauri::command]
 pub async fn check_twitch_livestream(channel: String) -> Result<String, String> {
     let channel_name = normalize_channel_name(&channel);
+    let mut last_error = String::new();
+    for attempt in 0..3 {
+        match request_twitch_live_status(&channel_name).await {
+            Ok(status) => return Ok(status),
+            Err(error) => last_error = error,
+        }
+        if attempt < 2 {
+            tokio::time::sleep(std::time::Duration::from_millis(500 * (attempt + 1))).await;
+        }
+    }
+    Err(last_error)
+}
+
+async fn request_twitch_live_status(channel_name: &str) -> Result<String, String> {
 
     // Use Twitch's public GQL endpoint (same as their website)
     let url = "https://gql.twitch.tv/gql";
@@ -182,7 +197,6 @@ pub async fn check_twitch_livestream(channel: String) -> Result<String, String> 
                 user(login: "{}") {{
                     id
                     login
-                    displayName
                     profileImageURL(width: 300)
                     description
                     stream {{
@@ -203,6 +217,7 @@ pub async fn check_twitch_livestream(channel: String) -> Result<String, String> 
         .post(url)
         .header("Client-Id", TWITCH_CLIENT_ID)
         .header("Content-Type", "application/json")
+        .timeout(std::time::Duration::from_secs(2))
         .json(&query)
         .send()
         .await
@@ -217,27 +232,37 @@ pub async fn check_twitch_livestream(channel: String) -> Result<String, String> 
         .await
         .map_err(|e| format!("Failed to read response: {}", e))?;
 
-    // Parse the response
+    parse_twitch_live_status(&body, channel_name)
+}
+
+fn parse_twitch_live_status(body: &str, channel_name: &str) -> Result<String, String> {
+    // Missing data is a failed lookup, not evidence that a channel is offline.
     let gql_response: TwitchGqlResponse = serde_json::from_str(&body).map_err(|e| {
         format!(
             "Failed to parse Twitch response: {} - Body: {}",
             e,
-            &body[..body.len().min(500)]
+            body.chars().take(500).collect::<String>()
         )
     })?;
 
     // Build the live status response
-    let user = gql_response.data.and_then(|d| d.user);
+    if let Some(errors) = gql_response.errors {
+        return Err(format!("Twitch live status query failed: {}", errors));
+    }
+    let user = gql_response
+        .data
+        .and_then(|d| d.user)
+        .ok_or_else(|| format!("Twitch returned no channel data for {}", channel_name))?;
 
-    let status = if let Some(user) = user {
+    let status = {
         let is_live = user.stream.is_some();
         let stream = user.stream.as_ref();
 
         TwitchLiveStatus {
             is_live,
             channel_id: user.id,
+            display_name: user.display_name.or_else(|| user.login.clone()),
             channel_name: user.login,
-            display_name: user.display_name,
             profile_image_url: user.profile_image_url,
             stream_title: stream.and_then(|s| s.title.clone()),
             viewer_count: stream.and_then(|s| s.viewers_count),
@@ -246,22 +271,37 @@ pub async fn check_twitch_livestream(channel: String) -> Result<String, String> 
                 .and_then(|g| g.name.clone()),
             started_at: stream.and_then(|s| s.created_at.clone()),
         }
-    } else {
-        // User not found
-        TwitchLiveStatus {
-            is_live: false,
-            channel_id: None,
-            channel_name: Some(channel_name),
-            display_name: None,
-            profile_image_url: None,
-            stream_title: None,
-            viewer_count: None,
-            game_name: None,
-            started_at: None,
-        }
     };
 
     Ok(serde_json::to_string(&status).unwrap())
+}
+
+#[cfg(test)]
+mod live_status_tests {
+    use super::parse_twitch_live_status;
+
+    #[test]
+    fn empty_or_error_responses_are_not_offline() {
+        for body in [
+            r#"{"data":{}}"#,
+            r#"{"data":null,"errors":[{"message":"unavailable"}]}"#,
+            r#"{"data":{"user":null}}"#,
+        ] {
+            assert!(parse_twitch_live_status(body, "example").is_err());
+        }
+    }
+
+    #[test]
+    fn distinguishes_live_streams_from_confirmed_offline_channels() {
+        for (stream, expected_live) in [(r#"{"id":"123","viewersCount":42}"#, true), ("null", false)] {
+            let body = format!(r#"{{"data":{{"user":{{"id":"1","login":"example","stream":{stream}}}}}}}"#);
+            let status: serde_json::Value = serde_json::from_str(
+                &parse_twitch_live_status(&body, "example").unwrap(),
+            ).unwrap();
+            assert_eq!(status["isLive"], expected_live);
+            assert_eq!(status["displayName"], "example");
+        }
+    }
 }
 
 /// Get VODs for a Twitch channel using yt-dlp

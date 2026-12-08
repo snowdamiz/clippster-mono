@@ -112,6 +112,18 @@
                     <Loader2 class="animate-spin" />
                     Checking
                   </Badge>
+                  <div v-else-if="streamer.liveStatusUnavailable" class="flex items-center gap-1">
+                    <Badge variant="neutral">Status unavailable</Badge>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Refresh live status"
+                      aria-label="Refresh live status"
+                      @click.stop="refreshLiveStatus(streamer)"
+                    >
+                      <RefreshCw />
+                    </Button>
+                  </div>
                   <Badge v-else-if="streamer.isLive" variant="live">
                     <span class="size-1.5 animate-pulse rounded-full bg-white" />
                     Live
@@ -495,6 +507,7 @@
     isLive?: boolean;
     viewerCount?: number;
     isCheckingLive?: boolean;
+    liveStatusUnavailable?: boolean;
     segmentDurationMinutes: number;
     hasTempRecording?: boolean;
     autoDvr?: boolean;
@@ -690,9 +703,6 @@
       }
 
       try {
-        // Use persisted database value to detect actual state changes
-        const wasLive = streamer.isCurrentlyLive;
-        
         const status = await fetchLiveStatus(streamer.mintId, streamer.platform);
         const idx = streamers.value.findIndex((s) => s.id === streamer.id);
         if (idx !== -1) {
@@ -702,6 +712,7 @@
             isCurrentlyLive: status.isLive,
             viewerCount: status.numParticipants,
             isCheckingLive: false,
+            liveStatusUnavailable: false,
           };
           
           // Persist live status to database
@@ -717,10 +728,7 @@
         }
       } catch (error) {
         console.error('[LiveClip] Failed to check live status for', streamer.mintId, error);
-        const idx = streamers.value.findIndex((s) => s.id === streamer.id);
-        if (idx !== -1) {
-          streamers.value[idx] = { ...streamers.value[idx], isCheckingLive: false };
-        }
+        await markLiveStatusUnavailable(streamer.id);
       }
     });
 
@@ -738,7 +746,6 @@
     }
 
     try {
-      const wasLive = streamer.isCurrentlyLive;
       const status = await fetchLiveStatus(streamer.mintId, streamer.platform);
       
       const updatedStreamer: Record<string, any> = {
@@ -747,6 +754,7 @@
         isCurrentlyLive: status.isLive,
         viewerCount: status.numParticipants,
         isCheckingLive: false,
+        liveStatusUnavailable: false,
       };
       // Update profile image if we got one and the streamer doesn't have one yet
       if (status.profileImageUrl && !streamer.profileImageUrl) {
@@ -770,10 +778,27 @@
       // The global monitoring composable handles toasts for other pages.
     } catch (error) {
       console.error('[LiveClip] Failed to check live status for', streamer.mintId, error);
-      if (showSpinner) {
-        streamers.value[index] = { ...streamers.value[index], isCheckingLive: false };
-      }
+      await markLiveStatusUnavailable(streamer.id);
     }
+  }
+
+  async function markLiveStatusUnavailable(streamerId: string) {
+    const index = streamers.value.findIndex((streamer) => streamer.id === streamerId);
+    if (index !== -1) {
+      streamers.value[index] = {
+        ...streamers.value[index],
+        isLive: false,
+        isCurrentlyLive: false,
+        viewerCount: undefined,
+        isCheckingLive: false,
+        liveStatusUnavailable: true,
+      };
+    }
+    // A missing successful-check timestamp distinguishes unknown from confirmed offline.
+    await updateMonitoredStreamer(streamerId, {
+      is_currently_live: false,
+      last_check_timestamp: null,
+    });
   }
 
   async function refreshLiveStatus(streamer: ExtendedStreamer) {
@@ -1133,6 +1158,8 @@
           platform,
           lastCheckTimestamp: record.last_check_timestamp,
           isCurrentlyLive: Boolean(record.is_currently_live),
+          isLive: record.last_check_timestamp != null && Boolean(record.is_currently_live),
+          liveStatusUnavailable: record.last_check_timestamp == null,
           currentSessionId: record.current_session_id,
           isDetecting: !!monitored,
           profileImageUrl: record.profile_image_url || undefined,

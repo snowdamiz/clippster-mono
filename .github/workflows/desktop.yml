@@ -47,6 +47,10 @@ jobs:
           node-version: ${{ steps.node.outputs.version }}
           cache: yarn
           cache-dependency-path: client/src-tauri/sidecars/hyperframes-renderer/yarn.lock
+      - name: Install FFmpeg for media tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg
       - run: yarn install --production --frozen-lockfile
       - run: yarn test
 
