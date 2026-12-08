@@ -9,6 +9,73 @@ defmodule ClippsterServerWeb.PostForMeAuthController do
   alias ClippsterServer.Social.PostForMeConnectionSync
   alias ClippsterServer.Social.PostForMeConnectionSession
   alias ClippsterServerWeb.OAuthCallbackTarget
+  alias ClippsterServer.Social.XConnection
+
+  def x_start(conn, %{"state" => state}) do
+    with true <- XConnection.enabled?(),
+         {:ok, session, verifier} <- XConnection.decode_state(state),
+         {:ok, url} <- XConnection.authorization_url(state, verifier) do
+      conn
+      |> put_resp_cookie(XConnection.cookie_name(session), XConnection.cookie_value(state),
+        http_only: true,
+        same_site: "Lax",
+        secure: conn.scheme == :https,
+        max_age: 900
+      )
+      |> redirect(external: url)
+    else
+      _ ->
+        render_html_result(
+          conn,
+          false,
+          "X connection expired or is unavailable. Please connect again."
+        )
+    end
+  end
+
+  def x_start(conn, _), do: render_html_result(conn, false, "Invalid X connection.")
+
+  def x_callback(conn, %{"state" => state} = params) do
+    conn = fetch_cookies(conn)
+
+    with true <- XConnection.enabled?(),
+         {:ok, session, verifier} <- XConnection.decode_state(state),
+         true <- conn.cookies[XConnection.cookie_name(session)] == XConnection.cookie_value(state) do
+      conn = delete_resp_cookie(conn, XConnection.cookie_name(session))
+
+      result =
+        case params do
+          %{"code" => code} when is_binary(code) and code != "" ->
+            XConnection.complete(session, code, verifier)
+
+          _ ->
+            {:error, "X authorization was cancelled. Please connect again."}
+        end
+
+      case result do
+        {:ok, synced} ->
+          respond_for_session(conn, synced, true, nil)
+
+        {:error, reason} ->
+          message = format_reason(reason)
+
+          case PostForMeConnectionSessions.fail_pending_x(session, message) do
+            {:ok, %{status: "synced"} = synced} -> respond_for_session(conn, synced, true, nil)
+            {:ok, failed} -> respond_for_session(conn, failed, false, message)
+            _ -> render_html_result(conn, false, message)
+          end
+      end
+    else
+      _ ->
+        render_html_result(
+          conn,
+          false,
+          "X verification failed or expired. Please connect again in the same browser."
+        )
+    end
+  end
+
+  def x_callback(conn, _), do: render_html_result(conn, false, "Invalid X connection state.")
 
   def callback(conn, params) do
     parsed = parse_callback_params(params)
@@ -31,23 +98,27 @@ defmodule ClippsterServerWeb.PostForMeAuthController do
         )
 
       %PostForMeConnectionSession{} = session ->
-        payload = build_callback_payload(parsed)
-
-        if parsed.success do
-          handle_successful_callback(conn, session, parsed, payload)
+        if session.platform == "x" and XConnection.enabled?() do
+          render_html_result(conn, false, "Complete X authorization to connect this account.")
         else
-          error_message = parsed.error || "Post For Me authentication failed"
+          payload = build_callback_payload(parsed)
 
-          failed_session =
-            case PostForMeConnectionSessions.mark_failed(session, error_message, %{
-                   callback_payload: payload,
-                   account_ids: parsed.account_ids
-                 }) do
-              {:ok, updated} -> updated
-              {:error, _} -> session
-            end
+          if parsed.success do
+            handle_successful_callback(conn, session, parsed, payload)
+          else
+            error_message = parsed.error || "Post For Me authentication failed"
 
-          respond_for_session(conn, failed_session, false, error_message)
+            failed_session =
+              case PostForMeConnectionSessions.mark_failed(session, error_message, %{
+                     callback_payload: payload,
+                     account_ids: parsed.account_ids
+                   }) do
+                {:ok, updated} -> updated
+                {:error, _} -> session
+              end
+
+            respond_for_session(conn, failed_session, false, error_message)
+          end
         end
     end
   end
@@ -137,7 +208,11 @@ defmodule ClippsterServerWeb.PostForMeAuthController do
   end
 
   defp render_html_result(conn, false, error_message) do
-    html = html_page("Connection Failed", error_message || "Authentication failed.", "#ef4444")
+    message =
+      Phoenix.HTML.html_escape(error_message || "Authentication failed.")
+      |> Phoenix.HTML.safe_to_string()
+
+    html = html_page("Connection Failed", message, "#ef4444")
 
     conn
     |> put_resp_content_type("text/html")

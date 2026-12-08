@@ -1,0 +1,51 @@
+PASS Posts order = sort by views on published posts (desc)
+PASS Posts #1 Oskar Vale: posts 14, views 2.5M (= 2,480,000)
+PASS Posts #2 Nyx Cuts: posts 22, views 1.9M (= 1,920,000)
+PASS Posts #3 Mara Quill: posts 9, views 1.3M (= 1,310,000)
+PASS Posts #4 Ivy Sato: posts 11, views 864K (= 864,000)
+PASS Posts #5 Theo Kaida: posts 6, views 512K (= 512,000)
+PASS Posts #6 Pixel Rook: posts 17, views 298K (= 298,000)
+PASS Posts #7 Rami Holt: posts 4, views 141K (= 141,000)
+PASS Posts #8 Lena Fairmont: posts 3, views 76.4K (= 76,400)
+PASS Campaigns order = sort by points (desc)
+PASS Campaigns #1 Mara Quill: 18×10 + 642,000÷1000 + 3×50 + 4×25 = 1,072 (shown 1,072)
+PASS Campaigns #2 Theo Kaida: 21×10 + 388,000÷1000 + 1×50 + 5×25 = 773 (shown 773)
+PASS Campaigns #3 Pixel Rook: 26×10 + 205,000÷1000 + 0×50 + 6×25 = 615 (shown 615)
+PASS Campaigns #4 Oskar Vale: 9×10 + 410,000÷1000 + 1×50 + 2×25 = 600 (shown 600)
+PASS Campaigns #5 Lena Fairmont: 12×10 + 96,000÷1000 + 2×50 + 3×25 = 391 (shown 391)
+PASS Campaigns #6 Ivy Sato: 6×10 + 150,000÷1000 + 0×50 + 2×25 = 260 (shown 260)
+PASS Campaigns #7 Rami Holt: 3×10 + 22,000÷1000 + 0×50 + 1×25 = 77 (shown 77)
+PASS Campaigns #8 Nyx Cuts: 0×10 + 0÷1000 + 0×50 + 1×25 = 25 (shown 25)
+PASS Initial controls: Posts + Weekly (component defaults)
+PASS After switch: Campaigns + Weekly
+PASS Oskar Vale: 'Verified Clipper' badge absent (BadgeWorker rule: 2 completed ≥3 and 1 endorsements ≥1)
+PASS Nyx Cuts: 'Verified Clipper' badge absent (BadgeWorker rule: 0 completed ≥3 and 0 endorsements ≥1)
+PASS Mara Quill: 'Verified Clipper' badge shown (BadgeWorker rule: 14 completed ≥3 and 9 endorsements ≥1)
+PASS Ivy Sato: 'Verified Clipper' badge absent (BadgeWorker rule: 1 completed ≥3 and 0 endorsements ≥1)
+PASS Theo Kaida: 'Verified Clipper' badge absent (BadgeWorker rule: 2 completed ≥3 and 1 endorsements ≥1)
+PASS Pixel Rook: 'Verified Clipper' badge absent (BadgeWorker rule: 2 completed ≥3 and 0 endorsements ≥1)
+PASS Rami Holt: 'Verified Clipper' badge absent (BadgeWorker rule: 0 completed ≥3 and 0 endorsements ≥1)
+PASS Lena Fairmont: 'Verified Clipper' badge absent (BadgeWorker rule: 2 completed ≥3 and 2 endorsements ≥1)
+PASS Mara Quill: 'Verified Clipper' badge shown (BadgeWorker rule: 14 completed ≥3 and 9 endorsements ≥1)
+PASS Theo Kaida: 'Verified Clipper' badge absent (BadgeWorker rule: 2 completed ≥3 and 1 endorsements ≥1)
+PASS Pixel Rook: 'Verified Clipper' badge absent (BadgeWorker rule: 2 completed ≥3 and 0 endorsements ≥1)
+PASS Oskar Vale: 'Verified Clipper' badge absent (BadgeWorker rule: 2 completed ≥3 and 1 endorsements ≥1)
+PASS Lena Fairmont: 'Verified Clipper' badge absent (BadgeWorker rule: 2 completed ≥3 and 2 endorsements ≥1)
+PASS Ivy Sato: 'Verified Clipper' badge absent (BadgeWorker rule: 1 completed ≥3 and 0 endorsements ≥1)
+PASS Rami Holt: 'Verified Clipper' badge absent (BadgeWorker rule: 0 completed ≥3 and 0 endorsements ≥1)
+PASS Nyx Cuts: 'Verified Clipper' badge absent (BadgeWorker rule: 0 completed ≥3 and 0 endorsements ≥1)
+PASS No BadgeCheck verified icon on profile (is_verified false: admin-set)
+PASS Routes via real router-links: ['/clippers', '/clippers/leaderboard', '/clippers/leaderboard', '/clippers/mara-quill', '/clippers/mara-quill']
+PASS getLeaderboard called for weekly/posts then weekly/campaigns
+PASS Profile + featured clip playback URL requested for the clicked row
+PASS Profile stats = all-time totals from the profile record
+PASS All-time views 18.4M ≥ this week posts views + campaign views
+PASS All-time clips/endorsements ≥ this week values
+PASS Player modal opened the featured clip
+PASS No page errors
+
+45/45 checks passed
+exit 0
+stream|codec_name=h264|width=1920|height=1080|r_frame_rate=30/1|nb_frames=750
+stream|codec_name=aac|sample_rate=44100|channels=2|r_frame_rate=0/0|nb_frames=1078
+format|duration=25.000000|size=6408892

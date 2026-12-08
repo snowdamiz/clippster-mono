@@ -1,0 +1,3 @@
+One 58-minute podcast recording in, a planned week out. Clippster finds the moments, you build the three worth posting, then drag each one onto its own day in the calendar and pick the account, time and caption.
+
+(Demo: fictional podcast, fixture detection results and demo accounts. The posts are scheduled, not published.)

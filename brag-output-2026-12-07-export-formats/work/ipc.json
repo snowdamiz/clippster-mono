@@ -1,0 +1,92 @@
+[
+ {
+  "cmd": "generate_thumbnail_at_timestamp",
+  "args": {
+   "videoPath": "C:\\Users\\demo\\Videos\\raw\\lantern-street-raw.mp4",
+   "timestampSeconds": 1,
+   "outputFilename": "ai-media-fixture"
+  }
+ },
+ {
+  "cmd": "plugin:path|resolve_directory",
+  "args": {
+   "directory": 10
+  }
+ },
+ {
+  "cmd": "plugin:path|join",
+  "args": {
+   "paths": [
+    "C:\\Users\\demo\\Videos",
+    "lantern-street-ep-4.mp4"
+   ]
+  }
+ },
+ {
+  "cmd": "build_editor_export_variants",
+  "args": {
+   "videoPath": "C:\\Users\\demo\\Videos\\lantern-street-ep-4.mp4",
+   "duration": 12,
+   "aspectRatios": [
+    "9:16",
+    "1:1"
+   ],
+   "manualFramingConfigs": {
+    "9:16": {
+     "mode": "manual",
+     "regions": [
+      {
+       "id": "region_1796687322990_l4yolk100",
+       "color": "#4F9DFF",
+       "displayNumber": 1,
+       "label": "Region 1",
+       "source": {
+        "x": 0.5225,
+        "y": 0,
+        "width": 0.3175,
+        "height": 1
+       },
+       "output": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+       },
+       "aspectRatioLocked": false
+      }
+     ],
+     "targetAspectRatio": "9:16",
+     "sourceAspectRatio": "16:9"
+    },
+    "1:1": {
+     "mode": "manual",
+     "regions": [
+      {
+       "id": "region_1796687516115_6rc6hvcuk",
+       "color": "#4F9DFF",
+       "displayNumber": 1,
+       "label": "Region 1",
+       "source": {
+        "x": 0.39749999999999996,
+        "y": 0,
+        "width": 0.5625,
+        "height": 1
+       },
+       "output": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+       },
+       "aspectRatioLocked": false
+      }
+     ],
+     "targetAspectRatio": "1:1",
+     "sourceAspectRatio": "16:9"
+    }
+   },
+   "quality": "high",
+   "frameRate": 30
+  }
+ }
+]

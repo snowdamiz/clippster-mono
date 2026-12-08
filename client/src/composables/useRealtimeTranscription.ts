@@ -230,7 +230,6 @@ export function useRealtimeTranscription() {
 
       const formData = new FormData();
       formData.append('audio', audioBlob, 'audio.mp3');
-      formData.append('language', 'en');
       formData.append('project_id', 'realtime-transcription');
 
       console.log('[RealtimeTranscription] Sending batched audio to Whisper API...');

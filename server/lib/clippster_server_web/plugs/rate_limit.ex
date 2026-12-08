@@ -13,7 +13,8 @@ defmodule ClippsterServerWeb.RateLimit do
     %{
       max_requests: Keyword.get(opts, :max_requests, 10),
       window_seconds: Keyword.get(opts, :window_seconds, 3600),
-      identifier: Keyword.get(opts, :identifier, :ip)
+      identifier: Keyword.get(opts, :identifier, :ip),
+      namespace: Keyword.get(opts, :namespace, "rate_limit")
     }
   end
 
@@ -22,7 +23,7 @@ defmodule ClippsterServerWeb.RateLimit do
     now = System.system_time(:second)
     # Align window_start to the window boundary (e.g. every 3600s)
     window_start = div(now, opts.window_seconds) * opts.window_seconds
-    key = "rate_limit:#{identifier}"
+    key = "#{opts.namespace}:#{identifier}"
 
     {:ok, %{rows: [[count]]}} =
       Repo.query(

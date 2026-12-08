@@ -1,0 +1,270 @@
+[
+ {
+  "at": 1796684891582,
+  "kind": "api",
+  "name": "listSessions",
+  "detail": null
+ },
+ {
+  "at": 1796684891582,
+  "kind": "gate-wait",
+  "name": "list",
+  "detail": null
+ },
+ {
+  "at": 1796684892306,
+  "kind": "gate-open",
+  "name": "list",
+  "detail": null
+ },
+ {
+  "at": 1796684893585,
+  "kind": "api",
+  "name": "listCreatorProfiles",
+  "detail": null
+ },
+ {
+  "at": 1796684901224,
+  "kind": "api",
+  "name": "createSession",
+  "detail": {
+   "creator_profile_id": null,
+   "playbook_enabled": false,
+   "motion_graphics": "full"
+  }
+ },
+ {
+  "at": 1796684902715,
+  "kind": "api",
+  "name": "getPolicy",
+  "detail": null
+ },
+ {
+  "at": 1796684903344,
+  "kind": "api",
+  "name": "updateSession",
+  "detail": [
+   "media_items"
+  ]
+ },
+ {
+  "at": 1796684903354,
+  "kind": "sources",
+  "name": "indexSources",
+  "detail": [
+   "night-race.mp4",
+   "boss-arena.mp4",
+   "photo-finish.mp4",
+   "season-3-key-art.png"
+  ]
+ },
+ {
+  "at": 1796684903354,
+  "kind": "gate-wait",
+  "name": "index-0",
+  "detail": null
+ },
+ {
+  "at": 1796684904128,
+  "kind": "gate-open",
+  "name": "index-0",
+  "detail": null
+ },
+ {
+  "at": 1796684904128,
+  "kind": "gate-wait",
+  "name": "index-1",
+  "detail": null
+ },
+ {
+  "at": 1796684904331,
+  "kind": "gate-open",
+  "name": "index-1",
+  "detail": null
+ },
+ {
+  "at": 1796684904331,
+  "kind": "gate-wait",
+  "name": "index-2",
+  "detail": null
+ },
+ {
+  "at": 1796684904536,
+  "kind": "gate-open",
+  "name": "index-2",
+  "detail": null
+ },
+ {
+  "at": 1796684904536,
+  "kind": "gate-wait",
+  "name": "index-3",
+  "detail": null
+ },
+ {
+  "at": 1796684904740,
+  "kind": "gate-open",
+  "name": "index-3",
+  "detail": null
+ },
+ {
+  "at": 1796684912130,
+  "kind": "sources",
+  "name": "indexSources",
+  "detail": [
+   "night-race.mp4",
+   "boss-arena.mp4",
+   "photo-finish.mp4",
+   "season-3-key-art.png"
+  ]
+ },
+ {
+  "at": 1796684912130,
+  "kind": "gate-wait",
+  "name": "index-0",
+  "detail": null
+ },
+ {
+  "at": 1796684912133,
+  "kind": "gate-wait",
+  "name": "index-1",
+  "detail": null
+ },
+ {
+  "at": 1796684912137,
+  "kind": "gate-wait",
+  "name": "index-2",
+  "detail": null
+ },
+ {
+  "at": 1796684912137,
+  "kind": "gate-wait",
+  "name": "index-3",
+  "detail": null
+ },
+ {
+  "at": 1796684912139,
+  "kind": "api",
+  "name": "sendPlanMessage",
+  "detail": "Hype teaser for my Season 3 stream premiere. Fast and neon, about 15 seconds. Use my race, boss fight and photo finish clips, and end on the key art with \"Friday 7 PM\"."
+ },
+ {
+  "at": 1796684912139,
+  "kind": "gate-wait",
+  "name": "plan",
+  "detail": null
+ },
+ {
+  "at": 1796684913478,
+  "kind": "gate-open",
+  "name": "plan",
+  "detail": null
+ },
+ {
+  "at": 1796684922687,
+  "kind": "sources",
+  "name": "indexSources",
+  "detail": [
+   "night-race.mp4",
+   "boss-arena.mp4",
+   "photo-finish.mp4",
+   "season-3-key-art.png"
+  ]
+ },
+ {
+  "at": 1796684922687,
+  "kind": "gate-wait",
+  "name": "index-0",
+  "detail": null
+ },
+ {
+  "at": 1796684922687,
+  "kind": "gate-wait",
+  "name": "index-1",
+  "detail": null
+ },
+ {
+  "at": 1796684922687,
+  "kind": "gate-wait",
+  "name": "index-2",
+  "detail": null
+ },
+ {
+  "at": 1796684922687,
+  "kind": "gate-wait",
+  "name": "index-3",
+  "detail": null
+ },
+ {
+  "at": 1796684922723,
+  "kind": "agent",
+  "name": "runAgent",
+  "detail": {
+   "kind": "generate",
+   "request": "Build this video."
+  }
+ },
+ {
+  "at": 1796684922723,
+  "kind": "gate-wait",
+  "name": "build-sources",
+  "detail": null
+ },
+ {
+  "at": 1796684923646,
+  "kind": "gate-open",
+  "name": "build-sources",
+  "detail": null
+ },
+ {
+  "at": 1796684923647,
+  "kind": "gate-wait",
+  "name": "build-edit",
+  "detail": null
+ },
+ {
+  "at": 1796684925154,
+  "kind": "gate-open",
+  "name": "build-edit",
+  "detail": null
+ },
+ {
+  "at": 1796684925154,
+  "kind": "gate-wait",
+  "name": "build-built",
+  "detail": null
+ },
+ {
+  "at": 1796684926662,
+  "kind": "gate-open",
+  "name": "build-built",
+  "detail": null
+ },
+ {
+  "at": 1796684926684,
+  "kind": "gate-wait",
+  "name": "build-done",
+  "detail": null
+ },
+ {
+  "at": 1796684928180,
+  "kind": "gate-open",
+  "name": "build-done",
+  "detail": null
+ },
+ {
+  "at": 1796684928180,
+  "kind": "api",
+  "name": "updateSession",
+  "detail": [
+   "name"
+  ]
+ },
+ {
+  "at": 1796685017828,
+  "kind": "api",
+  "name": "updateSession",
+  "detail": [
+   "document"
+  ]
+ }
+]

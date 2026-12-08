@@ -204,4 +204,151 @@ describe('AgentTools', () => {
     expect(result.images?.[1].data).toBe('b64:C:/ref/keyframes/shot-0000.jpg');
     expect(tools.progress.stillsViewed).toBe(3);
   });
+
+  it('adds whole-frame scan findings for designed scenes to a passing check', async () => {
+    const scanFrames = vi.fn(async (times: number[]) => ({
+      samples: times.map((time, i) => ({
+        time,
+        mean: time < 0.5 ? 178 : 113,
+        std: time < 0.5 ? 29 : 54,
+        thumb: Array.from({ length: 144 }, (_, k) => 40 + ((k + i * 7) % 13)),
+      })),
+    }));
+    const { tools, workspace } = setup();
+    workspace.check.mockResolvedValue({ ok: true, lint: section(), runtime: section(), layout: section(), contrast: section() });
+    Object.assign(workspace, { scanFrames });
+    const sceneDocument = {
+      ...document,
+      overlays: [],
+      shots: [{ id: 'callout', scene: { composition: 'compositions/callout.html', label: 'Callout', variables: {} }, duration: 2 }, document.shots[0]],
+    };
+    await tools.run([call('set_edit', { document: sceneDocument })]);
+    const [result] = await tools.run([call('check')]);
+    expect(scanFrames).toHaveBeenCalledWith(expect.arrayContaining([0, 0.1, 1.9]), sceneDocument.format, { signal: undefined });
+    expect(scanFrames.mock.calls[0][0]).not.toContain(2.5);
+    expect(result.content).toMatch(/^Failed with 1 error:\n\[error\] frame-washout: the whole frame is washed out from 0 to 0.4 s in callout \(Callout\)/);
+    expect(tools.progress.lastCheckOk).toBe(false);
+
+    scanFrames.mockImplementation(async (times: number[]) => ({
+      samples: times.map((time, i) => ({ time, mean: 113, std: 54, thumb: Array.from({ length: 144 }, (_, k) => 40 + ((k + i * 7) % 13)) })),
+    }));
+    expect((await tools.run([call('check')]))[0].content).toBe(
+      'All checks passed: lint, runtime, layout, contrast and frames (no washed-out, blank or frozen scene stretches).'
+    );
+  });
+
+  it('says when lint errors stopped the browser checks', async () => {
+    const scanFrames = vi.fn();
+    const { tools, workspace } = setup();
+    Object.assign(workspace, { scanFrames });
+    workspace.check.mockResolvedValue({
+      ok: false,
+      browserSkipped: true,
+      lint: section([{ code: 'gsap_css_property', severity: 'error', message: 'letterSpacing tween' }]),
+      runtime: section(),
+      layout: section(),
+      contrast: section(),
+    });
+    await tools.run([call('set_edit', { document })]);
+    const [result] = await tools.run([call('check')]);
+    expect(result.content).toBe(
+      'Failed with 1 error:\n[error] gsap_css_property: letterSpacing tween\nRuntime, layout, contrast and frame checks did not run because of the lint errors above. Fix them and call check again.'
+    );
+    expect(scanFrames).not.toHaveBeenCalled();
+  });
+
+  it('drops the duplicate-media warning only when a shot uses a blurred backdrop', async () => {
+    const { tools, workspace } = setup();
+    workspace.check.mockResolvedValue({
+      ok: true,
+      lint: section([
+        { code: 'duplicate_media_discovery_risk', severity: 'warning', message: 'Detected 2 matching video entries' },
+      ]),
+      runtime: section(),
+      layout: section(),
+      contrast: section(),
+    });
+    await tools.run([call('set_edit', { document: { ...document, overlays: [] } })]);
+    expect((await tools.run([call('check')]))[0].content).toContain('duplicate_media_discovery_risk');
+
+    const blurred = { ...document, overlays: [], shots: [{ ...document.shots[0], fit: 'contain-blur' }, document.shots[1]] };
+    await tools.run([call('set_edit', { document: blurred })]);
+    expect((await tools.run([call('check')]))[0].content).toMatch(/^All checks passed/);
+  });
+
+  it('reads screen activity for a recording in a bounded window', async () => {
+    const { tools } = setup({
+      screenActivity: {
+        m1: {
+          screen: true, stillShare: 0.9, fps: 10, start: 0, duration: 30,
+          events: [{ type: 'click', time: 4.2, x: 0.3, y: 0.6, response: 'change' }, { type: 'click', time: 40, x: 0.3, y: 0.6, response: 'change' }],
+          cursor: [{ time: 4, x: 0.3, y: 0.6 }],
+          counts: { click: 2 },
+        },
+      },
+    });
+    const [ok, bad, missing] = await tools.run([
+      call('read_screen_activity', { mediaId: 'm1', start: 0, end: 10 }, 'a'),
+      call('read_screen_activity', { mediaId: 'm1', start: 0, end: 500 }, 'b'),
+      call('read_screen_activity', { mediaId: 'm9', start: 0, end: 10 }, 'c'),
+    ]);
+    expect(JSON.parse(ok.content)).toEqual({ events: [{ type: 'click', time: 4.2, x: 0.3, y: 0.6, response: 'change' }], cursor: [{ time: 4, x: 0.3, y: 0.6 }] });
+    expect(bad.content).toContain('up to 120 seconds');
+    expect(missing.content).toContain('not a screen recording');
+  });
+
+  it('places screen sounds through the edit and warns when shots move afterwards', async () => {
+    const composeMusic = vi.fn(async () => ({ ...media[0], id: 'g1', kind: 'audio' as const, generated: true }));
+    const { tools, workspace } = setup({
+      composeMusic,
+      screenActivity: {
+        m1: { screen: true, stillShare: 0.9, fps: 10, start: 0, duration: 30, events: [{ type: 'click', time: 5, x: 0.2, y: 0.2, response: 'change' }], cursor: [], counts: { click: 1 } },
+      },
+    });
+    workspace.check.mockResolvedValue({ ok: true, lint: section(), runtime: section(), layout: section(), contrast: section() });
+    const score = { bpm: 120, style: 'house', key: 'C', sections: [{ bars: 4, energy: 'mid', chords: ['C'] }], hits: [], screenSounds: true };
+    const [early] = await tools.run([call('compose_music', { score })]);
+    expect(early.content).toContain('set_edit first');
+    await tools.run([call('set_edit', { document: { ...document, overlays: [] } })]);
+    const [ok] = await tools.run([call('compose_music', { score })]);
+    // s2 shows the clip from 4 s starting at 2 s, so the click at 5 s lands at 3 s.
+    expect(composeMusic).toHaveBeenCalledWith(expect.objectContaining({ effects: [{ time: 3, sound: 'click' }] }));
+    expect(ok.content).toContain('Sound effects: 1 placed');
+    expect((await tools.run([call('check')]))[0].content).toMatch(/^All checks passed/);
+    await tools.run([call('set_edit', { document: { ...document, overlays: [], shots: [{ ...document.shots[0], duration: 3 }, document.shots[1]] } })]);
+    expect((await tools.run([call('check')]))[0].content).toContain('sounds-stale');
+  });
+
+  it('drops the escaped-container warning only for the camera layer of a camera shot', async () => {
+    const { tools, workspace } = setup();
+    workspace.check.mockResolvedValue({
+      ok: true,
+      lint: section(),
+      runtime: section(),
+      layout: section([
+        { code: 'escaped_container', severity: 'warning', message: 'far outside', selector: '#shot-s1-cam' },
+        { code: 'escaped_container', severity: 'warning', message: 'far outside', selector: '#badge' },
+      ]),
+      contrast: section(),
+    });
+    const camera = [{ at: 0, x: 0.5, y: 0.5, zoom: 1 }, { at: 1, x: 0.5, y: 0.5, zoom: 2 }];
+    await tools.run([call('set_edit', { document: { ...document, overlays: [], shots: [{ ...document.shots[0], camera }, document.shots[1]] } })]);
+    const [result] = await tools.run([call('check')]);
+    expect(result.content).not.toContain('#shot-s1-cam');
+    expect(result.content).toContain('#badge');
+  });
+
+  it('composes music through the project and reports its beat grid', async () => {
+    const composeMusic = vi.fn(async () => ({ ...media[0], id: 'g1', kind: 'audio' as const, generated: true }));
+    const { tools } = setup({ composeMusic });
+    const [bad] = await tools.run([call('compose_music', { score: { bpm: 20 } })]);
+    expect(bad.content).toMatch(/^Not composed\. Fix these and call compose_music again:\n[\s\S]*bpm must be/);
+    expect(composeMusic).not.toHaveBeenCalled();
+    const score = { bpm: 100, style: 'lofi', sections: [{ bars: 4, energy: 'low', chords: ['Dm7', 'G7'] }] };
+    const [ok] = await tools.run([call('compose_music', { score })]);
+    expect(composeMusic).toHaveBeenCalledWith(expect.objectContaining({ bpm: 100, style: 'lofi', ending: 'ring', hits: [] }));
+    expect(ok.content).toContain('Composed 9.6 s of lofi at 100 BPM as media "g1".');
+    const [absent] = await setup().tools.run([call('compose_music', { score })]);
+    expect(absent.content).toBe('Composing music is not available here.');
+  });
 });

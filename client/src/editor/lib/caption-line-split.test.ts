@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captionLineFromWords, splitCaptionWordsAtCursor } from "./caption-line-split";
+import { captionLineFromWords, splitCaptionWordsAtCursor, syncCaptionLineText } from "./caption-line-split";
 import type { CaptionWord } from "../types/timeline";
 
 const words: CaptionWord[] = [
@@ -41,4 +41,11 @@ describe("captionLineFromWords", () => {
 		expect(line.startTime).toBe(1.0);
 		expect(line.endTime).toBe(2.0);
 	});
+});
+
+it.each([["你好", "世界"], ["こんにちは", "世界"]])("preserves timing without spaces between %s and %s", (first, second) => {
+	const timedWords = [{ word: first, start: 0, end: 1 }, { word: second, start: 1, end: 2 }];
+	const line = captionLineFromWords(timedWords);
+	expect(line.text).toBe(first + second);
+	expect(syncCaptionLineText(line, first + second).words).toEqual(timedWords);
 });

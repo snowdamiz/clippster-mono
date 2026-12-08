@@ -25,7 +25,7 @@ defmodule ClippsterServerWeb.AIVideoController do
 
   plug :require_video_editor_access
 
-  @media_item_keys ~w(id name kind path duration width height hasAudio contentHash)
+  @media_item_keys ~w(id name kind path duration width height hasAudio contentHash generated)
   @media_kinds ~w(video photo audio)
   @max_media_items 60
   @max_document_bytes 1_000_000
@@ -313,14 +313,24 @@ defmodule ClippsterServerWeb.AIVideoController do
     VideoRuns.get_user_run(run.id, user_id(conn)).research_fetches
   end
 
-  def complete_run(conn, %{
-        "run_id" => run_id,
-        "document" => document,
-        "composition_files" => files
-      }) do
+  def complete_run(
+        conn,
+        %{
+          "run_id" => run_id,
+          "document" => document,
+          "composition_files" => files
+        } = params
+      ) do
+    # A run may add media (music it composed); the client sends the project's media with the edit.
+    finished =
+      Map.merge(
+        %{"document" => document, "composition_files" => files},
+        Map.take(params, ["media_items"])
+      )
+
     with {:ok, run} <- fetch_agent_run(conn, run_id),
          {:ok, session} <- fetch_video_session(conn, run.session_id),
-         {:ok, attrs} <- session_attrs(%{"document" => document, "composition_files" => files}) do
+         {:ok, attrs} <- session_attrs(finished) do
       unchanged? =
         attrs.document == session.document and
           attrs.composition_files == session.composition_files
@@ -515,7 +525,7 @@ defmodule ClippsterServerWeb.AIVideoController do
 
   defp session_attrs(params) do
     Enum.reduce_while(
-      ~w(name aspect_ratio motion_graphics playbook_enabled creator_profile_id media_items reference speech_index document composition_files),
+      ~w(name aspect_ratio motion_graphics compose_music playbook_enabled creator_profile_id media_items reference speech_index document composition_files),
       {:ok, %{}},
       fn key, {:ok, acc} ->
         if Map.has_key?(params, key) do
@@ -545,6 +555,7 @@ defmodule ClippsterServerWeb.AIVideoController do
 
   defp cast_attr("motion_graphics", value) when value in ~w(none light full), do: {:ok, value}
   defp cast_attr("playbook_enabled", value) when is_boolean(value), do: {:ok, value}
+  defp cast_attr("compose_music", value) when is_boolean(value), do: {:ok, value}
 
   defp cast_attr("creator_profile_id", value) when is_integer(value) and value > 0,
     do: {:ok, value}
@@ -626,6 +637,7 @@ defmodule ClippsterServerWeb.AIVideoController do
       status: session.status,
       aspect_ratio: session.aspect_ratio,
       motion_graphics: session.motion_graphics,
+      compose_music: session.compose_music,
       playbook_enabled: session.playbook_enabled,
       creator_profile_id: session.creator_profile_id,
       media_items: session.media_items,

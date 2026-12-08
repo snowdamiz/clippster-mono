@@ -1,0 +1,1 @@
+One finished 16:9 video in, a 9:16 and a 1:1 out. Clippster's export renders the original first, then you set a crop for each new shape so your subject stays in frame. Three files, same moment.

@@ -1,3 +1,4 @@
+import { isCjkBoundary } from "../../lib/caption-text";
 import type { CanvasRenderer } from "../canvas-renderer";
 import { BaseNode } from "./base-node";
 import type {
@@ -316,7 +317,7 @@ export class CaptionNode extends BaseNode<CaptionNodeParams> {
 			for (let i = 0; i < vl.length; i++) {
 				const text = this.applyTextCase(vl[i].word);
 				w += this.measureText(ctx, text) + letterSpacing * text.length;
-				if (i < vl.length - 1) w += spaceWidth;
+				if (i < vl.length - 1 && !isCjkBoundary(text, vl[i + 1]?.word ?? "")) w += spaceWidth;
 			}
 			lineWidths.push(w);
 		}
@@ -344,7 +345,7 @@ export class CaptionNode extends BaseNode<CaptionNodeParams> {
 					lineIndex: li,
 				});
 
-				curX += wordWidth + spaceWidth;
+				curX += wordWidth + (isCjkBoundary(text, vl[wi + 1]?.word ?? "") ? 0 : spaceWidth);
 			}
 		}
 

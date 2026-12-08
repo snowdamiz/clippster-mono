@@ -507,7 +507,7 @@ export function useTranscriptionOnly(options: UseTranscriptionOnlyOptions = {}) 
     const fullTranscriptJson = {
       text: fullText.trim(),
       segments: combinedSegments,
-      language: chunkedTranscript.language || 'english',
+      language: chunkedTranscript.language || 'und',
       duration: chunkedTranscript.total_duration,
     };
 
@@ -516,7 +516,7 @@ export function useTranscriptionOnly(options: UseTranscriptionOnlyOptions = {}) 
       projectVideo.id,
       JSON.stringify(fullTranscriptJson),
       fullText.trim(),
-      chunkedTranscript.language || 'english',
+      chunkedTranscript.language || 'und',
       chunkedTranscript.total_duration
     );
 

@@ -1,8 +1,20 @@
+import { joinCaptionWords } from "./caption-text";
 import type { CaptionElement, CaptionLine, CaptionWord } from "../types/timeline";
 import { cloneTransform } from "./timeline/element-utils";
 
+function captionEditTokens(words: CaptionWord[], text: string): string[] {
+	if (!/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)) {
+		return text.split(/\s+/).filter(Boolean);
+	}
+	// Keep the provider boundaries if only the display spacing changed.
+	const original = words.map(({ word }) => word);
+	if (original.join("").replace(/\s+/g, "") === text.replace(/\s+/g, "")) return original;
+	return Array.from(new Intl.Segmenter(undefined, { granularity: "word" }).segment(text),
+		({ segment }) => segment).filter((segment) => segment.trim());
+}
+
 export function syncCaptionLineText(line: CaptionLine, newText: string): CaptionLine {
-	const tokens = newText.split(/\s+/).filter(Boolean);
+	const tokens = captionEditTokens(line.words, newText);
 	const updatedWords = line.words.map((w, wi) => ({
 		...w,
 		word: tokens[wi] ?? "",
@@ -26,7 +38,7 @@ export function syncCaptionLineText(line: CaptionLine, newText: string): Caption
 
 export function captionLineFromWords(words: CaptionWord[]): CaptionLine {
 	return {
-		text: words.map((w) => w.word).join(" "),
+		text: joinCaptionWords(words),
 		words,
 		startTime: words[0]!.start,
 		endTime: words[words.length - 1]!.end,

@@ -34,12 +34,8 @@ import type {
   VideoPolicy,
   VideoSession,
 } from './types';
+import { buildRequestText } from './buildRequest';
 
-const BUILD_PLAN_REQUEST = 'Build this video.';
-const BUILD_CHAT_REQUEST = 'Build it from what we talked about.';
-const BUILD_MATCH_REQUEST = 'Make all these clips into one to match this video.';
-const BUILD_EXAMPLE_REQUEST = 'Make a video like this example.';
-const BUILD_CLIPS_REQUEST = 'Make one video from my clips.';
 const TEXT_SAVE_DELAY_MS = 600;
 /** Pause after typing or pasting an example link before it is analyzed. */
 const EXAMPLE_URL_DELAY_MS = 1200;
@@ -140,7 +136,13 @@ export function useAIVideoProject() {
   const blueprint = computed(() => session.value?.reference_blueprint ?? null);
   const media = computed(() => session.value?.media_items ?? []);
   const clips = computed(() => media.value.filter((item) => item.kind !== 'audio'));
-  const song = computed(() => media.value.find((item) => item.kind === 'audio') ?? null);
+  /** The user's own song (music the AI composed is not theirs). */
+  const song = computed(() => media.value.find((item) => item.kind === 'audio' && !item.generated) ?? null);
+  /** The newest track the AI composed for this project, if any. */
+  const composedMusic = computed(
+    () => [...media.value].reverse().find((item) => item.kind === 'audio' && item.generated) ?? null
+  );
+  const composeMusic = computed(() => !!session.value?.compose_music);
   const hasExample = computed(() => !!exampleDraft.value || !!session.value?.reference);
   const needsExampleAnalysis = computed(
     () => !!exampleDraft.value || (!!session.value?.reference && !blueprint.value)
@@ -160,12 +162,12 @@ export function useAIVideoProject() {
     () => session.value?.aspect_ratio ?? mediaAspect(clips.value)
   );
   const motionGraphics = computed(() => session.value?.motion_graphics ?? 'light');
-  /** Building needs something to go on: the planning chat, an example or clips. */
+  /** Building needs something to go on: the planning chat, an example, clips or a typed description. */
   const canBuild = computed(
     () =>
       !running.value &&
       !planPending.value &&
-      (hasPlanChat.value || hasExample.value || clips.value.length > 0)
+      (hasPlanChat.value || hasExample.value || clips.value.length > 0 || !!planDraft.value.trim())
   );
   const goCost = computed(() => {
     const credits = policy.value?.credits;
@@ -433,8 +435,9 @@ export function useAIVideoProject() {
       if (!items.length) return;
       const added = [...current.media_items, ...items];
       const newSong = items.filter((item) => item.kind === 'audio').pop();
+      // One song per project; music the AI composed stays so the current edit keeps its sound.
       await saveMedia(
-        newSong ? added.filter((item) => item.kind !== 'audio' || item === newSong) : added
+        newSong ? added.filter((item) => item.kind !== 'audio' || item.generated || item === newSong) : added
       );
       void indexClipsNow().catch(() => {});
     } catch (error) {
@@ -583,6 +586,16 @@ export function useAIVideoProject() {
     }
   }
 
+  async function setComposeMusic(value: boolean) {
+    const current = session.value;
+    if (!current || running.value || !!current.compose_music === value) return;
+    try {
+      session.value = await videoApi.updateSession(current.id, { compose_music: value });
+    } catch (error) {
+      reportError(error, "Couldn't change the music setting");
+    }
+  }
+
   async function setMotionGraphics(value: 'none' | 'light' | 'full') {
     const current = session.value;
     if (!current || running.value || current.motion_graphics === value) return;
@@ -633,10 +646,13 @@ export function useAIVideoProject() {
   }
 
   function buildRequest() {
-    if (plan.value) return BUILD_PLAN_REQUEST;
-    if (hasPlanChat.value) return BUILD_CHAT_REQUEST;
-    if (hasExample.value) return clips.value.length ? BUILD_MATCH_REQUEST : BUILD_EXAMPLE_REQUEST;
-    return BUILD_CLIPS_REQUEST;
+    return buildRequestText({
+      hasPlan: !!plan.value,
+      hasPlanChat: hasPlanChat.value,
+      hasExample: hasExample.value,
+      hasClips: clips.value.length > 0,
+      typed: planDraft.value,
+    });
   }
 
   /** Build the video (paid), following the planning chat and its plan when there is one. */
@@ -644,6 +660,8 @@ export function useAIVideoProject() {
     const current = session.value;
     if (!current || !canBuild.value) return;
     const text = buildRequest();
+    const typed = planDraft.value;
+    planDraft.value = '';
     const token = generation;
     const abort = (controller = new AbortController());
     const before = currentVersion();
@@ -692,6 +710,7 @@ export function useAIVideoProject() {
     } catch (error) {
       if (token !== generation) return;
       if (!abort.signal.aborted) reportError(error, "The video couldn't be made");
+      if (!planDraft.value) planDraft.value = typed;
       session.value = await videoApi.getSession(current.id).catch(() => session.value);
       await restoreWorkspace();
     } finally {
@@ -975,6 +994,8 @@ export function useAIVideoProject() {
     media,
     clips,
     song,
+    composedMusic,
+    composeMusic,
     hasExample,
     needsExampleAnalysis,
     aspect,
@@ -994,6 +1015,7 @@ export function useAIVideoProject() {
     rename,
     setAspect,
     setMotionGraphics,
+    setComposeMusic,
     sendPlan,
     build,
     revise,

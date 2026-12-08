@@ -1,0 +1,219 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 4
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 13.333,
+        "selector": "#endcard-art",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 945.23,
+          "top": 208.55,
+          "right": 1854.77,
+          "bottom": 741.45,
+          "width": 909.54,
+          "height": 532.91
+        },
+        "containerSelector": "#endcard-frame",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 992.39,
+          "top": 236.18,
+          "right": 1807.61,
+          "bottom": 713.82,
+          "width": 815.22,
+          "height": 477.65
+        },
+        "overflow": {
+          "left": 47.16,
+          "right": 47.16,
+          "top": 27.63,
+          "bottom": 27.63
+        },
+        "dataAttributes": {
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/endcard.html",
+        "bbox": {
+          "x": 945.23,
+          "y": 208.55,
+          "width": 909.54,
+          "height": 532.91
+        },
+        "firstSeen": 13.333,
+        "lastSeen": 15.111,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          13.333,
+          15.111
+        ]
+      }
+    ],
+    "duration": 16,
+    "samples": [
+      0.889,
+      2.667,
+      4.444,
+      6.222,
+      8,
+      9.778,
+      11.556,
+      13.333,
+      15.111
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 1,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.66:1; WCAG AA requires 3:1.",
+        "text": "S",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(165,158,142)",
+        "ratio": 2.66,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(80,80,80)",
+        "large": true,
+        "selector": "div > div:nth-of-type(1) > div > div > div:nth-of-type(6) > div:nth-of-type(3) > span:nth-of-type(4)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 863.5245361328125,
+          "y": 259.92181396484375,
+          "width": 111.65399169921875,
+          "height": 300.1199951171875
+        },
+        "time": 0.889,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.95:1; WCAG AA requires 3:1.",
+        "text": "O",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(157,148,151)",
+        "ratio": 2.95,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(74,74,74)",
+        "large": true,
+        "selector": "div > div:nth-of-type(1) > div > div > div:nth-of-type(6) > div:nth-of-type(3) > span:nth-of-type(5)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 976.7102661132812,
+          "y": 245.18148803710938,
+          "width": 128.89202880859375,
+          "height": 322.2300109863281
+        },
+        "time": 0.889,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.81:1; WCAG AA requires 3:1.",
+        "text": "New bosses.",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(155,153,163)",
+        "ratio": 2.81,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(77,77,77)",
+        "large": true,
+        "selector": "#split-b",
+        "dataAttributes": {
+          "data-layout-allow-overflow": ""
+        },
+        "sourceFile": "compositions/split.html",
+        "bbox": {
+          "x": 1720,
+          "y": 690,
+          "width": 1680,
+          "height": 240
+        },
+        "time": 8,
+        "times": [
+          8
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      0.889,
+      4.444,
+      8,
+      11.556,
+      15.111
+    ],
+    "checked": 12,
+    "passed": 9
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "f373432c-f2df-4aba-bd5c-d403dc411d61",
+    "revision": "1bc71a75-a4fa-432d-9914-7ddc4e344848",
+    "report": "/home/claude/out/work/hf-session-201/.hyperframes/artifacts/checks/f373432c-f2df-4aba-bd5c-d403dc411d61.json",
+    "attribution": "recorded-revision"
+  },
+  "_meta": {
+    "version": "0.8.174",
+    "latestVersion": "0.10.21",
+    "updateAvailable": true
+  }
+}

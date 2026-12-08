@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { translateCaptionLines, type CaptionOutputLanguage } from "../../../lib/translate-captions";
+import { joinCaptionWords } from "../../../lib/caption-text";
 import { ref, computed } from "vue";
 import { useEditor } from "../../../composables/useEditor";
 import { useCaptionGeneration } from "../../../composables/useCaptionGeneration";
@@ -23,6 +25,7 @@ const { isProcessing, processingStep, error } = useCaptionGeneration();
 
 const selectedPresetId = ref<CaptionPresetId>("karaoke");
 const searchQuery = ref("");
+const outputLanguage = ref<CaptionOutputLanguage>("original");
 
 const selectedPreset = computed(() => getPresetById(selectedPresetId.value));
 
@@ -129,7 +132,7 @@ function applyPreset(preset: CaptionPreset) {
 				for (let i = 0; i < allWords.length; i += preset.maxWordsPerLine) {
 					const chunk = allWords.slice(i, i + preset.maxWordsPerLine);
 					newLines.push({
-						text: chunk.map((w) => w.word).join(" "),
+						text: joinCaptionWords(chunk),
 						words: chunk,
 						startTime: chunk[0].start,
 						endTime: chunk[chunk.length - 1].end,
@@ -155,7 +158,7 @@ function groupWordsIntoLines(words: CaptionWord[], maxPerLine: number): CaptionL
 		const chunk = words.slice(i, i + maxPerLine);
 		if (chunk.length === 0) continue;
 		lines.push({
-			text: chunk.map((w) => w.word).join(" "),
+			text: joinCaptionWords(chunk),
 			words: chunk,
 			startTime: chunk[0].start,
 			endTime: chunk[chunk.length - 1].end,
@@ -180,22 +183,22 @@ function splitWordsBySilence(words: CaptionWord[]): CaptionWord[][] {
 	return segments;
 }
 
-function generateCaptionElements(words: CaptionWord[]) {
+async function generateCaptionElements(words: CaptionWord[], projectId: string, target: CaptionOutputLanguage) {
 	if (words.length === 0) {
 		error.value = "No words found in transcript data.";
 		return;
 	}
 
 	const preset = selectedPreset.value;
+	const captionColor = target !== "original" && preset.color === "transparent" ? preset.highlightColor : preset.color;
 	const speechSegments = splitWordsBySilence(words);
-	const allElements: { lines: CaptionLine[]; start: number; end: number }[] = [];
-
-	for (const segWords of speechSegments) {
-		const lines = groupWordsIntoLines(segWords, preset.maxWordsPerLine);
-		for (const line of lines) {
-			allElements.push({ lines: [line], start: line.startTime, end: line.endTime });
-		}
-	}
+	const lines = speechSegments.flatMap((segment) =>
+		groupWordsIntoLines(segment, target === "original" ? preset.maxWordsPerLine : 10),
+	);
+	const result = target === "original" ? lines : await translateCaptionLines(lines, target, (message) => {
+		processingStep.value = message;
+	});
+	if (editor.project.getActive()?.metadata.id !== projectId) return;
 
 	const existingTracks = editor.timeline.getTracks();
 	for (const track of existingTracks) {
@@ -206,16 +209,16 @@ function generateCaptionElements(words: CaptionWord[]) {
 	// otherwise open extra caption lanes whenever word timings slightly overlap.
 	const captionTrackId = editor.timeline.addTrack({ type: "caption" });
 
-	for (const elem of allElements) {
+	for (const line of result) {
 		const captionEl = buildCaptionElement({
-			lines: elem.lines,
-			startTime: elem.start,
-			duration: Math.max(0.05, elem.end - elem.start),
+			lines: [line],
+			startTime: line.startTime,
+			duration: Math.max(0.05, line.endTime - line.startTime),
 			raw: {
 				presetId: preset.id,
-				highlightStyle: preset.highlightStyle,
+				highlightStyle: target === "original" ? preset.highlightStyle : "none",
 				highlightColor: preset.highlightColor,
-				color: preset.color,
+				color: captionColor,
 				backgroundColor: preset.backgroundColor,
 				fontSize: preset.fontSize,
 				fontFamily: preset.fontFamily,
@@ -227,7 +230,7 @@ function generateCaptionElements(words: CaptionWord[]) {
 				shadow: preset.shadow,
 				glow: preset.glow,
 				gradient: preset.gradient,
-				maxWordsPerLine: preset.maxWordsPerLine,
+				maxWordsPerLine: target === "original" ? preset.maxWordsPerLine : 7,
 			},
 		});
 		editor.timeline.insertElement({
@@ -252,6 +255,7 @@ async function handleGenerateSubtitles() {
 			return;
 		}
 		const projectId = activeProject.metadata.id;
+		const target = outputLanguage.value;
 
 		// Reuse transcript already loaded in the editor (Transcript tab / project import)
 		const existingWords = editor.transcript.getWords();
@@ -263,7 +267,7 @@ async function handleGenerateSubtitles() {
 				end: w.end,
 				confidence: w.confidence,
 			}));
-			generateCaptionElements(captionWords);
+			await generateCaptionElements(captionWords, projectId, target);
 			return;
 		}
 
@@ -288,7 +292,7 @@ async function handleGenerateSubtitles() {
 		}
 
 		processingStep.value = `Found ${allWords.length} words. Generating captions…`;
-		generateCaptionElements(allWords);
+		await generateCaptionElements(allWords, projectId, target);
 	} catch (err) {
 		console.error("[CaptionsView] Failed to generate subtitles:", err);
 		error.value = err instanceof Error ? err.message : "An unexpected error occurred";
@@ -296,17 +300,6 @@ async function handleGenerateSubtitles() {
 		isProcessing.value = false;
 		processingStep.value = "";
 	}
-}
-
-function handleAddFromTranscript() {
-	const words = editor.transcript.getWords();
-	const captionWords: CaptionWord[] = words.map((w) => ({
-		word: w.word,
-		start: w.start,
-		end: w.end,
-		confidence: w.confidence,
-	}));
-	generateCaptionElements(captionWords);
 }
 
 function handleRemoveCaptions() {
@@ -366,20 +359,17 @@ function handleRemoveCaptions() {
 				{{ error }}
 			</p>
 
-			<!-- Add from existing transcript -->
-			<Button
-				v-if="hasTranscriptWords && !hasCaptionTrack"
-				variant="primary"
-				size="sm"
-				block
-				@click="handleAddFromTranscript"
-			>
-				<Captions />
-				<span class="min-w-0 truncate">Add subtitles</span>
-			</Button>
+			<label class="block text-xs text-fg-muted">
+			Output language
+			<select v-model="outputLanguage" :disabled="isProcessing" class="mt-1 w-full rounded-md border border-line-subtle bg-surface px-2 py-1.5 text-fg">
+				<option value="original">Same as audio</option>
+				<option value="en">English</option>
+				<option value="es">Spanish</option>
+			</select>
+		</label>
 
-			<!-- Generate section (fresh transcription) — keep visible while generating across tab switches -->
-			<template v-if="isProcessing || (!hasTranscriptWords && !hasCaptionTrack)">
+		<!-- Keep progress visible when switching caption tabs. -->
+			<template v-if="isProcessing || !hasCaptionTrack || outputLanguage !== 'original'">
 				<Button
 					variant="primary"
 					size="sm"
@@ -388,16 +378,17 @@ function handleRemoveCaptions() {
 					@click="handleGenerateSubtitles"
 				>
 					<Captions v-if="!isProcessing" />
-					<span class="min-w-0 truncate">{{ isProcessing ? (processingStep || "Generating…") : "Generate subtitles" }}</span>
+					<span class="min-w-0 truncate">{{ isProcessing ? (processingStep || "Generating…") : outputLanguage !== "original" ? (hasCaptionTrack ? "Replace with translated subtitles" : "Translate subtitles") : hasTranscriptWords ? "Add subtitles" : "Generate subtitles" }}</span>
 				</Button>
 				<p v-if="!isProcessing" class="text-2xs leading-relaxed text-fg-subtle">
-					Transcribes speech from the timeline audio.
+					{{ outputLanguage === "original" ? "Uses the spoken language." : "Translates the transcript and keeps each subtitle aligned with the original audio." }}
 				</p>
 			</template>
 
 			<!-- Remove captions -->
 			<Button
 				v-if="hasCaptionTrack"
+				:disabled="isProcessing"
 				variant="destructive-soft"
 				size="sm"
 				block

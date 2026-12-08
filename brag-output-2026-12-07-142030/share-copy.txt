@@ -1,0 +1,3 @@
+Three recorded files go in, and Clippster turns them into one project with a segment per file. Run clip detection across all three, review what it found with each clip's source and timestamps, and build the one you want as a 9:16 video ready to download.
+
+(Demo footage and illustrative detection results; no real analysis run.)

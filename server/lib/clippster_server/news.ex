@@ -22,12 +22,15 @@ defmodule ClippsterServer.News do
     featured_only = Keyword.get(opts, :featured_only, false)
     categories = Keyword.get(opts, :categories)
     keywords = Keyword.get(opts, :keywords, [])
+    cutoff = DateTime.utc_now() |> DateTime.add(-24, :hour)
 
     NewsArticle
+    |> where([a], a.published_at >= ^cutoff)
     |> maybe_filter_featured(featured_only)
     |> maybe_filter_categories(categories)
+    |> maybe_search(Keyword.get(opts, :query))
     |> order_by([a], desc: a.published_at)
-    |> limit(50)
+    |> limit(500)
     |> Repo.all()
     |> rank_articles(keywords, categories)
     |> Enum.take(limit)
@@ -82,12 +85,12 @@ defmodule ClippsterServer.News do
   end
 
   @doc """
-  Fetches and stores breaking news from TheNewsAPI.
+  Collects the next server-selected coverage feed within the shared request budget.
 
-  Returns {:ok, count} where count is the number of new articles stored.
+  Returns {:ok, count} where count includes newly stored and refreshed articles.
   """
-  def fetch_and_store_breaking_news(opts \\ []) do
-    case TheNewsAPIClient.fetch_breaking_news(opts) do
+  def ingest_next_feed do
+    case TheNewsAPIClient.fetch_next() do
       {:ok, articles} ->
         stored_count =
           Enum.reduce(articles, 0, fn article_data, acc ->
@@ -105,38 +108,13 @@ defmodule ClippsterServer.News do
         {:error, :api_key_not_configured}
 
       {:error, reason} ->
-        Logger.error("Failed to fetch breaking news: #{inspect(reason)}")
         {:error, reason}
     end
   end
 
-  @doc """
-  Searches for news articles and optionally stores them.
-  """
-  def search_and_store_news(query, opts \\ []) do
-    store = Keyword.get(opts, :store, true)
-
-    case TheNewsAPIClient.search_news(query, opts) do
-      {:ok, articles} ->
-        if store do
-          stored_count =
-            Enum.reduce(articles, 0, fn article_data, acc ->
-              case upsert_article(article_data) do
-                {:ok, _article} -> acc + 1
-                {:error, _changeset} -> acc
-              end
-            end)
-
-          Logger.info("Searched and stored #{stored_count} articles for query: #{query}")
-          {:ok, articles, stored_count}
-        else
-          {:ok, articles, 0}
-        end
-
-      {:error, reason} ->
-        Logger.error("Failed to search news for '#{query}': #{inspect(reason)}")
-        {:error, reason}
-    end
+  @doc "Searches the server's stored articles without making provider requests."
+  def search_news(query, opts \\ []) do
+    list_news_articles(Keyword.merge(opts, query: query))
   end
 
   @doc """
@@ -174,7 +152,7 @@ defmodule ClippsterServer.News do
         end)
 
       """
-      ## Recent Breaking News (Last 6 Hours)
+      ## Recent News Context (Last 24 Hours; See Each Publication Time)
 
       #{formatted_articles}
       """
@@ -192,6 +170,31 @@ defmodule ClippsterServer.News do
         update_news_article(existing_article, article_data)
     end
   end
+
+  defp maybe_search(query, term) when is_binary(term) do
+    term = String.trim(term)
+
+    if term == "" do
+      query
+    else
+      # Treat SQL wildcard characters literally.
+      escaped =
+        term
+        |> String.replace("\\", "\\\\")
+        |> String.replace("%", "\\%")
+        |> String.replace("_", "\\_")
+
+      pattern = "%" <> escaped <> "%"
+
+      where(
+        query,
+        [a],
+        ilike(a.title, ^pattern) or ilike(a.description, ^pattern) or ilike(a.snippet, ^pattern)
+      )
+    end
+  end
+
+  defp maybe_search(query, _), do: query
 
   defp maybe_filter_featured(query, false), do: query
 

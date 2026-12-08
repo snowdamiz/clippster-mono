@@ -1,0 +1,3 @@
+A reaction means more when you know what just happened. Clippster keeps up-to-date news on hand, so when a creator names a story that's in the headlines, its AI clip detection can recognize why that moment might matter right now.
+
+(Demo uses a fictional launch, creator and headline.)

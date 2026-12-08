@@ -1,0 +1,1 @@
+One edit in Clippster's video editor, start to finish: new project, drop in a ranked run, Q/W to trim the dead air, a "FINAL LAP: P3 TO P1" title styled in Properties, Glitch Blocks on the cut, play it back, hit Export. Every screen in it is the real editor UI.

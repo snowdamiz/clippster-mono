@@ -1,0 +1,1 @@
+Clippster's audio library, start to finish: upload a track you own, preview it, save a playlist and drag it into running order, then pull a track into the video editor, drop it on the timeline and trim it to the clip. Every screen is the real desktop app. The demo tracks and clip are original material made for this video.

@@ -1,0 +1,133 @@
+{
+ "title": "Season 3 Premiere Teaser",
+ "format": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30
+ },
+ "music": null,
+ "clipAudio": 1,
+ "shots": [
+  {
+   "id": "title",
+   "mediaId": null,
+   "scene": {
+    "composition": "compositions/title.html",
+    "variables": {
+     "text": "SEASON 3",
+     "kicker": "nova_plays",
+     "accent": "#ff2e88"
+    },
+    "label": "Season 3 title"
+   },
+   "sourceIn": 0,
+   "duration": 2.5,
+   "speed": 1,
+   "move": "none",
+   "transitionIn": "cut",
+   "refShot": null,
+   "description": "Neon SEASON 3 slams in over a rising sunset",
+   "alternates": []
+  },
+  {
+   "id": "race",
+   "mediaId": "m1",
+   "scene": null,
+   "sourceIn": 3.2,
+   "duration": 3,
+   "speed": 1,
+   "move": "push-in",
+   "transitionIn": "flash",
+   "refShot": null,
+   "description": "Night race, taking the lead",
+   "alternates": [
+    {
+     "mediaId": "m1",
+     "sourceIn": 0.5,
+     "description": "Chasing the leader on the curve"
+    }
+   ]
+  },
+  {
+   "id": "boss",
+   "mediaId": "m2",
+   "scene": null,
+   "sourceIn": 4.6,
+   "duration": 2.5,
+   "speed": 1,
+   "move": "punch",
+   "transitionIn": "cut",
+   "refShot": null,
+   "description": "Boss fight, explosions on the hits",
+   "alternates": [
+    {
+     "mediaId": "m2",
+     "sourceIn": 1,
+     "description": "Bullet spiral around the boss"
+    }
+   ]
+  },
+  {
+   "id": "callout",
+   "mediaId": null,
+   "scene": {
+    "composition": "compositions/split.html",
+    "variables": {
+     "text": "New tracks.",
+     "text2": "New bosses."
+    },
+    "label": "New tracks / new bosses"
+   },
+   "sourceIn": 0,
+   "duration": 2,
+   "speed": 1,
+   "move": "none",
+   "transitionIn": "cut",
+   "refShot": null,
+   "description": "Two lines wipe in from opposite sides",
+   "alternates": []
+  },
+  {
+   "id": "finish",
+   "mediaId": "m3",
+   "scene": null,
+   "sourceIn": 1.8,
+   "duration": 2.5,
+   "speed": 1,
+   "move": "push-in",
+   "transitionIn": "cut",
+   "refShot": null,
+   "description": "Photo finish, 1st place, confetti",
+   "alternates": [
+    {
+     "mediaId": "m3",
+     "sourceIn": 4,
+     "description": "Slow-motion replay with confetti"
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "mediaId": null,
+   "scene": {
+    "composition": "compositions/endcard.html",
+    "variables": {
+     "text": "Friday \u00b7 7 PM",
+     "kicker": "Season 3 premiere",
+     "cta": "Live on nova_plays",
+     "art": "media:m4"
+    },
+    "label": "End card"
+   },
+   "sourceIn": 0,
+   "duration": 3.5,
+   "speed": 1,
+   "move": "none",
+   "transitionIn": "dip",
+   "refShot": null,
+   "description": "Key art beside the date, live badge pulsing",
+   "alternates": []
+  }
+ ],
+ "overlays": []
+}

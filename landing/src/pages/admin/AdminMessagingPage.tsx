@@ -391,26 +391,6 @@ export function AdminMessagingPage() {
                     />
                   </div>
                 )}
-                <div className="admin-msg__field">
-                  <label className="admin-msg__label">Subject</label>
-                  <input
-                    className="admin-msg__input"
-                    type="text"
-                    placeholder="Enter email subject..."
-                    value={form.subject}
-                    onChange={(e) => setField('subject', e.target.value)}
-                  />
-                </div>
-                <div className="admin-msg__field">
-                  <label className="admin-msg__label">Preheader</label>
-                  <input
-                    className="admin-msg__input"
-                    type="text"
-                    placeholder="Short inbox preview text..."
-                    value={form.preheader}
-                    onChange={(e) => setField('preheader', e.target.value)}
-                  />
-                </div>
               </div>
             </div>
 
@@ -421,8 +401,8 @@ export function AdminMessagingPage() {
               preheader={form.preheader}
               audience={form.audience}
               offerBlock={offerBlock}
-              onChange={(body, valid) => {
-                setField('body', body)
+              onChange={(body, valid, metadata) => {
+                setForm(current => ({ ...current, body, ...metadata }))
                 setContentValid(valid)
               }}
             />

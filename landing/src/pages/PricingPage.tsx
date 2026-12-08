@@ -1,3 +1,4 @@
+import { SUPPORT_URL } from '@/lib/support'
 import {ProductComparison} from '@/components/marketing/ProductComparison'
 import { PLAN_PRESENTATION, personalPlanQuote } from '../../../packages/shared-types/src/pricingPresentation'
 import {Header} from '@/components/Header';
@@ -67,6 +68,13 @@ const creditPacks = [
   { name: 'Large Pack', credits: 1800, price: 39.99, perCredit: '0.022', icon: Crown },
 ]
 
+const organizationFeatures = [
+  'Shared assets & creator profiles',
+  'Unlimited marketing campaigns',
+  'Browse clipper talent directory',
+  'Post job listings for clippers & video editors',
+]
+
 // Organization plans (base tiers only, no add-ons)
 const organizationPlans = [
   {
@@ -77,14 +85,6 @@ const organizationPlans = [
     credits: 0,
     description: 'For individual creators',
     icon: Package,
-    features: [
-      'Owner only (no team seats)',
-      'Team collaboration tools',
-      'Shared assets & profiles',
-      'Unlimited marketing campaigns',
-      'Browse clipper talent directory',
-      'Post job listings for clippers & video editors',
-    ],
     cta: 'Get Started',
     highlight: false,
   },
@@ -96,14 +96,6 @@ const organizationPlans = [
     credits: 0,
     description: 'For small teams',
     icon: Building2,
-    features: [
-      '5 team seats',
-      'Team collaboration tools',
-      'Shared assets & profiles',
-      'Unlimited marketing campaigns',
-      'Browse clipper talent directory',
-      'Post job listings for clippers & video editors',
-    ],
     cta: 'Get Started',
     highlight: false,
   },
@@ -116,15 +108,6 @@ const organizationPlans = [
     description: 'For AI-powered teams',
     icon: Sparkles,
     popular: true,
-    features: [
-      '5 team seats',
-      '20,000 credits/month',
-      'Team collaboration tools',
-      'Shared assets & profiles',
-      'Unlimited marketing campaigns',
-      'Browse clipper talent directory',
-      'Post job listings for clippers & video editors',
-    ],
     cta: 'Get Started',
     highlight: true,
   },
@@ -136,15 +119,6 @@ const organizationPlans = [
     credits: 100000,
     description: 'For large organizations',
     icon: Trophy,
-    features: [
-      'Unlimited team seats',
-      '100,000 credits/month',
-      'Team collaboration tools',
-      'Shared assets & profiles',
-      'Unlimited marketing campaigns',
-      'Browse clipper talent directory',
-      'Post job listings for clippers & video editors',
-    ],
     cta: 'Get Started',
     highlight: false,
   },
@@ -154,8 +128,8 @@ const organizationPlans = [
 const creditExamples = [
   { action: 'Video processing', credits: '1 credit per minute' },
   { action: 'AI clip detection', credits: 'Included in processing' },
-  
-  
+
+
   { action: 'Credits rollover', credits: 'Paid credits roll over; downgrade rules apply' },
 ]
 
@@ -224,7 +198,7 @@ export function PricingPage() {
   const { primaryDownload } = useDownloads()
   const [openFAQ, setOpenFAQ] = useState<number | null>(0)
   const [audience, setAudience] = useState<'creators' | 'business'>(() =>
-    new URLSearchParams(window.location.search).get('audience') === 'business' ? 'business' : 'creators')
+    new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search).get('audience') === 'business' ? 'business' : 'creators')
   const [yearly, setYearly] = useState(false)
 
   const trackPricingDownload = (source: string, label: string) => {
@@ -250,13 +224,13 @@ export function PricingPage() {
             <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-cyan-500/[0.03] rounded-full blur-3xl" />
             <div className="absolute top-1/3 right-1/4 w-64 h-64 bg-blue-500/[0.03] rounded-full blur-3xl" />
           </div>
-          
+
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/80 mb-6 relative">
             <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
             <span className="text-xs font-medium text-zinc-400 uppercase tracking-wider">Pricing</span>
           </div>
-          
+
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-5 relative tracking-tight">
             Simple,{' '}
             <span className="relative inline-block">
@@ -265,7 +239,7 @@ export function PricingPage() {
             </span>
             {' '}pricing
           </h1>
-          
+
           <p className="text-zinc-400 max-w-2xl mx-auto text-lg mb-10 relative leading-relaxed">
             Subscribe for monthly credits and top up with credit packs anytime. Paid credits roll over; plan-change rules apply.
           </p>
@@ -289,7 +263,7 @@ export function PricingPage() {
               const Icon = plan.icon
               const presentation = PLAN_PRESENTATION[plan.name.toLowerCase()]
               const quote = personalPlanQuote(plan.price, plan.credits, yearly)
-              
+
               return (
                 <div
                   key={plan.name}
@@ -305,12 +279,12 @@ export function PricingPage() {
                   {!plan.highlight && (
                     <div className="absolute -inset-[1px] rounded-2xl bg-gradient-to-b from-zinc-600 via-zinc-700 to-zinc-800 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   )}
-                  
+
                   {/* Subtle glow on hover */}
                   <div className={`absolute -inset-4 rounded-3xl opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-500 pointer-events-none hidden sm:block ${
                     plan.highlight ? 'bg-cyan-500/10' : 'bg-zinc-500/5'
                   }`} />
-                  
+
                   {/* Popular badge */}
                   {plan.popular && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
@@ -323,7 +297,7 @@ export function PricingPage() {
                       </div>
                     </div>
                   )}
-                  
+
                   {/* Card content */}
                   <div className={`relative h-full rounded-2xl overflow-hidden ${
                     plan.highlight 
@@ -333,7 +307,7 @@ export function PricingPage() {
                     {plan.highlight && (
                       <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 via-transparent to-blue-500/5 pointer-events-none" />
                     )}
-                    
+
                     <div className="relative p-6">
                       {/* Icon and Plan name */}
                       <div className="flex items-center gap-3 mb-4">
@@ -349,7 +323,7 @@ export function PricingPage() {
                           <p className="text-xs text-zinc-500">{presentation.description}</p>
                         </div>
                       </div>
-                      
+
                       {/* Price */}
                       <div className="mb-4">
                         <div className="flex items-baseline gap-1">
@@ -380,10 +354,10 @@ export function PricingPage() {
                           </span>
                         </div>
                       </div>
-                      
+
                       {/* CTA Button */}
                       <a
-                        href={primaryDownload?.downloadUrl || '#'}
+                        href={primaryDownload?.downloadUrl || '/#download'}
                         className={`relative block w-full py-3.5 rounded-xl text-center font-medium text-sm transition-all duration-300 mb-5 overflow-hidden group/btn ${
                           plan.highlight 
                             ? 'text-white shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30 hover:scale-[1.02]' 
@@ -399,10 +373,10 @@ export function PricingPage() {
                         )}
                         <span className="relative">{plan.cta}</span>
                       </a>
-                      
+
                       {/* Divider */}
                       <div className={`h-px mb-5 ${plan.highlight ? 'bg-gradient-to-r from-transparent via-zinc-700 to-transparent' : 'bg-zinc-800'}`} />
-                      
+
                       {/* Features list */}
                       <ul className="space-y-2.5">
                         {presentation.features.map((feature) => (
@@ -437,7 +411,7 @@ export function PricingPage() {
                 <p className="mt-1 text-sm text-zinc-400">{plan.name === 'Basic' ? 'Editing & publishing · 0 included minutes · No AI clip detection or AI Video Creator' : '60 free minutes every 30 days · Free balance capped at 60'}</p>
                 <p className="mt-1 text-xs text-zinc-500">{plan.name === 'Basic' ? `$${quote.billedPrice} ${quote.billingLabel} · Unlimited clip builds · Social scheduling` : '5 clip builds/day · 1 editor export/day · 2 VOD downloads/day · Watermark · No social posting'}</p>
               </div>
-              <a href={primaryDownload?.downloadUrl || '#'} onClick={() => trackPricingDownload(`pricing_user_plan_${plan.name.toLowerCase()}`, plan.cta)} className="rounded-lg bg-zinc-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-700">{plan.name === 'Free' ? 'Start free' : 'Choose Basic'}</a>
+              <a href={primaryDownload?.downloadUrl || '/#download'} onClick={() => trackPricingDownload(`pricing_user_plan_${plan.name.toLowerCase()}`, plan.cta)} className="rounded-lg bg-zinc-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-700">{plan.name === 'Free' ? 'Start free' : 'Choose Basic'}</a>
             </div>
           })}
           <p className="pt-3 text-center text-xs text-zinc-500">1 credit = 1 minute of video processing. AI Video Creator usage is separate from processing time.</p>
@@ -453,14 +427,16 @@ export function PricingPage() {
                 <Building2 className="w-3.5 h-3.5 text-cyan-400" />
                 <span className="text-xs font-medium text-zinc-400 uppercase tracking-wider">For Organizations</span>
               </div>
-              
+
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">
                 Business plans
               </h2>
               <p className="text-zinc-500 max-w-lg mx-auto px-4 leading-relaxed">
-                Powerful collaboration tools for teams of all sizes
+                Shared campaign tools for individual creators and teams.
               </p>
-              
+
+              <p className="mt-3 text-sm text-zinc-400">One credit equals one minute of video processing. <a className="underline" href={SUPPORT_URL}>Questions about business plans?</a></p>
+
               {/* 0% Campaign Fees Badge */}
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-emerald-500/20 to-emerald-600/20 border border-emerald-500/30 mt-4">
                 <span className="text-sm font-semibold text-emerald-400">0% Campaign Fees</span>
@@ -469,10 +445,10 @@ export function PricingPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto">
-              {organizationPlans.filter(plan => plan.name !== 'Business Scale').map((plan, index) => {
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 max-w-7xl mx-auto">
+              {organizationPlans.map((plan, index) => {
                 const Icon = plan.icon
-                
+
                 return (
                   <div
                     key={plan.name}
@@ -488,12 +464,12 @@ export function PricingPage() {
                     {!plan.highlight && (
                       <div className="absolute -inset-[1px] rounded-2xl bg-gradient-to-b from-zinc-600 via-zinc-700 to-zinc-800 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     )}
-                    
+
                     {/* Subtle glow on hover */}
                     <div className={`absolute -inset-4 rounded-3xl opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-500 pointer-events-none hidden sm:block ${
                       plan.highlight ? 'bg-cyan-500/10' : 'bg-zinc-500/5'
                     }`} />
-                    
+
                     {/* Popular badge */}
                     {plan.popular && (
                       <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
@@ -506,7 +482,7 @@ export function PricingPage() {
                         </div>
                       </div>
                     )}
-                    
+
                     {/* Card content */}
                     <div className={`relative h-full rounded-2xl overflow-hidden ${
                       plan.highlight 
@@ -516,7 +492,7 @@ export function PricingPage() {
                       {plan.highlight && (
                         <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 via-transparent to-blue-500/5 pointer-events-none" />
                       )}
-                      
+
                       <div className="relative p-6">
                         {/* Icon and Plan name */}
                         <div className="flex items-center gap-3 mb-4">
@@ -532,7 +508,7 @@ export function PricingPage() {
                             <p className="text-xs text-zinc-500">{plan.description}</p>
                           </div>
                         </div>
-                        
+
                         {/* Price */}
                         <div className="mb-4">
                           <div className="flex items-baseline gap-1">
@@ -561,19 +537,17 @@ export function PricingPage() {
                               </span>
                             </div>
                           </div>
-                          {plan.credits > 0 && (
                             <div className="flex items-center gap-2">
                               <Sparkles className={`w-4 h-4 ${plan.highlight ? 'text-cyan-400' : 'text-zinc-500'}`} />
                               <span className={`text-sm font-medium ${plan.highlight ? 'text-cyan-300' : 'text-zinc-300'}`}>
-                                {plan.credits.toLocaleString()} credits/month
+                                {plan.credits.toLocaleString()} included processing credits/month
                               </span>
                             </div>
-                          )}
                         </div>
-                        
+
                         {/* CTA Button */}
                         <a
-                          href={primaryDownload?.downloadUrl || '#'}
+                          href={primaryDownload?.downloadUrl || '/#download'}
                           className={`relative block w-full py-3.5 rounded-xl text-center font-medium text-sm transition-all duration-300 mb-5 overflow-hidden group/btn ${
                             plan.highlight 
                               ? 'text-white shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30 hover:scale-[1.02]' 
@@ -589,13 +563,13 @@ export function PricingPage() {
                           )}
                           <span className="relative">{plan.cta}</span>
                         </a>
-                        
+
                         {/* Divider */}
                         <div className={`h-px mb-5 ${plan.highlight ? 'bg-gradient-to-r from-transparent via-zinc-700 to-transparent' : 'bg-zinc-800'}`} />
-                        
+
                         {/* Features list */}
                         <ul className="space-y-2.5">
-                          {plan.features.map((feature) => (
+                          {organizationFeatures.map((feature) => (
                             <li key={feature} className="flex items-start gap-2.5 text-sm">
                               <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
                                 plan.highlight 
@@ -619,13 +593,6 @@ export function PricingPage() {
           </div>
         </section>
 
-        {audience === 'business' && organizationPlans.filter(plan => plan.name === 'Business Scale').map(plan => (
-          <div key={plan.name} className="mb-16 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-            <div><h3 className="text-lg font-semibold text-white">{plan.name} · ${plan.price.toLocaleString('en-US', { minimumFractionDigits: 2 })}/month</h3>
-              <p className="mt-1 text-sm text-zinc-400">{plan.credits.toLocaleString()} processing minutes/month · Unlimited team seats</p></div>
-            <a href={primaryDownload?.downloadUrl || '#'} onClick={() => trackPricingDownload('pricing_org_plan_business_scale', plan.cta)} className="rounded-lg bg-zinc-800 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-700">Choose Business Scale</a>
-          </div>
-        ))}
         <ProductComparison />
 
         {/* Credit Packs Section */}
@@ -638,7 +605,7 @@ export function PricingPage() {
                 <Plus className="w-3.5 h-3.5 text-cyan-400" />
                 <span className="text-xs font-medium text-cyan-400 uppercase tracking-wider">One-time purchase</span>
               </div>
-              
+
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">
                 Top up with{' '}
                 <span className="relative inline-block">
@@ -668,12 +635,12 @@ export function PricingPage() {
                     {!pack.popular && (
                       <div className="absolute -inset-[1px] rounded-2xl bg-gradient-to-b from-zinc-600 via-zinc-700 to-zinc-800 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     )}
-                    
+
                     {/* Subtle glow on hover */}
                     <div className={`absolute -inset-4 rounded-3xl opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-500 pointer-events-none hidden sm:block ${
                       pack.popular ? 'bg-cyan-500/15' : 'bg-zinc-500/5'
                     }`} />
-                    
+
                     {/* Card content */}
                     <div className={`relative h-full rounded-2xl overflow-hidden ${
                       pack.popular 
@@ -683,7 +650,7 @@ export function PricingPage() {
                       {pack.popular && (
                         <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 via-transparent to-blue-500/5 pointer-events-none" />
                       )}
-                      
+
                       {/* Top badge */}
                       {pack.popular && (
                         <div className="relative">
@@ -696,7 +663,7 @@ export function PricingPage() {
                           </div>
                         </div>
                       )}
-                      
+
                       <div className={`relative p-6 ${pack.popular ? '' : 'pt-8'}`}>
                         {/* Icon and Pack name row */}
                         <div className="flex items-center gap-3 mb-5">
@@ -712,7 +679,7 @@ export function PricingPage() {
                             <div className="text-xs text-zinc-500">{Math.round(pack.credits / 60)} hours of video</div>
                           </div>
                         </div>
-                        
+
                         {/* Credits highlight box */}
                         <div className={`py-3 px-4 rounded-xl mb-5 ${
                           pack.popular 
@@ -729,7 +696,7 @@ export function PricingPage() {
                             </div>
                           </div>
                         </div>
-                        
+
                         {/* Price section */}
                         <div className="mb-5">
                           <div className="flex items-baseline gap-1 mb-1">
@@ -744,10 +711,10 @@ export function PricingPage() {
                           </div>
                           <div className="text-xs text-zinc-600">${pack.perCredit} per credit</div>
                         </div>
-                        
+
                         {/* Divider */}
                         <div className={`h-px mb-5 ${pack.popular ? 'bg-gradient-to-r from-transparent via-zinc-700 to-transparent' : 'bg-zinc-800'}`} />
-                        
+
                         <p className="text-xs text-zinc-500 leading-relaxed">Adds to your credit balance. Available packs and credit retention depend on your plan.</p>
                       </div>
                     </div>
@@ -801,7 +768,7 @@ export function PricingPage() {
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
                 <span className="text-xs font-medium text-zinc-400 uppercase tracking-wider">FAQ</span>
               </div>
-              
+
               <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mb-4 tracking-tight">
                 Common questions
               </h2>

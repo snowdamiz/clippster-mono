@@ -374,7 +374,7 @@ async function renderProfile(kind, slug, indexHtml) {
   return { status: 200, html: applySeo(indexHtml, seo) }
 }
 
-export async function renderPage(pathname, indexHtml) {
+export async function renderPage(pathname, indexHtml, marketingPages = {}) {
   if (isPrivatePath(pathname)) {
     return { status: 200, html: applySeo(indexHtml, privateSeo(pathname)) }
   }
@@ -390,6 +390,11 @@ export async function renderPage(pathname, indexHtml) {
     if (pathname === '/clippers' || pathname === '/orgs') {
       const extra = await directoryNoscript(pathname === '/clippers' ? 'clippers' : 'orgs')
       if (extra) page.noscript = extra
+    }
+    const content = marketingPages[pathname]
+    if (content) {
+      delete page.noscript
+      indexHtml = indexHtml.replace('<div id="root"></div>', () => '<div id="root">' + content + '</div>')
     }
     return { status: 200, html: applySeo(indexHtml, page) }
   }

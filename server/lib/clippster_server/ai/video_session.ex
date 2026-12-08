@@ -17,6 +17,8 @@ defmodule ClippsterServer.AI.VideoSession do
     # Output shape when there is no example; with one, the example's shape is used.
     field :aspect_ratio, :string
     field :motion_graphics, :string, default: "light"
+    # Without a song of the user's, the editor composes original music for the video.
+    field :compose_music, :boolean, default: false
     field :playbook_enabled, :boolean, default: false
     field :creator_skill_job_id, :integer
     field :creator_skill_prepaid, :boolean, default: false
@@ -48,6 +50,7 @@ defmodule ClippsterServer.AI.VideoSession do
       :status,
       :aspect_ratio,
       :motion_graphics,
+      :compose_music,
       :playbook_enabled,
       :creator_skill_job_id,
       :creator_skill_prepaid,

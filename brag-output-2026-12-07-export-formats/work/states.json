@@ -1,0 +1,791 @@
+[
+ {
+  "i": 0,
+  "name": "result",
+  "file": "00_result.png",
+  "playerRect": {
+   "x": 408.4375,
+   "y": 92,
+   "w": 1223.109375,
+   "h": 688
+  },
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     1869.234375,
+     25.5
+    ],
+    "note": "Export"
+   }
+  ]
+ },
+ {
+  "i": 1,
+  "name": "export_open",
+  "file": "01_export_open.png",
+  "dialogRect": {
+   "x": 720,
+   "y": 404.5,
+   "w": 480,
+   "h": 307
+  },
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     746.5,
+     568.5
+    ],
+    "note": "9:16"
+   }
+  ]
+ },
+ {
+  "i": 2,
+  "name": "export_916",
+  "file": "02_export_916.png",
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     746.5,
+     570.5
+    ],
+    "note": "1:1"
+   }
+  ]
+ },
+ {
+  "i": 3,
+  "name": "export_both",
+  "file": "03_export_both.png",
+  "dialogRect": {
+   "x": 720,
+   "y": 378.5,
+   "w": 480,
+   "h": 359
+  },
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     1124.765625,
+     709.5
+    ],
+    "note": "Prepare video"
+   }
+  ]
+ },
+ {
+  "i": 4,
+  "name": "preparing_a",
+  "file": "04_preparing_a.png"
+ },
+ {
+  "i": 5,
+  "name": "preparing_b",
+  "file": "05_preparing_b.png"
+ },
+ {
+  "i": 6,
+  "name": "prepared",
+  "file": "06_prepared.png",
+  "dialogRect": {
+   "x": 720,
+   "y": 320.5,
+   "w": 480,
+   "h": 475
+  },
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     1122.8125,
+     641.5
+    ],
+    "note": "9:16 Set framing"
+   }
+  ]
+ },
+ {
+  "i": 7,
+  "name": "poi_916_open",
+  "file": "07_poi_916_open.png",
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     1020.6666666666667,
+     696.5
+    ],
+    "note": "Seek to 0:07"
+   }
+  ]
+ },
+ {
+  "i": 8,
+  "name": "poi_916_seeked",
+  "file": "08_poi_916_seeked.png",
+  "editorTime": 6.98901,
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     797.34375,
+     259.0
+    ],
+    "note": "Add region"
+   }
+  ]
+ },
+ {
+  "i": 9,
+  "name": "poi_916_added",
+  "file": "09_poi_916_added.png",
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     460.0,
+     296.5
+    ],
+    "note": "Unlock aspect ratio"
+   }
+  ]
+ },
+ {
+  "i": 10,
+  "name": "poi_916_unlocked",
+  "file": "10_poi_916_unlocked.png",
+  "actions": [
+   {
+    "kind": "drag",
+    "from": [
+     692.0,
+     436.25
+    ],
+    "to": [
+     692.0,
+     340
+    ],
+    "note": "Top edge to the top",
+    "frames": [
+     [
+      0.16666666666666666,
+      "10_drag1_02.png"
+     ],
+     [
+      0.3333333333333333,
+      "10_drag1_04.png"
+     ],
+     [
+      0.5,
+      "10_drag1_06.png"
+     ],
+     [
+      0.6666666666666666,
+      "10_drag1_08.png"
+     ],
+     [
+      0.8333333333333334,
+      "10_drag1_10.png"
+     ],
+     [
+      1.0,
+      "10_drag1_12.png"
+     ]
+    ]
+   },
+   {
+    "kind": "drag",
+    "from": [
+     692.0,
+     548.75
+    ],
+    "to": [
+     692.0,
+     645
+    ],
+    "note": "Bottom edge to the bottom",
+    "frames": [
+     [
+      0.16666666666666666,
+      "10_drag2_02.png"
+     ],
+     [
+      0.3333333333333333,
+      "10_drag2_04.png"
+     ],
+     [
+      0.5,
+      "10_drag2_06.png"
+     ],
+     [
+      0.6666666666666666,
+      "10_drag2_08.png"
+     ],
+     [
+      0.8333333333333334,
+      "10_drag2_10.png"
+     ],
+     [
+      1.0,
+      "10_drag2_12.png"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "i": 11,
+  "name": "poi_916_fullheight",
+  "file": "11_poi_916_fullheight.png",
+  "actions": [
+   {
+    "kind": "drag",
+    "from": [
+     592.0,
+     492.5
+    ],
+    "to": [
+     701.0,
+     492.5
+    ],
+    "note": "Left edge to the subject",
+    "frames": [
+     [
+      0.16666666666666666,
+      "11_drag1_02.png"
+     ],
+     [
+      0.3333333333333333,
+      "11_drag1_04.png"
+     ],
+     [
+      0.5,
+      "11_drag1_06.png"
+     ],
+     [
+      0.6666666666666666,
+      "11_drag1_08.png"
+     ],
+     [
+      0.8333333333333334,
+      "11_drag1_10.png"
+     ],
+     [
+      1.0,
+      "11_drag1_12.png"
+     ]
+    ]
+   },
+   {
+    "kind": "drag",
+    "from": [
+     792.0,
+     492.5
+    ],
+    "to": [
+     828.0,
+     492.5
+    ],
+    "note": "Right edge to the subject",
+    "frames": [
+     [
+      0.16666666666666666,
+      "11_drag2_02.png"
+     ],
+     [
+      0.3333333333333333,
+      "11_drag2_04.png"
+     ],
+     [
+      0.5,
+      "11_drag2_06.png"
+     ],
+     [
+      0.6666666666666666,
+      "11_drag2_08.png"
+     ],
+     [
+      0.8333333333333334,
+      "11_drag2_10.png"
+     ],
+     [
+      1.0,
+      "11_drag2_12.png"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "i": 12,
+  "name": "poi_916_source_set",
+  "file": "12_poi_916_source_set.png",
+  "srcCanvas": {
+   "x": 492,
+   "y": 380,
+   "w": 400,
+   "h": 225
+  },
+  "srcRegion": {
+   "x": 701,
+   "y": 380,
+   "w": 127,
+   "h": 225
+  },
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     1228.0,
+     394.8125
+    ],
+    "note": "Select output region"
+   }
+  ]
+ },
+ {
+  "i": 13,
+  "name": "poi_916_out_selected",
+  "file": "13_poi_916_out_selected.png",
+  "actions": [
+   {
+    "kind": "drag",
+    "from": [
+     1228.0,
+     501.125
+    ],
+    "to": [
+     1228.0,
+     707.5
+    ],
+    "note": "Fill the output frame",
+    "frames": [
+     [
+      0.16666666666666666,
+      "13_drag1_02.png"
+     ],
+     [
+      0.3333333333333333,
+      "13_drag1_04.png"
+     ],
+     [
+      0.5,
+      "13_drag1_06.png"
+     ],
+     [
+      0.6666666666666666,
+      "13_drag1_08.png"
+     ],
+     [
+      0.8333333333333334,
+      "13_drag1_10.png"
+     ],
+     [
+      1.0,
+      "13_drag1_12.png"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "i": 14,
+  "name": "poi_916_out_set",
+  "file": "14_poi_916_out_set.png",
+  "tgtCanvas": {
+   "x": 1121.125,
+   "y": 287.5,
+   "w": 213.75,
+   "h": 380
+  },
+  "srcCanvas": {
+   "x": 492,
+   "y": 380,
+   "w": 400,
+   "h": 225
+  },
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     1375.6875,
+     927.5
+    ],
+    "note": "Apply configuration"
+   }
+  ]
+ },
+ {
+  "i": 15,
+  "name": "framed_916",
+  "file": "15_framed_916.png",
+  "dialogRect": {
+   "x": 720,
+   "y": 320.5,
+   "w": 480,
+   "h": 475
+  },
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     1122.8125,
+     695.5
+    ],
+    "note": "1:1 Set framing"
+   }
+  ]
+ },
+ {
+  "i": 16,
+  "name": "poi_11_open",
+  "file": "16_poi_11_open.png",
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     1020.6666666666667,
+     626.5
+    ],
+    "note": "Seek to 0:07"
+   }
+  ]
+ },
+ {
+  "i": 17,
+  "name": "poi_11_seeked",
+  "file": "17_poi_11_seeked.png",
+  "editorTime": 6.98901,
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     885.578125,
+     329.0
+    ],
+    "note": "Add region"
+   }
+  ]
+ },
+ {
+  "i": 18,
+  "name": "poi_11_added",
+  "file": "18_poi_11_added.png",
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     460.0,
+     322.0
+    ],
+    "note": "Unlock aspect ratio"
+   }
+  ]
+ },
+ {
+  "i": 19,
+  "name": "poi_11_unlocked",
+  "file": "19_poi_11_unlocked.png",
+  "actions": [
+   {
+    "kind": "drag",
+    "from": [
+     692.0,
+     436.25
+    ],
+    "to": [
+     692.0,
+     340
+    ],
+    "note": "Top edge to the top",
+    "frames": [
+     [
+      0.16666666666666666,
+      "19_drag1_02.png"
+     ],
+     [
+      0.3333333333333333,
+      "19_drag1_04.png"
+     ],
+     [
+      0.5,
+      "19_drag1_06.png"
+     ],
+     [
+      0.6666666666666666,
+      "19_drag1_08.png"
+     ],
+     [
+      0.8333333333333334,
+      "19_drag1_10.png"
+     ],
+     [
+      1.0,
+      "19_drag1_12.png"
+     ]
+    ]
+   },
+   {
+    "kind": "drag",
+    "from": [
+     692.0,
+     548.75
+    ],
+    "to": [
+     692.0,
+     645
+    ],
+    "note": "Bottom edge to the bottom",
+    "frames": [
+     [
+      0.16666666666666666,
+      "19_drag2_02.png"
+     ],
+     [
+      0.3333333333333333,
+      "19_drag2_04.png"
+     ],
+     [
+      0.5,
+      "19_drag2_06.png"
+     ],
+     [
+      0.6666666666666666,
+      "19_drag2_08.png"
+     ],
+     [
+      0.8333333333333334,
+      "19_drag2_10.png"
+     ],
+     [
+      1.0,
+      "19_drag2_12.png"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "i": 20,
+  "name": "poi_11_fullheight",
+  "file": "20_poi_11_fullheight.png",
+  "actions": [
+   {
+    "kind": "drag",
+    "from": [
+     592.0,
+     492.5
+    ],
+    "to": [
+     651.0,
+     492.5
+    ],
+    "note": "Left edge to the subject",
+    "frames": [
+     [
+      0.16666666666666666,
+      "20_drag1_02.png"
+     ],
+     [
+      0.3333333333333333,
+      "20_drag1_04.png"
+     ],
+     [
+      0.5,
+      "20_drag1_06.png"
+     ],
+     [
+      0.6666666666666666,
+      "20_drag1_08.png"
+     ],
+     [
+      0.8333333333333334,
+      "20_drag1_10.png"
+     ],
+     [
+      1.0,
+      "20_drag1_12.png"
+     ]
+    ]
+   },
+   {
+    "kind": "drag",
+    "from": [
+     792.0,
+     492.5
+    ],
+    "to": [
+     876.0,
+     492.5
+    ],
+    "note": "Right edge to the subject",
+    "frames": [
+     [
+      0.16666666666666666,
+      "20_drag2_02.png"
+     ],
+     [
+      0.3333333333333333,
+      "20_drag2_04.png"
+     ],
+     [
+      0.5,
+      "20_drag2_06.png"
+     ],
+     [
+      0.6666666666666666,
+      "20_drag2_08.png"
+     ],
+     [
+      0.8333333333333334,
+      "20_drag2_10.png"
+     ],
+     [
+      1.0,
+      "20_drag2_12.png"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "i": 21,
+  "name": "poi_11_source_set",
+  "file": "21_poi_11_source_set.png",
+  "srcCanvas": {
+   "x": 492,
+   "y": 380,
+   "w": 400,
+   "h": 225
+  },
+  "srcRegion": {
+   "x": 651,
+   "y": 380,
+   "w": 225,
+   "h": 225
+  },
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     1228.0,
+     425.4375
+    ],
+    "note": "Select output region"
+   }
+  ]
+ },
+ {
+  "i": 22,
+  "name": "poi_11_out_selected",
+  "file": "22_poi_11_out_selected.png",
+  "actions": [
+   {
+    "kind": "drag",
+    "from": [
+     1228.0,
+     492.375
+    ],
+    "to": [
+     1228.0,
+     637.5
+    ],
+    "note": "Fill the output frame",
+    "frames": [
+     [
+      0.16666666666666666,
+      "22_drag1_02.png"
+     ],
+     [
+      0.3333333333333333,
+      "22_drag1_04.png"
+     ],
+     [
+      0.5,
+      "22_drag1_06.png"
+     ],
+     [
+      0.6666666666666666,
+      "22_drag1_08.png"
+     ],
+     [
+      0.8333333333333334,
+      "22_drag1_10.png"
+     ],
+     [
+      1.0,
+      "22_drag1_12.png"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "i": 23,
+  "name": "poi_11_out_set",
+  "file": "23_poi_11_out_set.png",
+  "tgtCanvas": {
+   "x": 1108,
+   "y": 357.5,
+   "w": 240,
+   "h": 240
+  },
+  "srcCanvas": {
+   "x": 492,
+   "y": 380,
+   "w": 400,
+   "h": 225
+  },
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     1375.6875,
+     902.0
+    ],
+    "note": "Apply configuration"
+   }
+  ]
+ },
+ {
+  "i": 24,
+  "name": "framed_both",
+  "file": "24_framed_both.png",
+  "dialogRect": {
+   "x": 720,
+   "y": 320.5,
+   "w": 480,
+   "h": 475
+  },
+  "actions": [
+   {
+    "kind": "click",
+    "at": [
+     1093.765625,
+     767.5
+    ],
+    "note": "Export selected formats"
+   }
+  ]
+ },
+ {
+  "i": 25,
+  "name": "exporting",
+  "file": "25_exporting.png"
+ },
+ {
+  "i": 26,
+  "name": "exported",
+  "file": "26_exported.png",
+  "dialogRect": {
+   "x": 720,
+   "y": 249.5,
+   "w": 480,
+   "h": 617
+  }
+ }
+]

@@ -83,6 +83,26 @@
     };
     emit('text', `${current.id}:${key}`, next);
   }
+  function setFit(value: string) {
+    const current = shot.value;
+    if (!current || current.scene) return;
+    // Showing the whole clip replaces any crop; filling the frame is the default, so it is omitted.
+    const { fit: _fit, framing, ...rest } = current;
+    const next = value === 'contain-blur' ? { ...rest, fit: 'contain-blur' as const } : { ...rest, ...(framing && { framing }) };
+    emit('apply', { ...props.document, shots: props.document.shots.map((item) => (item.id === current.id ? next : item)) });
+  }
+  function removeMarks() {
+    const current = shot.value;
+    if (!current?.marks) return;
+    const { marks: _marks, ...rest } = current;
+    emit('apply', { ...props.document, shots: props.document.shots.map((item) => (item.id === current.id ? rest : item)) });
+  }
+  function removeCamera() {
+    const current = shot.value;
+    if (!current?.camera) return;
+    const { camera: _camera, ...rest } = current;
+    emit('apply', { ...props.document, shots: props.document.shots.map((item) => (item.id === current.id ? rest : item)) });
+  }
   function setMusicVolume(value: string | number) {
     if (!music.value) return;
     const volume = Number(value);
@@ -176,6 +196,26 @@
       {{ formatClock(placed.start) }} to {{ formatClock(placed.end) }}.
       <template v-if="shot.refShot !== null">Matches example shot {{ shot.refShot + 1 }}.</template>
     </p>
+    <label class="flex flex-col gap-1 text-xs text-fg-muted">
+      Fit
+      <select
+        aria-label="Footage fit"
+        class="h-8 rounded-md border border-line bg-surface px-2 text-fg"
+        :value="shot.fit ?? 'cover'"
+        @change="setFit(($event.target as HTMLSelectElement).value)"
+      >
+        <option value="cover">Fill the frame</option>
+        <option value="contain-blur">Show the whole clip</option>
+      </select>
+    </label>
+    <div v-if="shot.camera?.length" class="flex items-center justify-between gap-2 text-xs text-fg-muted">
+      <span>Camera move: {{ shot.camera.length }} keyframe{{ shot.camera.length === 1 ? '' : 's' }}, up to {{ Math.max(...shot.camera.map((key) => key.zoom)) }}× zoom.</span>
+      <Button variant="ghost" size="sm" @click="removeCamera">Remove move</Button>
+    </div>
+    <div v-if="shot.marks?.length" class="flex items-center justify-between gap-2 text-xs text-fg-muted">
+      <span>Annotations: {{ shot.marks.map((mark) => mark.type).join(', ') }}.</span>
+      <Button variant="ghost" size="sm" @click="removeMarks">Remove</Button>
+    </div>
     <Separator />
     <span class="text-xs font-semibold text-fg">Swap shot</span>
     <template v-if="alternates.length">

@@ -146,6 +146,43 @@ defmodule ClippsterServerWeb.AIVideoControllerTest do
     assert balance(user) == 50.0
   end
 
+  test "the compose-music choice is saved and a run can add the music it composed", %{conn: conn} do
+    %{"id" => id, "compose_music" => true} =
+      conn |> post(~p"/api/ai/video/sessions", %{media_items: @media, compose_music: true}) |> json_response(200)
+
+    assert conn |> patch(~p"/api/ai/video/sessions/#{id}", %{compose_music: "yes"}) |> json_response(422)
+
+    {:ok, _} =
+      ClippsterServer.AI.VideoSessions.get_session!(id)
+      |> ClippsterServer.AI.VideoSessions.update_session(%{reference_blueprint: %{"shots" => []}})
+
+    %{"run" => run} =
+      conn |> post(~p"/api/ai/video/sessions/#{id}/runs", %{kind: "generate", request: "Go"}) |> json_response(200)
+
+    composed = %{
+      "id" => "g1",
+      "kind" => "audio",
+      "name" => "Composed music (synthwave, 120 BPM)",
+      "path" => "C:/session/generated/music-g1.wav",
+      "duration" => 18,
+      "hasAudio" => true,
+      "contentHash" => "music",
+      "generated" => true
+    }
+
+    %{"session" => session} =
+      conn
+      |> post(~p"/api/ai/video/runs/#{run["id"]}/complete", %{
+        document: @document,
+        composition_files: @files,
+        media_items: @media ++ [composed]
+      })
+      |> json_response(200)
+
+    assert List.last(session["media_items"]) == composed
+    assert session["compose_music"] == true
+  end
+
   test "failing a run refunds it and resets the project", %{conn: conn, user: user} do
     %{"id" => id} = conn |> post(~p"/api/ai/video/sessions", %{media_items: @media}) |> json_response(200)
 

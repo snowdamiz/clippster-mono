@@ -2277,6 +2277,20 @@ defmodule ClippsterServerWeb.ClipsController do
     words
   end
 
+  defp reconstructed_language(chunks) do
+    languages =
+      chunks
+      |> Enum.map(&Map.get(&1.adjusted_whisper_response, "language"))
+      |> Enum.filter(&(is_binary(&1) and &1 != ""))
+      |> Enum.uniq()
+
+    case languages do
+      [language] -> language
+      [] -> nil
+      _ -> "mul"
+    end
+  end
+
   defp extract_words_from_segments(segments) when is_list(segments) do
     if length(segments) > 0 do
       IO.puts("[ClipsController] Checking #{length(segments)} segments for word data")
@@ -3720,8 +3734,7 @@ defmodule ClippsterServerWeb.ClipsController do
       "text" => combined_text,
       "segments" => all_segments,
       "words" => all_words,
-      # Default language, could be detected from chunks
-      "language" => "en",
+      "language" => reconstructed_language(sorted_chunks),
       "chunk_reconstruction_metadata" => %{
         "chunks_processed" => length(chunk_transcripts),
         "total_segments" => length(all_segments),

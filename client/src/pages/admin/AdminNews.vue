@@ -6,16 +6,16 @@
     :breadcrumbs="[{ label: 'Admin', path: '/admin' }, { label: 'News' }]"
   >
     <template #actions>
-      <Button variant="primary" size="sm" :loading="isFetching" :disabled="isFetching" @click="manualFetch">
-        <RefreshCw v-if="!isFetching" />
-        Fetch news now
+      <Button variant="primary" size="sm" :loading="loading" :disabled="loading" @click="loadNews">
+        <RefreshCw v-if="!loading" />
+        Refresh stored news
       </Button>
     </template>
 
     <template #toolbar>
       <AdminFilterBar :count="filteredArticles.length" count-label="article">
         <template #end>
-          <span class="hidden text-xs text-fg-subtle min-[1000px]:inline">· Auto-fetched every 15 minutes</span>
+          <span class="hidden text-xs text-fg-subtle min-[1000px]:inline">· Server-managed updates within the daily request budget</span>
         </template>
         <div class="w-40">
           <CustomDropdown
@@ -42,7 +42,7 @@
       <StatGrid :count="3">
         <StatCard label="Total articles" :value="newsArticles.length" :icon="Newspaper" :loading="loading && !newsArticles.length" />
         <StatCard
-          label="Last fetched"
+          label="Last loaded"
           :value="lastFetchTime || 'Never'"
           :icon="Clock"
           :loading="loading && !newsArticles.length"
@@ -102,11 +102,11 @@
             size="sm"
             :icon="Newspaper"
             title="No news articles found"
-            description="Fetch breaking news to populate the AI context feed."
+            description="The server collects news automatically within the shared daily request budget."
           >
-            <Button variant="secondary" size="sm" :disabled="isFetching" @click="manualFetch">
+            <Button variant="secondary" size="sm" :disabled="loading" @click="loadNews">
               <RefreshCw />
-              Fetch news now
+              Refresh stored news
             </Button>
           </EmptyState>
         </template>
@@ -145,7 +145,7 @@
   import { DataTable, type DataTableColumn } from '@/components/ui/data-table'
   import CustomDropdown from '@/components/CustomDropdown.vue'
   import ConfirmationModal from '@/components/ConfirmationModal.vue'
-  import { fetchNews, triggerNewsFetch, type NewsArticle } from '@/services/newsApi'
+  import { fetchNews, type NewsArticle } from '@/services/newsApi'
   import { useToast } from '@/composables/useToast'
   import api from '@/services/api'
 
@@ -153,7 +153,6 @@
 
   const newsArticles = ref<NewsArticle[]>([])
   const loading = ref(false)
-  const isFetching = ref(false)
   const updatingArticleId = ref<string | null>(null)
   const deletingArticleId = ref<string | null>(null)
   const articleToDelete = ref<NewsArticle | null>(null)
@@ -177,7 +176,12 @@
     { label: 'Tech', value: 'tech' },
     { label: 'Sports', value: 'sports' },
     { label: 'Business', value: 'business' },
-    { label: 'Entertainment', value: 'entertainment' }
+    { label: 'Entertainment', value: 'entertainment' },
+    { label: 'Politics', value: 'politics' },
+    { label: 'Science', value: 'science' },
+    { label: 'Health', value: 'health' },
+    { label: 'Food', value: 'food' },
+    { label: 'Travel', value: 'travel' }
   ]
 
   const featuredOptions = [
@@ -213,23 +217,6 @@
       showToast('Failed to load news articles', 'error')
     } finally {
       loading.value = false
-    }
-  }
-
-  const manualFetch = async () => {
-    isFetching.value = true
-    try {
-      await triggerNewsFetch()
-      showToast('News fetch triggered successfully', 'success')
-      // Wait a moment then reload
-      setTimeout(() => {
-        loadNews()
-      }, 2000)
-    } catch (err: any) {
-      console.error('Failed to trigger news fetch:', err)
-      showToast('Failed to trigger news fetch', 'error')
-    } finally {
-      isFetching.value = false
     }
   }
 

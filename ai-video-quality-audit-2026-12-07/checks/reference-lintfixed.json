@@ -1,0 +1,1411 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 4
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 30,
+    "findings": [
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 0.5,
+        "selector": "#title-eyebrow",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 502.66,
+          "top": 295.24,
+          "right": 1417.33,
+          "bottom": 349.24,
+          "width": 914.67,
+          "height": 54
+        },
+        "containerSelector": "#title-head > span:nth-of-type(4)",
+        "text": "NOVA_PLAYS PRESENTS",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 502.66,
+          "y": 295.24,
+          "width": 914.67,
+          "height": 54
+        },
+        "firstSeen": 0.5,
+        "lastSeen": 0.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.5
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 0.889,
+        "selector": "#title-sun",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 640.03,
+          "top": 560.14,
+          "right": 1279.97,
+          "bottom": 1200.07,
+          "width": 639.94,
+          "height": 639.94
+        },
+        "containerSelector": "#shot-open > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "bottom": 120.07
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 640.03,
+          "y": 560.14,
+          "width": 639.94,
+          "height": 639.94
+        },
+        "firstSeen": 0.889,
+        "lastSeen": 0.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 0.889,
+        "selector": "#title-stripes",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -563.24,
+          "top": -595.92,
+          "right": 2563.24,
+          "bottom": 1695.92,
+          "width": 3126.48,
+          "height": 2291.83
+        },
+        "containerSelector": "#shot-open > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 563.24,
+          "right": 643.24,
+          "top": 595.92,
+          "bottom": 615.92
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": -563.24,
+          "y": -595.92,
+          "width": 3126.48,
+          "height": 2291.83
+        },
+        "firstSeen": 0.889,
+        "lastSeen": 0.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 0.889,
+        "selector": "#title-stripes",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": -563.24,
+          "top": -595.92,
+          "right": 2563.24,
+          "bottom": 1695.92,
+          "width": 3126.48,
+          "height": 2291.83
+        },
+        "containerSelector": "#shot-open > div:nth-of-type(1)",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": -563.24,
+          "y": -595.92,
+          "width": 3126.48,
+          "height": 2291.83
+        },
+        "firstSeen": 0.889,
+        "lastSeen": 0.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 0.889,
+        "selector": "#title-stripes > div:nth-of-type(1)",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": 1933.47,
+          "top": -1280.97,
+          "right": 4601.99,
+          "bottom": -398.6,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "containerSelector": "#title-stripes",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -563.24,
+          "top": -595.92,
+          "right": 2563.24,
+          "bottom": 1695.92,
+          "width": 3126.48,
+          "height": 2291.83
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 1933.47,
+          "y": -1280.97,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "firstSeen": 0.889,
+        "lastSeen": 0.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 0.889,
+        "selector": "#title-stripes > div:nth-of-type(2)",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": -2882.54,
+          "top": 441.56,
+          "right": -214.02,
+          "bottom": 1323.93,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "containerSelector": "#title-stripes",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -563.24,
+          "top": -595.92,
+          "right": 2563.24,
+          "bottom": 1695.92,
+          "width": 3126.48,
+          "height": 2291.83
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": -2882.54,
+          "y": 441.56,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "firstSeen": 0.889,
+        "lastSeen": 0.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 0.889,
+        "selector": "#title-stripes > div:nth-of-type(3)",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": 1902.65,
+          "top": -955.52,
+          "right": 4571.17,
+          "bottom": -73.15,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "containerSelector": "#title-stripes",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -563.24,
+          "top": -595.92,
+          "right": 2563.24,
+          "bottom": 1695.92,
+          "width": 3126.48,
+          "height": 2291.83
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 1902.65,
+          "y": -955.52,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "firstSeen": 0.889,
+        "lastSeen": 0.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 0.889,
+        "selector": "#title-stripes > div:nth-of-type(4)",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": -2646.08,
+          "top": 680.17,
+          "right": 22.44,
+          "bottom": 1562.54,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "containerSelector": "#title-stripes",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -563.24,
+          "top": -595.92,
+          "right": 2563.24,
+          "bottom": 1695.92,
+          "width": 3126.48,
+          "height": 2291.83
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": -2646.08,
+          "y": 680.17,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "firstSeen": 0.889,
+        "lastSeen": 0.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 0.889,
+        "selector": "#title-stripes > div:nth-of-type(5)",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": 1829.83,
+          "top": -616.42,
+          "right": 4498.35,
+          "bottom": 265.95,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "containerSelector": "#title-stripes",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -563.24,
+          "top": -595.92,
+          "right": 2563.24,
+          "bottom": 1695.92,
+          "width": 3126.48,
+          "height": 2291.83
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 1829.83,
+          "y": -616.42,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "firstSeen": 0.889,
+        "lastSeen": 0.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 0.889,
+        "selector": "#title-stripes > div:nth-of-type(6)",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": -2364.55,
+          "top": 904.14,
+          "right": 303.97,
+          "bottom": 1786.5,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "containerSelector": "#title-stripes",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -563.24,
+          "top": -595.92,
+          "right": 2563.24,
+          "bottom": 1695.92,
+          "width": 3126.48,
+          "height": 2291.83
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": -2364.55,
+          "y": 904.14,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "firstSeen": 0.889,
+        "lastSeen": 0.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 0.889,
+        "selector": "#title-stripes > div:nth-of-type(8)",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": -2031.8,
+          "top": 1111.46,
+          "right": 636.72,
+          "bottom": 1993.82,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "containerSelector": "#title-stripes",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -563.24,
+          "top": -595.92,
+          "right": 2563.24,
+          "bottom": 1695.92,
+          "width": 3126.48,
+          "height": 2291.83
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": -2031.8,
+          "y": 1111.46,
+          "width": 2668.52,
+          "height": 882.37
+        },
+        "firstSeen": 0.889,
+        "lastSeen": 0.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 0.889,
+        "selector": "#title-sun",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 640.03,
+          "top": 560.14,
+          "right": 1279.97,
+          "bottom": 1200.07,
+          "width": 639.94,
+          "height": 639.94
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "bottom": 120.07
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 640.03,
+          "y": 560.14,
+          "width": 639.94,
+          "height": 639.94
+        },
+        "firstSeen": 0.889,
+        "lastSeen": 0.889,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-1",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": -1019.11,
+          "top": 150,
+          "right": 139.11,
+          "bottom": 400,
+          "width": 1158.22,
+          "height": 250
+        },
+        "containerSelector": "#shot-callout > div:nth-of-type(1)",
+        "text": "New tracks.",
+        "fixHint": "Text is 1158px x 250px inside 1920px x 1080px and overflows by up to 1019px; widen the container to at least ~2939px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1019.11
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": -1019.11,
+          "y": 150,
+          "width": 1158.22,
+          "height": 250
+        },
+        "firstSeen": 8,
+        "lastSeen": 8,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-1",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": -1019.11,
+          "top": 125,
+          "right": 139.11,
+          "bottom": 425,
+          "width": 1158.22,
+          "height": 300
+        },
+        "containerSelector": "#root",
+        "text": "New tracks.",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1019.11
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": -1019.11,
+          "y": 125,
+          "width": 1158.22,
+          "height": 300
+        },
+        "firstSeen": 8,
+        "lastSeen": 8,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-1",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": -1019.11,
+          "top": 125,
+          "right": 139.11,
+          "bottom": 425,
+          "width": 1158.23,
+          "height": 300
+        },
+        "containerSelector": "#fx-flash",
+        "text": "New tracks.",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.22,
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": -1019.11,
+          "y": 125,
+          "width": 1158.23,
+          "height": 300
+        },
+        "firstSeen": 8,
+        "lastSeen": 8,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-2",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 1679.14,
+          "top": 650,
+          "right": 3040.86,
+          "bottom": 900,
+          "width": 1361.72,
+          "height": 250
+        },
+        "containerSelector": "#shot-callout > div:nth-of-type(1)",
+        "text": "Bigger bosses.",
+        "fixHint": "Text is 1362px x 250px inside 1920px x 1080px and overflows by up to 1121px; widen the container to at least ~3041px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 1120.86
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": 1679.14,
+          "y": 650,
+          "width": 1361.72,
+          "height": 250
+        },
+        "firstSeen": 8,
+        "lastSeen": 8,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-2",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 1679.14,
+          "top": 625,
+          "right": 3040.86,
+          "bottom": 925,
+          "width": 1361.72,
+          "height": 300
+        },
+        "containerSelector": "#root",
+        "text": "Bigger bosses.",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 1120.86
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": 1679.14,
+          "y": 625,
+          "width": 1361.72,
+          "height": 300
+        },
+        "firstSeen": 8,
+        "lastSeen": 8,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-2",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 1679.14,
+          "top": 625,
+          "right": 3040.86,
+          "bottom": 925,
+          "width": 1361.73,
+          "height": 300
+        },
+        "containerSelector": "#fx-flash",
+        "text": "Bigger bosses.",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.22,
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": 1679.14,
+          "y": 625,
+          "width": 1361.73,
+          "height": 300
+        },
+        "firstSeen": 8,
+        "lastSeen": 8,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-grid",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -80,
+          "top": -80,
+          "right": 2000,
+          "bottom": 1160,
+          "width": 2080,
+          "height": 1240
+        },
+        "containerSelector": "#shot-callout > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 80,
+          "right": 80,
+          "top": 80,
+          "bottom": 80
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": -80,
+          "y": -80,
+          "width": 2080,
+          "height": 1240
+        },
+        "firstSeen": 8,
+        "lastSeen": 9.778,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          8,
+          9.778
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-wipe-a",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -2840,
+          "top": -186.12,
+          "right": -440,
+          "bottom": 606.12,
+          "width": 2400,
+          "height": 792.24
+        },
+        "containerSelector": "#shot-callout > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 2840,
+          "top": 186.12
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": -2840,
+          "y": -186.12,
+          "width": 2400,
+          "height": 792.24
+        },
+        "firstSeen": 8,
+        "lastSeen": 9.778,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          8,
+          9.778
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-wipe-b",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 2440,
+          "top": 413.88,
+          "right": 4840,
+          "bottom": 1206.12,
+          "width": 2400,
+          "height": 792.24
+        },
+        "containerSelector": "#shot-callout > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 2920,
+          "bottom": 126.12
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": 2440,
+          "y": 413.88,
+          "width": 2400,
+          "height": 792.24
+        },
+        "firstSeen": 8,
+        "lastSeen": 9.778,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          8,
+          9.778
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-1",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1440.61,
+          "top": 150,
+          "right": 560.61,
+          "bottom": 400,
+          "width": 2001.23,
+          "height": 250
+        },
+        "containerSelector": "#shot-callout > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 1440.61
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": -1440.61,
+          "y": 150,
+          "width": 2001.23,
+          "height": 250
+        },
+        "firstSeen": 8,
+        "lastSeen": 9.778,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          8,
+          9.778
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-2",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1359.39,
+          "top": 650,
+          "right": 3360.61,
+          "bottom": 900,
+          "width": 2001.23,
+          "height": 250
+        },
+        "containerSelector": "#shot-callout > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 1440.61
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": 1359.39,
+          "y": 650,
+          "width": 2001.23,
+          "height": 250
+        },
+        "firstSeen": 8,
+        "lastSeen": 9.778,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          8,
+          9.778
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-wipe-a",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": -2840,
+          "top": -186.12,
+          "right": -440,
+          "bottom": 606.12,
+          "width": 2400,
+          "height": 792.24
+        },
+        "containerSelector": "#shot-callout > div:nth-of-type(1)",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": -2840,
+          "y": -186.12,
+          "width": 2400,
+          "height": 792.24
+        },
+        "firstSeen": 8,
+        "lastSeen": 8,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-wipe-b",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": 2440,
+          "top": 413.88,
+          "right": 4840,
+          "bottom": 1206.12,
+          "width": 2400,
+          "height": 792.24
+        },
+        "containerSelector": "#shot-callout > div:nth-of-type(1)",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": 2440,
+          "y": 413.88,
+          "width": 2400,
+          "height": 792.24
+        },
+        "firstSeen": 8,
+        "lastSeen": 8,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-1",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": -1440.61,
+          "top": 150,
+          "right": 560.61,
+          "bottom": 400,
+          "width": 2001.23,
+          "height": 250
+        },
+        "containerSelector": "#shot-callout > div:nth-of-type(1)",
+        "text": "New tracks.",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": -1440.61,
+          "y": 150,
+          "width": 2001.23,
+          "height": 250
+        },
+        "firstSeen": 8,
+        "lastSeen": 8,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 8,
+        "selector": "#callout-2",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": 1359.39,
+          "top": 650,
+          "right": 3360.61,
+          "bottom": 900,
+          "width": 2001.23,
+          "height": 250
+        },
+        "containerSelector": "#shot-callout > div:nth-of-type(1)",
+        "text": "Bigger bosses.",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": 1359.39,
+          "y": 650,
+          "width": 2001.23,
+          "height": 250
+        },
+        "firstSeen": 8,
+        "lastSeen": 8,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 9.778,
+        "selector": "#callout-wipe-a",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": -199.91,
+          "top": -186.12,
+          "right": 2200.1,
+          "bottom": 606.12,
+          "width": 2400.01,
+          "height": 792.24
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 199.91,
+          "right": 280.1,
+          "top": 186.12
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": -199.91,
+          "y": -186.12,
+          "width": 2400.01,
+          "height": 792.24
+        },
+        "firstSeen": 9.778,
+        "lastSeen": 9.778,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.778
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 9.778,
+        "selector": "#callout-wipe-b",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": -200.1,
+          "top": 413.88,
+          "right": 2199.91,
+          "bottom": 1206.12,
+          "width": 2400.01,
+          "height": 792.24
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 200.1,
+          "right": 279.91,
+          "bottom": 126.12
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": -200.1,
+          "y": 413.88,
+          "width": 2400.01,
+          "height": 792.24
+        },
+        "firstSeen": 9.778,
+        "lastSeen": 9.778,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          9.778
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 13.333,
+        "selector": "#end-art",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 928.07,
+          "top": 190.63,
+          "right": 1883,
+          "bottom": 773.63,
+          "width": 954.93,
+          "height": 583
+        },
+        "containerSelector": "#end-card",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 980.11,
+          "top": 227.37,
+          "right": 1814.18,
+          "bottom": 732.27,
+          "width": 834.07,
+          "height": 504.9
+        },
+        "overflow": {
+          "left": 52.04,
+          "right": 68.82,
+          "top": 36.74,
+          "bottom": 41.36
+        },
+        "dataAttributes": {
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/endcard.html",
+        "bbox": {
+          "x": 928.07,
+          "y": 190.63,
+          "width": 954.93,
+          "height": 583
+        },
+        "firstSeen": 13.333,
+        "lastSeen": 15.111,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          13.333,
+          15.111
+        ]
+      }
+    ],
+    "duration": 16,
+    "samples": [
+      0.889,
+      2.667,
+      4.444,
+      6.222,
+      8,
+      9.778,
+      11.556,
+      13.333,
+      15.111
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 30,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.86:1; WCAG AA requires 3:1.",
+        "text": "O",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(41,172,136)",
+        "ratio": 2.86,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(76,76,76)",
+        "large": true,
+        "selector": "div > div:nth-of-type(1) > div > div > div:nth-of-type(6) > span:nth-of-type(5)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 983.0250854492188,
+          "y": 386.39312744140625,
+          "width": 132.49664306640625,
+          "height": 315.44696044921875
+        },
+        "time": 0.889,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 1:1; WCAG AA requires 3:1.",
+        "text": "Bigger bosses.",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(255,255,255)",
+        "ratio": 1,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(148,148,148)",
+        "large": true,
+        "selector": "#callout-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/callout.html",
+        "bbox": {
+          "x": 1359.385009765625,
+          "y": 650,
+          "width": 2001.22998046875,
+          "height": 250
+        },
+        "time": 8,
+        "times": [
+          8
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      0.889,
+      4.444,
+      8,
+      11.556,
+      15.111
+    ],
+    "checked": 13,
+    "passed": 11
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "dd136ce2-d1ca-4846-b726-877d1e5ff67f",
+    "revision": null,
+    "report": "/tmp/refcopy/.hyperframes/artifacts/checks/dd136ce2-d1ca-4846-b726-877d1e5ff67f.json",
+    "attribution": "unversioned"
+  },
+  "_meta": {
+    "version": "0.8.174",
+    "latestVersion": "0.10.21",
+    "updateAvailable": true
+  }
+}

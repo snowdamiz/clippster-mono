@@ -22,6 +22,8 @@
     media,
     clips,
     song,
+    composedMusic,
+    composeMusic,
     hasExample,
     aspect,
     motionGraphics,
@@ -122,6 +124,9 @@
     () => [...messages.value].reverse().find((message) => message.metadata?.plan)?.id ?? null
   );
   const shape = computed(() => (blueprint.value ? "the example's shape" : aspect.value));
+  const musicLabel = computed(() =>
+    song.value ? song.value.name : composeMusic.value ? 'Original, composed for this video' : null
+  );
 
   const waitingFor = computed(() => {
     const example = analysis.example;
@@ -140,7 +145,7 @@
     return [
       'Make the intro faster',
       title ? `Change "${title.label}" to something punchier` : 'Add a bold title at the start',
-      song.value ? 'Make the cuts hit the beat harder' : 'Use a different shot before the ending',
+      song.value || composedMusic.value ? 'Make the cuts hit the beat harder' : 'Use a different shot before the ending',
     ];
   });
 
@@ -186,7 +191,13 @@
     <div ref="thread" class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 py-3">
       <template v-for="message in messages" :key="message.id">
         <ChatMessage :message="message" />
-        <VideoPlanCard v-if="message.id === planMessageId && plan" :plan="plan" :media="media" :shape="shape" />
+        <VideoPlanCard
+          v-if="message.id === planMessageId && plan"
+          :plan="plan"
+          :media="media"
+          :shape="shape"
+          :music="musicLabel"
+        />
       </template>
       <ChatTypingIndicator v-if="planPending" :label="waitingFor" />
       <div v-else-if="running === 'revise'" class="flex items-center gap-2">

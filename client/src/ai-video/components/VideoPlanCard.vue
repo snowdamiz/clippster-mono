@@ -7,7 +7,7 @@
   import { formatClock, plural } from '../format';
   import type { MediaItem, VideoPlan } from '../types';
 
-  const props = defineProps<{ plan: VideoPlan; media: MediaItem[]; shape: string }>();
+  const props = defineProps<{ plan: VideoPlan; media: MediaItem[]; shape: string; music?: string | null }>();
 
   const beats = computed(() => {
     const names = new Map(props.media.map((item) => [item.id, item.name]));
@@ -25,6 +25,7 @@
     <ChatPlanRow label="Video" :value="`${plural(Math.round(plan.seconds), 'second')}, ${shape}`" />
     <ChatPlanRow v-if="plan.tone" label="Feel" :value="plan.tone" />
     <ChatPlanRow v-if="plan.notes" label="Include" :value="plan.notes" />
+    <ChatPlanRow v-if="music" label="Music" :value="music" />
     <template #footer>
       <ol class="flex flex-col gap-2">
         <li v-for="(beat, index) in beats" :key="index" class="grid grid-cols-[44px_minmax(0,1fr)] gap-2 text-xs">

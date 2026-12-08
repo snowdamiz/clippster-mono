@@ -124,6 +124,13 @@ defmodule ClippsterServer.Social.Providers.PostForMe do
     end
   end
 
+  @doc "Creates or updates a provider account after a server-side OAuth token exchange."
+  def create_social_account(attrs) when is_map(attrs) do
+    with {:ok, payload} <- request(:post, "/v1/social-accounts", body: attrs) do
+      map_social_account_response(payload)
+    end
+  end
+
   @doc """
   Disconnects a social account by Post For Me ID (`spc_*`).
   """

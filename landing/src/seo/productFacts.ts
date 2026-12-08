@@ -8,7 +8,6 @@ export const PUBLISH_PLATFORMS = ['instagram', 'tiktok', 'x', 'youtube'] as cons
 export type PublishPlatform = (typeof PUBLISH_PLATFORMS)[number]
 
 /** Verified caption / transcription language count in the desktop editor UI. */
-export const CAPTION_LANGUAGES_VERIFIED = 9
 
 export type IngestPlatformId = 'twitch' | 'kick' | 'youtube' | 'pumpfun' | 'x' | 'rumble'
 
@@ -114,11 +113,10 @@ export const FEATURES = {
 
 /** Caveats that marketing and SEO copy must not contradict. */
 export const HONEST_LIMITATIONS = [
-  `Auto-captions are verified for ${CAPTION_LANGUAGES_VERIFIED} languages — do not inflate the count.`,
   'Kick, Twitch, Rumble, and Pump.fun are clip sources only — not native publish destinations.',
   'Real-time live clipping, PiP, and DVR are desktop features; mobile is a companion for VOD, edit, and posting.',
   'Pump.fun ingest is desktop-only (no mobile VOD path).',
-  'Design Studio (thumbnails / stream graphics) is desktop beta — not a general image editor claim.',
+  'Design Studio is in desktop beta for thumbnails and stream graphics.',
   'AI highlight detection and social scheduling are plan-gated (not on Free/Basic for detection; posting requires a paid plan).',
   'No verified “95% accuracy” or similar model-performance claims in product metrics.',
   'Post performance analytics cover PostForMe-connected posts and campaign submissions — not a full cross-platform analytics suite.',

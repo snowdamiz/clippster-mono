@@ -1,0 +1,1028 @@
+{
+ "clock": "2026-12-07T14:05:00-08:00 (America/Los_Angeles, pinned)",
+ "publishPayload": {
+  "account_id": 21,
+  "media_url": "https://fixture.invalid/media/Last-second_kickflip_9-16_1.mp4",
+  "caption": "Landed it with one second on the clock 🛹 #skylinedrift",
+  "media_type": "video",
+  "thumbnail_url": "https://fixture.invalid/media/thumb.jpg",
+  "creator_profile_id": 501,
+  "campaign_id": null,
+  "clip_id": "clip_kickflip",
+  "clip_build_id": "build_kickflip_916"
+ },
+ "schedulePayloads": [
+  {
+   "platform": "tiktok",
+   "media_url": "C:\\Users\\demo\\AppData\\Roaming\\clippster\\builds\\Lantern_bridge_jump_16-9_1.mp4",
+   "thumbnail_url": "data:image/jpeg;base64,… (build thumbnail read by the dialog, truncated here)",
+   "caption": "Bridge gap at night. Lanterns did the rest.",
+   "scheduled_at": "2026-12-11T02:30:00.000Z",
+   "media_type": "video",
+   "clip_id": "clip_lantern",
+   "creator_profile_id": 501,
+   "user_social_account_id": 21
+  },
+  {
+   "platform": "instagram",
+   "media_url": "C:\\Users\\demo\\AppData\\Roaming\\clippster\\builds\\Rooftop_rain_run_9-16_1.mp4",
+   "thumbnail_url": "data:image/jpeg;base64,… (build thumbnail read by the dialog, truncated here)",
+   "caption": "Full rooftop line in the rain, no resets.",
+   "scheduled_at": "2026-12-12T20:00:00.000Z",
+   "media_type": "video",
+   "clip_id": "clip_rooftop",
+   "creator_profile_id": 501,
+   "user_social_account_id": 22
+  },
+  {
+   "platform": "youtube",
+   "media_url": "C:\\Users\\demo\\AppData\\Roaming\\clippster\\builds\\Rooftop_rain_run_9-16_1.mp4",
+   "thumbnail_url": "data:image/jpeg;base64,… (build thumbnail read by the dialog, truncated here)",
+   "caption": "Full rooftop line in the rain, no resets.",
+   "scheduled_at": "2026-12-13T01:00:00.000Z",
+   "media_type": "video",
+   "clip_id": "clip_rooftop",
+   "creator_profile_id": 501,
+   "organization_id": 42,
+   "social_account_id": 103
+  }
+ ],
+ "fixtureServiceLog": [
+  {
+   "fn": "markBuildAsPublished",
+   "buildId": "build_kickflip_916"
+  },
+  {
+   "fn": "uploadMediaForPost",
+   "orgId": 42,
+   "name": "Last-second_kickflip_9-16_1.mp4"
+  },
+  {
+   "fn": "publishToUserTiktok",
+   "data": {
+    "account_id": 21,
+    "media_url": "https://fixture.invalid/media/Last-second_kickflip_9-16_1.mp4",
+    "caption": "Landed it with one second on the clock 🛹 #skylinedrift",
+    "media_type": "video",
+    "thumbnail_url": "https://fixture.invalid/media/thumb.jpg",
+    "creator_profile_id": 501,
+    "clip_id": "clip_kickflip",
+    "clip_build_id": "build_kickflip_916"
+   }
+  },
+  {
+   "fn": "uploadMediaForPost",
+   "orgId": 42,
+   "name": "video.mp4"
+  },
+  {
+   "fn": "uploadMediaForPost",
+   "orgId": 42,
+   "name": "video.mp4"
+  }
+ ],
+ "pageErrors": [],
+ "states": [
+  {
+   "i": 0,
+   "name": "clips_idle",
+   "file": "00_clips_idle.png",
+   "rects": {
+    "card": {
+     "x": 253,
+     "y": 190,
+     "w": 222,
+     "h": 185.75
+    }
+   }
+  },
+  {
+   "i": 1,
+   "name": "clips_hover",
+   "file": "01_clips_hover.png",
+   "clicks": [
+    {
+     "at": [
+      426.0,
+      211.0
+     ],
+     "note": "Publish"
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "name": "pub_open",
+   "file": "02_pub_open.png",
+   "rects": {
+    "dialog": {
+     "x": 400,
+     "y": 138,
+     "w": 640,
+     "h": 570
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      796.0,
+      445.0
+     ],
+     "note": "TikTok"
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "name": "pub_tiktok",
+   "file": "03_pub_tiktok.png",
+   "rects": {
+    "dialog": {
+     "x": 400,
+     "y": 114,
+     "w": 640,
+     "h": 618
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      497.0
+     ],
+     "note": "Account"
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "name": "pub_acct_open",
+   "file": "04_pub_acct_open.png",
+   "rects": {
+    "listbox": {
+     "x": 576,
+     "y": 517,
+     "w": 444,
+     "h": 133
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      563.0
+     ],
+     "note": "@mara.makes (Personal)"
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "name": "pub_acct_chosen",
+   "file": "05_pub_acct_chosen.png",
+   "rects": {
+    "caption": {
+     "x": 420,
+     "y": 553,
+     "w": 600,
+     "h": 78
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      592.0
+     ],
+     "note": "Caption"
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "name": "pub_cap_09",
+   "file": "06_pub_cap_09.png",
+   "typed": 9,
+   "total": 54
+  },
+  {
+   "i": 7,
+   "name": "pub_cap_18",
+   "file": "07_pub_cap_18.png",
+   "typed": 18,
+   "total": 54
+  },
+  {
+   "i": 8,
+   "name": "pub_cap_27",
+   "file": "08_pub_cap_27.png",
+   "typed": 27,
+   "total": 54
+  },
+  {
+   "i": 9,
+   "name": "pub_cap_36",
+   "file": "09_pub_cap_36.png",
+   "typed": 36,
+   "total": 54
+  },
+  {
+   "i": 10,
+   "name": "pub_cap_45",
+   "file": "10_pub_cap_45.png",
+   "typed": 45,
+   "total": 54
+  },
+  {
+   "i": 11,
+   "name": "pub_cap_54",
+   "file": "11_pub_cap_54.png",
+   "typed": 54,
+   "total": 54,
+   "rects": {
+    "dialog": {
+     "x": 400,
+     "y": 114,
+     "w": 640,
+     "h": 618
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      964.984375,
+      704.0
+     ],
+     "note": "Publish (1)"
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "name": "pub_sent",
+   "file": "12_pub_sent.png"
+  },
+  {
+   "i": 13,
+   "name": "pub_uploading",
+   "file": "13_pub_uploading.png"
+  },
+  {
+   "i": 14,
+   "name": "pub_published",
+   "file": "14_pub_published.png"
+  },
+  {
+   "i": 15,
+   "name": "clips_after",
+   "file": "15_clips_after.png",
+   "clicks": [
+    {
+     "at": [
+      116.0,
+      269.0
+     ],
+     "note": "Video"
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "name": "projects",
+   "file": "16_projects.png",
+   "clicks": [
+    {
+     "at": [
+      364.0,
+      283.875
+     ],
+     "note": "Manual Clip project"
+    }
+   ]
+  },
+  {
+   "i": 17,
+   "name": "folder_segments",
+   "file": "17_folder_segments.png",
+   "clicks": [
+    {
+     "at": [
+      498.1171875,
+      179.6875
+     ],
+     "note": "Clips tab"
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "name": "folder_clips",
+   "file": "18_folder_clips.png",
+   "rects": {
+    "row": {
+     "x": 216,
+     "y": 165,
+     "w": 424.59375,
+     "h": 136
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      616.59375,
+      223.0
+     ],
+     "note": "Clip actions"
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "name": "clip_menu",
+   "file": "19_clip_menu.png",
+   "rects": {
+    "menu": {
+     "x": 428.5,
+     "y": 239,
+     "w": 200,
+     "h": 186
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      528.5,
+      364.0
+     ],
+     "note": "Publish now"
+    }
+   ]
+  },
+  {
+   "i": 20,
+   "name": "quick_publish",
+   "file": "20_quick_publish.png",
+   "rects": {
+    "steps": {
+     "x": 310,
+     "y": 191,
+     "w": 820,
+     "h": 46
+    }
+   }
+  },
+  {
+   "i": 21,
+   "name": "projects_back",
+   "file": "21_projects_back.png",
+   "clicks": [
+    {
+     "at": [
+      116.0,
+      618.0
+     ],
+     "note": "Calendar"
+    }
+   ]
+  },
+  {
+   "i": 22,
+   "name": "cal_idle",
+   "file": "22_cal_idle.png",
+   "rects": {
+    "sidebar": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 810
+    }
+   },
+   "drag": {
+    "from": [
+     376.5,
+     257.0
+    ],
+    "to": [
+     1106.0,
+     321.9921875
+    ],
+    "note": "drag1"
+   }
+  },
+  {
+   "i": 23,
+   "name": "drag1_mid",
+   "file": "23_drag1_mid.png",
+   "cursor": [
+    897.5714285714286,
+    303.42299107142856
+   ]
+  },
+  {
+   "i": 24,
+   "name": "drag1_over",
+   "file": "24_drag1_over.png",
+   "cursor": [
+    1106.0,
+    321.9921875
+   ]
+  },
+  {
+   "i": 25,
+   "name": "sched1_open",
+   "file": "25_sched1_open.png",
+   "rects": {
+    "dialog": {
+     "x": 400,
+     "y": 65,
+     "w": 640,
+     "h": 716
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      796.0,
+      446.0
+     ],
+     "note": "TikTok"
+    }
+   ]
+  },
+  {
+   "i": 26,
+   "name": "sched1_tiktok",
+   "file": "26_sched1_tiktok.png",
+   "rects": {
+    "dialog": {
+     "x": 400,
+     "y": 52,
+     "w": 640,
+     "h": 742
+    },
+    "time": {
+     "x": 420,
+     "y": 493,
+     "w": 600,
+     "h": 32
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      509.0
+     ],
+     "note": "Time"
+    }
+   ]
+  },
+  {
+   "i": 27,
+   "name": "sched1_time_open",
+   "file": "27_sched1_time_open.png",
+   "rects": {
+    "popover": {
+     "x": 420,
+     "y": 529,
+     "w": 600,
+     "h": 208
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      521.328125,
+      692.0
+     ],
+     "note": "06"
+    }
+   ]
+  },
+  {
+   "i": 28,
+   "name": "sched1_h06",
+   "file": "28_sched1_h06.png",
+   "clicks": [
+    {
+     "at": [
+      719.9921875,
+      633.0
+     ],
+     "note": "30"
+    }
+   ]
+  },
+  {
+   "i": 29,
+   "name": "sched1_m30",
+   "file": "29_sched1_m30.png",
+   "clicks": [
+    {
+     "at": [
+      918.6640625,
+      576.0
+     ],
+     "note": "PM"
+    }
+   ]
+  },
+  {
+   "i": 30,
+   "name": "sched1_pm",
+   "file": "30_sched1_pm.png"
+  },
+  {
+   "i": 31,
+   "name": "sched1_time_set",
+   "file": "31_sched1_time_set.png",
+   "rects": {
+    "time": {
+     "x": 420,
+     "y": 493,
+     "w": 600,
+     "h": 32
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      581.0
+     ],
+     "note": "Account"
+    }
+   ]
+  },
+  {
+   "i": 32,
+   "name": "sched1_acct_open",
+   "file": "32_sched1_acct_open.png",
+   "rects": {
+    "listbox": {
+     "x": 576,
+     "y": 601,
+     "w": 444,
+     "h": 133
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      714.0
+     ],
+     "note": "@mara.makes (Personal accounts)"
+    }
+   ]
+  },
+  {
+   "i": 33,
+   "name": "sched1_acct",
+   "file": "33_sched1_acct.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      676.0
+     ],
+     "note": "Caption"
+    }
+   ]
+  },
+  {
+   "i": 34,
+   "name": "sched1_cap_11",
+   "file": "34_sched1_cap_11.png",
+   "typed": 11,
+   "total": 43
+  },
+  {
+   "i": 35,
+   "name": "sched1_cap_22",
+   "file": "35_sched1_cap_22.png",
+   "typed": 22,
+   "total": 43
+  },
+  {
+   "i": 36,
+   "name": "sched1_cap_33",
+   "file": "36_sched1_cap_33.png",
+   "typed": 33,
+   "total": 43
+  },
+  {
+   "i": 37,
+   "name": "sched1_cap_43",
+   "file": "37_sched1_cap_43.png",
+   "typed": 43,
+   "total": 43,
+   "rects": {
+    "dialog": {
+     "x": 400,
+     "y": 52,
+     "w": 640,
+     "h": 742
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      958.7109375,
+      766.0
+     ],
+     "note": "Schedule (1)"
+    }
+   ]
+  },
+  {
+   "i": 38,
+   "name": "sched1_done",
+   "file": "38_sched1_done.png"
+  },
+  {
+   "i": 39,
+   "name": "sched1_uploaded",
+   "file": "39_sched1_uploaded.png"
+  },
+  {
+   "i": 40,
+   "name": "cal_mid",
+   "file": "40_cal_mid.png",
+   "drag": {
+    "from": [
+     376.5,
+     405.0
+    ],
+    "to": [
+     1366.0,
+     321.9921875
+    ],
+    "note": "drag2"
+   }
+  },
+  {
+   "i": 41,
+   "name": "drag2_mid",
+   "file": "41_drag2_mid.png",
+   "cursor": [
+    1083.2857142857142,
+    345.70870535714283
+   ]
+  },
+  {
+   "i": 42,
+   "name": "drag2_over",
+   "file": "42_drag2_over.png",
+   "cursor": [
+    1366.0,
+    321.9921875
+   ]
+  },
+  {
+   "i": 43,
+   "name": "sched2_open",
+   "file": "43_sched2_open.png",
+   "clicks": [
+    {
+     "at": [
+      492.0,
+      446.0
+     ],
+     "note": "Instagram"
+    }
+   ]
+  },
+  {
+   "i": 44,
+   "name": "sched2_ig",
+   "file": "44_sched2_ig.png",
+   "clicks": [
+    {
+     "at": [
+      948.0,
+      433.0
+     ],
+     "note": "YouTube"
+    }
+   ]
+  },
+  {
+   "i": 45,
+   "name": "sched2_yt",
+   "file": "45_sched2_yt.png",
+   "rects": {
+    "dialog": {
+     "x": 400,
+     "y": 52,
+     "w": 640,
+     "h": 742
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      617.0
+     ],
+     "note": "Instagram account"
+    }
+   ]
+  },
+  {
+   "i": 46,
+   "name": "sched2_ig_open",
+   "file": "46_sched2_ig_open.png",
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      750.0
+     ],
+     "note": "@mara.makes (Personal accounts)"
+    }
+   ]
+  },
+  {
+   "i": 47,
+   "name": "sched2_ig_set",
+   "file": "47_sched2_ig_set.png",
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      657.0
+     ],
+     "note": "YouTube account"
+    }
+   ]
+  },
+  {
+   "i": 48,
+   "name": "sched2_yt_open",
+   "file": "48_sched2_yt_open.png",
+   "rects": {
+    "listbox": {
+     "x": 576,
+     "y": 504,
+     "w": 444,
+     "h": 133
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      550.0
+     ],
+     "note": "@northlightstudio (Organization accounts)"
+    }
+   ]
+  },
+  {
+   "i": 49,
+   "name": "sched2_same",
+   "file": "49_sched2_same.png",
+   "rects": {
+    "dialog": {
+     "x": 400,
+     "y": 52,
+     "w": 640,
+     "h": 742
+    },
+    "switch": {
+     "x": 988,
+     "y": 470,
+     "w": 32,
+     "h": 18
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      1004.0,
+      479.0
+     ],
+     "note": "Same time for all platforms"
+    }
+   ]
+  },
+  {
+   "i": 50,
+   "name": "sched2_split",
+   "file": "50_sched2_split.png",
+   "rects": {
+    "dialog": {
+     "x": 400,
+     "y": 52,
+     "w": 640,
+     "h": 742
+    },
+    "rows": {
+     "x": 420,
+     "y": 505,
+     "w": 600,
+     "h": 18
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      644.0,
+      545.0
+     ],
+     "note": "Instagram time"
+    }
+   ]
+  },
+  {
+   "i": 51,
+   "name": "sched2_t1_open",
+   "file": "51_sched2_t1_open.png",
+   "clicks": [
+    {
+     "at": [
+      607.328125,
+      755.0
+     ],
+     "note": "12"
+    }
+   ]
+  },
+  {
+   "i": 52,
+   "name": "sched2_t1_h",
+   "file": "52_sched2_t1_h.png",
+   "clicks": [
+    {
+     "at": [
+      665.9921875,
+      583.0
+     ],
+     "note": "00"
+    }
+   ]
+  },
+  {
+   "i": 53,
+   "name": "sched2_t1_m",
+   "file": "53_sched2_t1_m.png"
+  },
+  {
+   "i": 54,
+   "name": "sched2_t1",
+   "file": "54_sched2_t1.png",
+   "clicks": [
+    {
+     "at": [
+      644.0,
+      585.0
+     ],
+     "note": "YouTube time"
+    }
+   ]
+  },
+  {
+   "i": 55,
+   "name": "sched2_t2_open",
+   "file": "55_sched2_t2_open.png",
+   "clicks": [
+    {
+     "at": [
+      607.328125,
+      491.0
+     ],
+     "note": "05"
+    }
+   ]
+  },
+  {
+   "i": 56,
+   "name": "sched2_t2_h",
+   "file": "56_sched2_t2_h.png",
+   "clicks": [
+    {
+     "at": [
+      665.9921875,
+      375.0
+     ],
+     "note": "00"
+    }
+   ]
+  },
+  {
+   "i": 57,
+   "name": "sched2_t2_m",
+   "file": "57_sched2_t2_m.png"
+  },
+  {
+   "i": 58,
+   "name": "sched2_times",
+   "file": "58_sched2_times.png",
+   "rects": {
+    "rows": {
+     "x": 420,
+     "y": 505,
+     "w": 600,
+     "h": 18
+    },
+    "dialog": {
+     "x": 400,
+     "y": 52,
+     "w": 640,
+     "h": 742
+    }
+   },
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      680.0
+     ],
+     "note": "Caption"
+    }
+   ]
+  },
+  {
+   "i": 59,
+   "name": "sched2_cap_14",
+   "file": "59_sched2_cap_14.png",
+   "typed": 14,
+   "total": 41
+  },
+  {
+   "i": 60,
+   "name": "sched2_cap_28",
+   "file": "60_sched2_cap_28.png",
+   "typed": 28,
+   "total": 41
+  },
+  {
+   "i": 61,
+   "name": "sched2_cap_41",
+   "file": "61_sched2_cap_41.png",
+   "typed": 41,
+   "total": 41,
+   "clicks": [
+    {
+     "at": [
+      957.40625,
+      766.0
+     ],
+     "note": "Schedule (2)"
+    }
+   ]
+  },
+  {
+   "i": 62,
+   "name": "sched2_done",
+   "file": "62_sched2_done.png"
+  },
+  {
+   "i": 63,
+   "name": "sched2_uploaded",
+   "file": "63_sched2_uploaded.png"
+  },
+  {
+   "i": 64,
+   "name": "cal_month_final",
+   "file": "64_cal_month_final.png",
+   "clicks": [
+    {
+     "at": [
+      1381.875,
+      62.5
+     ],
+     "note": "Week"
+    }
+   ]
+  },
+  {
+   "i": 65,
+   "name": "cal_week",
+   "file": "65_cal_week.png",
+   "clicks": [
+    {
+     "at": [
+      553.0,
+      725.9296875
+     ],
+     "note": "Sat Dec 12"
+    }
+   ]
+  },
+  {
+   "i": 66,
+   "name": "cal_week_day12",
+   "file": "66_cal_week_day12.png",
+   "rects": {
+    "panel": {
+     "x": 1143,
+     "y": 137,
+     "w": 288,
+     "h": 664
+    }
+   }
+  }
+ ]
+}

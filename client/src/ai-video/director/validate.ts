@@ -1,8 +1,14 @@
 import {
+  CAMERA_EASES,
+  MARK_TYPES,
   OVERLAY_LANES,
+  SHOT_FITS,
   SHOT_MOVES,
   SHOT_TRANSITIONS,
+  type CameraKey,
+  type ShotMark,
   type EditDocument,
+  type EditStyle,
   type EditFormat,
   type EditOverlay,
   type EditShot,
@@ -19,6 +25,9 @@ export const MEDIA_REF = /^media:([A-Za-z0-9_-]{1,40})$/;
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,40}$/;
 const MIN_SECONDS = 0.1;
 const SOURCE_TOLERANCE = 0.05;
+const MAX_CAMERA_KEYS = 24;
+const MAX_MARKS = 40;
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const MAX_ALTERNATES = 3;
 
 export interface ValidationContext {
@@ -186,6 +195,54 @@ export function validateDocument(input: unknown, context: ValidationContext): Va
       }
     }
 
+    let fit: EditShot['fit'];
+    if (shot.fit !== undefined && shot.fit !== null && shot.fit !== 'cover') {
+      if (!SHOT_FITS.includes(shot.fit as never) || scene) {
+        errors.push(`${label}: fit must be "cover" or "contain-blur", on footage only.`);
+      } else if (framing) {
+        errors.push(`${label}: use either framing (crop in) or fit "contain-blur" (show the whole clip), not both.`);
+      } else {
+        fit = shot.fit as EditShot['fit'];
+      }
+    }
+
+    let camera: EditShot['camera'];
+    if (shot.camera !== undefined && shot.camera !== null) {
+      const keys = Array.isArray(shot.camera) ? shot.camera : [];
+      const parsed = keys.slice(0, MAX_CAMERA_KEYS).map((value) => {
+        const key = isObject(value) ? value : {};
+        const ok = isNumber(key.at) && isNumber(key.x) && isNumber(key.y) && isNumber(key.zoom) &&
+          key.at >= 0 && key.at <= duration + 1e-6 && key.x >= 0 && key.x <= 1 && key.y >= 0 && key.y <= 1 && key.zoom >= 1 && key.zoom <= 4;
+        const ease = CAMERA_EASES.includes(key.ease as never) ? (key.ease as CameraKey['ease']) : undefined;
+        return ok ? { at: round3(key.at as number), x: key.x as number, y: key.y as number, zoom: key.zoom as number, ...(ease && ease !== 'smooth' && { ease }) } : null;
+      });
+      if (scene) errors.push(`${label}: camera moves are for footage; animate a scene inside its composition.`);
+      else if (!keys.length || keys.length > MAX_CAMERA_KEYS || parsed.some((key) => !key))
+        errors.push(`${label}: camera needs 1 to ${MAX_CAMERA_KEYS} keys, each with at (0 to the shot's ${duration} s), x and y from 0 to 1 and zoom from 1 to 4.`);
+      else if (parsed.some((key, i) => i > 0 && key!.at <= parsed[i - 1]!.at))
+        errors.push(`${label}: camera keys must be in time order with increasing at.`);
+      else if (framing) errors.push(`${label}: use either framing (a still crop) or camera (an animated one), not both.`);
+      else if (['push-in', 'pull-out', 'pan-left', 'pan-right'].includes(move))
+        errors.push(`${label}: camera replaces move "${move}"; set move to "none" (punch and shake still work with it).`);
+      else camera = parsed as CameraKey[];
+    }
+
+    let marks: EditShot['marks'];
+    if (shot.marks !== undefined && shot.marks !== null) {
+      const list = Array.isArray(shot.marks) ? shot.marks : [];
+      if (scene) errors.push(`${label}: marks are for footage; draw on a scene inside its composition.`);
+      else if (!list.length || list.length > MAX_MARKS) errors.push(`${label}: marks needs 1 to ${MAX_MARKS} marks.`);
+      else {
+        const valid: ShotMark[] = [];
+        list.forEach((value, index) => {
+          const problem = validateMark(value, duration);
+          if (typeof problem === 'string') errors.push(`${label} marks[${index}]: ${problem}`);
+          else valid.push(problem);
+        });
+        if (valid.length === list.length) marks = valid;
+      }
+    }
+
     let creatorLayout: EditShot['creatorLayout'];
     if (shot.creatorLayout != null) {
       const layout = isObject(shot.creatorLayout) ? shot.creatorLayout : {};
@@ -195,7 +252,7 @@ export function validateDocument(input: unknown, context: ValidationContext): Va
         (region.width as number) > 0 && (region.height as number) > 0 &&
         (region.x as number) + (region.width as number) <= 1.000001 &&
         (region.y as number) + (region.height as number) <= 1.000001;
-      if (scene || format.width >= format.height || (layout.top !== undefined && !validRegion(layout.top)) || !validRegion(layout.speaker) || framing || move !== 'none') {
+      if (scene || format.width >= format.height || (layout.top !== undefined && !validRegion(layout.top)) || !validRegion(layout.speaker) || framing || fit || camera || marks || move !== 'none') {
         errors.push(`${label}: creatorLayout requires a measured speaker rectangle and optional top rectangle (x/y/width/height within 0–1) on vertical footage, without framing or camera moves.`);
       } else {
         creatorLayout = layout as unknown as NonNullable<EditShot['creatorLayout']>;
@@ -215,6 +272,9 @@ export function validateDocument(input: unknown, context: ValidationContext): Va
       description: typeof shot.description === 'string' ? shot.description.slice(0, 200) : '',
       alternates,
       ...(framing && { framing }),
+      ...(fit && { fit }),
+      ...(camera && { camera }),
+      ...(marks && { marks }),
       ...(creatorLayout && { creatorLayout }),
     };
   });
@@ -224,6 +284,7 @@ export function validateDocument(input: unknown, context: ValidationContext): Va
     errors.push(`The video is ${total} s long; the limit is ${context.maxSeconds} s.`);
   }
 
+  const style = validateStyle(raw.style, errors);
   const music = validateMusic(raw.music, media, total, errors, warnings);
   const clipAudio = isNumber(raw.clipAudio) ? clamp(raw.clipAudio, 0, 1) : music ? 0 : 1;
   const overlays = (Array.isArray(raw.overlays) ? raw.overlays : []).map((value, index) =>
@@ -238,6 +299,7 @@ export function validateDocument(input: unknown, context: ValidationContext): Va
           ? raw.title.trim().slice(0, 120)
           : 'Untitled video',
       format,
+      ...(style && { style }),
       music,
       clipAudio,
       shots,
@@ -455,4 +517,82 @@ function checkLaneOverlaps(overlays: EditOverlay[], fps: number, errors: string[
       }
     }
   }
+}
+
+const unit = (value: unknown): value is number => isNumber(value) && value >= 0 && value <= 1;
+
+/** One annotation on footage: the normalised mark, or what's wrong with it. */
+function validateMark(value: unknown, shotDuration: number): ShotMark | string {
+  if (!isObject(value)) return 'must be an object.';
+  const type = MARK_TYPES.includes(value.type as never) ? (value.type as ShotMark['type']) : null;
+  if (!type) return `type must be one of ${MARK_TYPES.join(', ')}.`;
+  if (!isNumber(value.at) || value.at < 0 || value.at >= shotDuration)
+    return `at must be from 0 to under the shot's ${shotDuration} s.`;
+  const at = round3(value.at);
+  const duration = isNumber(value.duration) && value.duration > 0 ? round3(Math.min(value.duration, shotDuration - at)) : NaN;
+  if (!(duration > 0)) return 'duration must be more than 0 s.';
+  const color = typeof value.color === 'string' && HEX_COLOR.test(value.color) ? value.color : undefined;
+  if (value.color !== undefined && !color) return 'color must be #rrggbb.';
+  const mark: ShotMark = { type, at, duration, x: 0, y: 0, ...(color && { color }) };
+  if (type === 'cursor') {
+    const path = Array.isArray(value.path) ? value.path : [];
+    const points = path.map((point) => (isObject(point) && isNumber(point.at) && unit(point.x) && unit(point.y) ? { at: round3(point.at), x: point.x, y: point.y } : null));
+    if (points.length < 2 || points.length > 60 || points.some((point) => !point))
+      return 'a cursor needs a path of 2 to 60 points, each with at (shot seconds) and x, y from 0 to 1.';
+    if (points.some((point, i) => i > 0 && point!.at <= points[i - 1]!.at)) return 'cursor path points must be in time order.';
+    const clicks = Array.isArray(value.clicks) ? value.clicks.filter(isNumber).map(round3) : [];
+    return { ...mark, x: points[0]!.x, y: points[0]!.y, path: points as NonNullable<ShotMark['path']>, ...(clicks.length && { clicks }) };
+  }
+  if (!unit(value.x) || !unit(value.y)) return 'x and y must be from 0 to 1 (fractions of the clip frame).';
+  mark.x = value.x;
+  mark.y = value.y;
+  if (type === 'highlight') {
+    if (!isNumber(value.w) || !isNumber(value.h) || value.w <= 0 || value.h <= 0 || value.x + value.w > 1.001 || value.y + value.h > 1.001)
+      return 'a highlight needs w and h so the box stays inside the clip (x + w and y + h up to 1).';
+    return { ...mark, w: value.w, h: value.h, ...(value.dim === true && { dim: true }) };
+  }
+  if (type === 'callout') {
+    const text = typeof value.text === 'string' ? value.text.trim() : '';
+    if (!text || text.length > 60) return 'a callout needs text of 1 to 60 characters.';
+    const side = ['top', 'bottom', 'left', 'right'].includes(value.side as string) ? (value.side as ShotMark['side']) : 'top';
+    return { ...mark, text, side };
+  }
+  return mark;
+}
+
+const STYLE_COLORS = ['bg', 'surface', 'text', 'muted', 'accent', 'accent2'] as const;
+const STYLE_FONTS = ['Bebas Neue', 'Montserrat', 'Roboto', 'Roboto Condensed', 'Roboto SemiCondensed'];
+
+/** The video's shared look; unknown or bad fields are reported, missing ones fall back to the kit's defaults. */
+function validateStyle(value: unknown, errors: string[]): EditStyle | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (!isObject(value)) {
+    errors.push('style must be an object.');
+    return undefined;
+  }
+  const style: EditStyle = {};
+  if (value.palette !== undefined) {
+    const palette = isObject(value.palette) ? value.palette : {};
+    const kept: NonNullable<EditStyle['palette']> = {};
+    for (const [name, color] of Object.entries(palette)) {
+      if (!STYLE_COLORS.includes(name as never)) errors.push(`style.palette.${name}: use ${STYLE_COLORS.join(', ')}.`);
+      else if (typeof color !== 'string' || !HEX_COLOR.test(color)) errors.push(`style.palette.${name} must be #rrggbb.`);
+      else kept[name as (typeof STYLE_COLORS)[number]] = color;
+    }
+    if (Object.keys(kept).length) style.palette = kept;
+  }
+  for (const key of ['display', 'body'] as const) {
+    if (value[key] === undefined) continue;
+    if (typeof value[key] === 'string' && STYLE_FONTS.includes(value[key] as string)) style[key] = value[key] as string;
+    else errors.push(`style.${key} must be one of ${STYLE_FONTS.join(', ')}.`);
+  }
+  if (value.radius !== undefined) {
+    if (isNumber(value.radius) && value.radius >= 0 && value.radius <= 64) style.radius = Math.round(value.radius);
+    else errors.push('style.radius must be 0–64 (px).');
+  }
+  if (value.motion !== undefined) {
+    if (['snappy', 'smooth', 'bouncy'].includes(value.motion as string)) style.motion = value.motion as EditStyle['motion'];
+    else errors.push('style.motion must be snappy, smooth or bouncy.');
+  }
+  return Object.keys(style).length ? style : undefined;
 }

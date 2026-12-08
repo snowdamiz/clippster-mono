@@ -6,7 +6,8 @@
   "type": "module",
   "main": "index.mjs",
   "scripts": {
-    "test": "node --test \"test/*.test.mjs\""
+    "test": "node --test \"test/*.test.mjs\"",
+    "eval": "node scripts/eval.mjs"
   },
   "dependencies": {
     "@hyperframes/core": "0.8.174",

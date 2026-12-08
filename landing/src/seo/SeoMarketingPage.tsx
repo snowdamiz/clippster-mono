@@ -1,3 +1,4 @@
+import { SUPPORT_URL } from '@/lib/support'
 import {ProductComparison} from '@/components/marketing/ProductComparison'
 import { Link } from 'react-router-dom'
 import { Header } from '@/components/Header'
@@ -206,6 +207,10 @@ export function SeoMarketingPage({ path, sections, showCta = true }: Props) {
                 ))}
               </div>
             </section>
+          )}
+
+          {(path === '/methodology' || path === '/authors/clippster-editorial') && (
+            <p className="mt-6"><a href={SUPPORT_URL}>Report a correction</a></p>
           )}
 
           {page.reviewedAt && (

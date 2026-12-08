@@ -7,7 +7,7 @@ import {
   type SeoFaq,
   type SeoPage,
 } from './content'
-import { CAPTION_LANGUAGES_VERIFIED, publishTargetsLabel } from './productFacts'
+import { publishTargetsLabel } from './productFacts'
 
 const site = getSiteMeta()
 
@@ -87,7 +87,7 @@ export function softwareApplicationJsonLd() {
     applicationCategory: 'MultimediaApplication',
     operatingSystem: 'Windows, macOS',
     url: SITE_URL,
-    description: `Desktop clipping studio that finds livestream highlights, edits clips on a timeline, adds captions in ${CAPTION_LANGUAGES_VERIFIED} languages, and schedules posts to ${publishTargetsLabel()}.`,
+    description: `Desktop clipping studio that finds livestream highlights, edits clips on a timeline, adds captions, and schedules posts to ${publishTargetsLabel()}.`,
     offers: {
       '@type': 'Offer',
       price: '0',

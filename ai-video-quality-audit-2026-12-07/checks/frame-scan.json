@@ -1,0 +1,27 @@
+{
+ "reference-hand-authored": {
+  "frames": 480,
+  "washed_runs_s": [],
+  "black_frames": 1
+ },
+ "trialA-full": {
+  "frames": 480,
+  "washed_runs_s": [
+   [
+    8.0,
+    8.53
+   ]
+  ],
+  "black_frames": 1
+ },
+ "trialB-light": {
+  "frames": 480,
+  "washed_runs_s": [],
+  "black_frames": 0
+ },
+ "trialC-messy": {
+  "frames": 480,
+  "washed_runs_s": [],
+  "black_frames": 2
+ }
+}

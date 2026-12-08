@@ -1,7 +1,6 @@
 import type { ContentSection } from './contentSections'
 import { COMPARISON_MATRICES, GUIDE_STEPS } from './marketingCopy'
 import {
-  CAPTION_LANGUAGES_VERIFIED,
   HONEST_LIMITATIONS,
   PLATFORMS,
   PUBLISH_PLATFORMS,
@@ -79,7 +78,7 @@ function platformSections(id: IngestPlatformId): ContentSection[] {
         },
         {
           title: 'Edit vertically',
-          body: `Trim, caption (${CAPTION_LANGUAGES_VERIFIED} verified languages), and frame to 9:16.`,
+          body: `Trim, caption, and frame to 9:16.`,
         },
         {
           title: 'Export or schedule',
@@ -131,7 +130,7 @@ export const PAGE_BODIES: Record<string, ContentSection[]> = {
   '/clipping-tool': [
     {
       type: 'paragraph',
-      text: `Clippster is an AI clipping tool that turns livestreams and VODs into short-form clips on desktop. It detects highlights in real time while a stream is live, edits on a multi-track timeline, captions in ${CAPTION_LANGUAGES_VERIFIED} languages, and schedules posts to ${PUBLISH_LABEL}. Editing uses local video; AI processing and publishing use online services.`,
+      text: `Clippster is an AI clipping tool that turns livestreams and VODs into short-form clips on desktop. It detects highlights in real time while a stream is live, edits on a multi-track timeline, captions, and schedules posts to ${PUBLISH_LABEL}. Editing uses local video; AI processing and publishing use online services.`,
     },
     { type: 'heading', text: 'What an AI clipping tool does' },
     {
@@ -156,7 +155,7 @@ export const PAGE_BODIES: Record<string, ContentSection[]> = {
         },
         {
           title: 'Edit',
-          body: `Polish on the desktop timeline: cuts, framing, captions (${CAPTION_LANGUAGES_VERIFIED} verified languages).`,
+          body: `Polish on the desktop timeline: cuts, framing, captions.`,
         },
         {
           title: 'Publish',
@@ -179,14 +178,14 @@ export const PAGE_BODIES: Record<string, ContentSection[]> = {
   '/video-editor': [
     {
       type: 'paragraph',
-      text: `Clippster’s desktop video editor is a full multi-track creator NLE—cuts, overlays, captions (${CAPTION_LANGUAGES_VERIFIED} languages), effects, color tools, branding, and local export. It pairs naturally with stream clipping and social publishing, but it is not limited to short-form-only projects. Mobile has a simpler trim/caption/framing flow; the full multi-track timeline is desktop-only.`,
+      text: `Clippster’s desktop video editor is a full multi-track creator NLE—cuts, overlays, captions, effects, color tools, branding, and local export. It pairs naturally with stream clipping and social publishing, but it is not limited to short-form-only projects. Mobile has a simpler trim/caption/framing flow; the full multi-track timeline is desktop-only.`,
     },
     { type: 'heading', text: 'Editor capabilities' },
     {
       type: 'bullets',
       items: [
         'Multi-track timeline for video, audio, text, stickers, effects, and captions',
-        `Auto-captions with ${CAPTION_LANGUAGES_VERIFIED} verified languages`,
+        `Auto-captions`,
         'Effects, transitions, color adjust, and branding (watermarks, intros/outros)',
         'Social canvas presets (including 9:16) plus local MP4/WebM export',
         'Local processing on desktop until you choose to export or schedule',
@@ -394,7 +393,7 @@ export const PAGE_BODIES: Record<string, ContentSection[]> = {
   '/vs/opus-clip': comparisonSections(
     'opus-clip',
     'Opus Clip',
-    `Clippster is the desktop clipping studio built for the full job: watch livestreams live, download VODs, detect highlights in real time, finish on a multi-track video editor with custom framing, caption in ${CAPTION_LANGUAGES_VERIFIED} languages, and schedule posts to ${PUBLISH_LABEL} on paid plans with no separate social add-on. Opus Clip is a browser queue for finished VODs—Clippster covers live clipping, editing, posting, and clipper campaigns in one product.`,
+    `Clippster is the desktop clipping studio built for the full job: watch livestreams live, download VODs, detect highlights in real time, finish on a multi-track video editor with custom framing, caption, and schedule posts to ${PUBLISH_LABEL} on paid plans with no separate social add-on. Opus Clip is a browser queue for finished VODs—Clippster covers live clipping, editing, posting, and clipper campaigns in one product.`,
     `You want one desktop studio that clips live with PiP, DVR, and hotkeys; downloads VODs; edits on a full multi-track timeline with custom aspect-ratio framing; posts to ${PUBLISH_LABEL} without paying for a separate social add-on; and scales with clipper campaigns, hiring, and CPM payouts when you run a team.`,
   ),
 
@@ -456,7 +455,7 @@ export const PAGE_BODIES: Record<string, ContentSection[]> = {
 
   '/guides/twitch-to-tiktok-workflow': guideSections(
     '/guides/twitch-to-tiktok-workflow',
-    `A Twitch-to-TikTok workflow in Clippster is clip → vertical crop → caption → schedule. It is not an auto-repost bot. You clip from Twitch (live or VOD), reframe to 9:16, add captions (${CAPTION_LANGUAGES_VERIFIED} verified languages), then publish to TikTok with a connected PostForMe account.`,
+    `A Twitch-to-TikTok workflow in Clippster is clip → vertical crop → caption → schedule. It is not an auto-repost bot. You clip from Twitch (live or VOD), reframe to 9:16, add captions, then publish to TikTok with a connected PostForMe account.`,
     'Steps',
     ['Twitch is the ingest source; TikTok is the publish target via PostForMe.'],
   ),
@@ -475,9 +474,9 @@ export const PAGE_BODIES: Record<string, ContentSection[]> = {
 
   '/guides/auto-captions-for-clips': guideSections(
     '/guides/auto-captions-for-clips',
-    `Auto-captions in Clippster generate timed captions for clips in the desktop editor. Verified support covers ${CAPTION_LANGUAGES_VERIFIED} languages—do not rely on older inflated language-count claims. Style timing and burn in before export.`,
+    `Auto-captions in Clippster generate timed captions for clips in the desktop editor. Style timing and burn in before export.`,
     'Steps',
-    [`Caption languages are verified at ${CAPTION_LANGUAGES_VERIFIED} — not 40+.`],
+    [`Review generated captions before exporting.`],
   ),
 
   '/guides/how-to-run-a-clipping-campaign': guideSections(
@@ -515,20 +514,20 @@ export const PAGE_BODIES: Record<string, ContentSection[]> = {
   '/methodology': [
     {
       type: 'paragraph',
-      text: `Clippster’s public marketing and SEO claims are checked against shipped desktop, mobile, and API code. Unverified model-accuracy percentages and inflated caption-language counts are excluded. Auto-captions are stated as ${CAPTION_LANGUAGES_VERIFIED} verified languages—not 40+.`,
+      text: `Clippster’s public marketing and SEO claims are checked against shipped desktop, mobile, and API code. We check feature availability, platform compatibility, and published measurements.`,
     },
     { type: 'heading', text: 'How we verify claims' },
     {
       type: 'bullets',
       items: [
         'Capabilities must match shipped client, mobile, and server code paths',
-        'Platform ingest and publish targets come from productFacts (source vs PostForMe destinations)',
+        'We verify which platforms you can clip from and publish to.',
         'Feature caveats (desktop-only live clipping, Pump.fun desktop-only, Design Studio beta) are documented explicitly',
-        'Pages carry a reviewedAt date when claims were last checked',
+        'The Last reviewed date tells you when we checked the page.',
         'Guides and comparisons cite the Clippster Editorial byline for accountable authorship',
       ],
     },
-    { type: 'heading', text: 'First-party benchmarks (publish rules)' },
+    { type: 'heading', text: 'How we measure performance' },
     {
       type: 'paragraph',
       text: 'We only publish numeric benchmarks when they come from reproducible first-party queries (for example anonymized time-to-first-clip, clips produced per stream, live-versus-VOD workflow timing, caption-language coverage tests, or campaign aggregates). Until a metric meets that bar, we document the methodology and withhold the number.',
@@ -536,9 +535,7 @@ export const PAGE_BODIES: Record<string, ContentSection[]> = {
     {
       type: 'bullets',
       items: [
-        'Candidate metrics: time-to-first-clip, clips per stream hour, live vs VOD turnaround, caption language coverage tests, campaign submission aggregates',
         'Requirement: query definition, date window, sample filters, and anonymization rules must be reproducible',
-        'Status: public numeric scorecards are withheld until those queries ship — workflow case studies may still describe steps without invented KPIs',
       ],
     },
     { type: 'heading', text: 'What we do not claim' },
@@ -546,10 +543,9 @@ export const PAGE_BODIES: Record<string, ContentSection[]> = {
       type: 'bullets',
       items: [
         'No “95% accuracy” or similar unverified AI performance percentages',
-        `No inflated caption language counts beyond ${CAPTION_LANGUAGES_VERIFIED} verified`,
         'No native publish to Kick, Twitch, Rumble, or Pump.fun',
         'No mobile VOD for Pump.fun (desktop-only ingest)',
-        'Design Studio is beta for thumbnails/graphics — not a full image-editor claim',
+        'Design Studio is in desktop beta for thumbnails and stream graphics.',
       ],
     },
     { type: 'heading', text: 'Standing limitations' },
@@ -568,7 +564,7 @@ export const PAGE_BODIES: Record<string, ContentSection[]> = {
     {
       type: 'bullets',
       items: [
-        'Pillar and platform pages grounded in productFacts',
+        'Product and platform guides based on verified capabilities',
         'Guides with answer-first sections and explicit limitations',
         'Competitor comparisons with “choose them if…” honesty',
         'Methodology and case studies that refuse fabricated KPIs',
@@ -577,7 +573,7 @@ export const PAGE_BODIES: Record<string, ContentSection[]> = {
     { type: 'heading', text: 'Contact' },
     {
       type: 'paragraph',
-      text: 'For corrections to a public claim, use the product contact channels listed on the site. Substantive claim changes update the page reviewedAt date.',
+      text: 'For corrections to a public claim, contact Clippster support. We update the review date when we make substantive corrections.',
     },
   ],
 
@@ -602,7 +598,7 @@ export const PAGE_BODIES: Record<string, ContentSection[]> = {
       items: [
         { title: 'Watch live on desktop', body: `Open ${LIVE_WATCH_LABEL} live with PiP if needed.` },
         { title: 'Clip in the moment', body: 'Hotkeys, DVR scrub, or realtime AI detect during the stream.' },
-        { title: 'Edit locally', body: `Trim, caption (${CAPTION_LANGUAGES_VERIFIED} languages), and frame on the timeline.` },
+        { title: 'Edit locally', body: `Trim, caption, and frame on the timeline.` },
         { title: 'Schedule', body: `Publish to ${PUBLISH_LABEL} via PostForMe when ready.` },
       ],
     },

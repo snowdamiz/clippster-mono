@@ -132,6 +132,13 @@
           <option value="full">Yes, animated scenes and graphics</option>
         </select>
       </Field>
+      <label v-if="!(start === 'media' && song)" class="flex items-start gap-2 text-sm text-fg">
+        <input v-model="composeMusic" type="checkbox" class="mt-0.5 accent-brand" />
+        <span>
+          Compose original music for this video
+          <span class="block text-xs text-fg-subtle">Made for your edit and timed to its cuts. Included in the build.</span>
+        </span>
+      </label>
       <label class="flex items-center gap-2 text-sm text-fg">
         <input v-model="usePlaybook" type="checkbox" class="accent-brand" />
         Use the Creator Edit Playbook for this project
@@ -258,6 +265,7 @@
         creatorProfileId: number | null;
         playbookEnabled: boolean;
         motionGraphics: MotionGraphicsLevel;
+        composeMusic: boolean;
       } & StartingSources,
     ];
   }>();
@@ -271,6 +279,7 @@
   const creatorProfiles = ref<VideoCreatorProfile[]>([]);
   const usePlaybook = ref(false);
   const motionGraphics = ref<MotionGraphicsLevel>('light');
+  const composeMusic = ref(false);
   const editingPreferences = ref(false);
   const selectedProfile = computed(() =>
     creatorProfiles.value.find((profile) => profile.id === creatorProfileId.value)
@@ -318,6 +327,7 @@
       creatorProfileId.value = null;
       usePlaybook.value = false;
       motionGraphics.value = 'light';
+      composeMusic.value = false;
       audience.value = '';
       editingStyle.value = '';
       hardRules.value = '';
@@ -403,6 +413,7 @@
       creatorProfileId: creatorProfileId.value,
       playbookEnabled: usePlaybook.value,
       motionGraphics: motionGraphics.value,
+      composeMusic: composeMusic.value && !(media && song.value),
       files: media ? files.value : [],
       example: media ? example.value : null,
     });

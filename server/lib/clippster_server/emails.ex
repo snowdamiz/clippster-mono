@@ -5,10 +5,7 @@ defmodule ClippsterServer.Emails do
   import Swoosh.Email
   alias ClippsterServer.EmailTemplate
 
-  @default_transactional_from "noreply@clippster.app"
-  @default_marketing_from "updates@clippster.app"
   @default_support_email "support@clippster.app"
-  @default_unsubscribe_email "unsubscribe@clippster.app"
   @default_url_base "http://localhost:4000"
 
   @doc """
@@ -72,45 +69,25 @@ defmodule ClippsterServer.Emails do
     Keyword.get(email_config(), :verification_url_base, @default_url_base)
   end
 
-  defp transactional_from_email do
-    config = email_config()
-
-    Keyword.get(
-      config,
-      :transactional_from_email,
-      Keyword.get(config, :from_email, @default_transactional_from)
-    )
-  end
-
-  defp marketing_from_email do
-    Keyword.get(email_config(), :marketing_from_email, @default_marketing_from)
-  end
-
-  defp support_email do
-    Keyword.get(email_config(), :support_email, @default_support_email)
-  end
-
-  defp unsubscribe_email do
-    Keyword.get(email_config(), :unsubscribe_email, @default_unsubscribe_email)
-  end
+  defp support_email, do: @default_support_email
 
   defp transactional_email(to_email) do
     new()
     |> to(to_email)
-    |> from({app_name(), transactional_from_email()})
+    |> from({app_name(), support_email()})
     |> reply_to({app_name() <> " Support", support_email()})
   end
 
   defp marketing_email(to_email) do
     new()
     |> to(to_email)
-    |> from({app_name(), marketing_from_email()})
+    |> from({app_name(), support_email()})
     |> reply_to({app_name() <> " Support", support_email()})
   end
 
   defp marketing_unsubscribe_headers(email, unsubscribe_url) do
     email
-    |> header("List-Unsubscribe", "<mailto:#{unsubscribe_email()}>, <#{unsubscribe_url}>")
+    |> header("List-Unsubscribe", "<mailto:#{support_email()}>, <#{unsubscribe_url}>")
     |> header("List-Unsubscribe-Post", "List-Unsubscribe=One-Click")
   end
 

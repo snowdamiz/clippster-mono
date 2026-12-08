@@ -83,7 +83,7 @@ defmodule ClippsterServer.SubscriptionOffersTest do
 
     assert {:ok, campaign, %{queued: true}} = AdminMessaging.send_campaign(params, sender.id)
     assert_no_email_sent()
-    AdminMessaging.process_queued_offers()
+    AdminMessaging.process_queued_campaigns()
 
     assert {:ok, %{recipients: [first_row, second_row], redeemed_count: 0}} =
              AdminMessaging.campaign_report(campaign.id)
@@ -134,7 +134,7 @@ defmodule ClippsterServer.SubscriptionOffersTest do
     recipient = Repo.get_by!(EmailCampaignRecipient, offer_code: second_row.code)
     Repo.update!(Ecto.Changeset.change(recipient, status: "failed"))
     assert {:ok, _, %{queued: true}} = AdminMessaging.retry_failed_recipients(campaign.id)
-    AdminMessaging.process_queued_offers()
+    AdminMessaging.process_queued_campaigns()
     assert {:ok, %{recipients: [_, retried]}} = AdminMessaging.campaign_report(campaign.id)
     assert retried.code == second_row.code
     assert retried.status == "sent"

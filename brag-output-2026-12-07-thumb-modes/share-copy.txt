@@ -1,0 +1,1 @@
+Two thumbnail workflows in Clippster. Quick hands you a finished image with the hook baked in. Editable hands you a text-free plate plus live text layers you can rewrite, move and restyle in the Image Editor before you export.

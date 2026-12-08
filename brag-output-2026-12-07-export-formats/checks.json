@@ -1,0 +1,192 @@
+{
+ "crop_accuracy": {
+  "9:16": {
+   "crop_px": [
+    1003,
+    0,
+    610,
+    1080
+   ],
+   "output_px": [
+    0,
+    0,
+    1080,
+    1920
+   ],
+   "aspect_scale_ratio_h_over_v": 0.9959,
+   "frames": [
+    {
+     "frame": 0,
+     "psnr_vs_expected_crop_db": 27.85,
+     "psnr_vs_crop_shifted_8px_db": 17.76
+    },
+    {
+     "frame": 120,
+     "psnr_vs_expected_crop_db": 27.69,
+     "psnr_vs_crop_shifted_8px_db": 17.61
+    },
+    {
+     "frame": 210,
+     "psnr_vs_expected_crop_db": 27.73,
+     "psnr_vs_crop_shifted_8px_db": 17.53
+    },
+    {
+     "frame": 240,
+     "psnr_vs_expected_crop_db": 27.69,
+     "psnr_vs_crop_shifted_8px_db": 17.52
+    },
+    {
+     "frame": 330,
+     "psnr_vs_expected_crop_db": 27.75,
+     "psnr_vs_crop_shifted_8px_db": 17.64
+    }
+   ]
+  },
+  "1:1": {
+   "crop_px": [
+    763,
+    0,
+    1080,
+    1080
+   ],
+   "output_px": [
+    0,
+    0,
+    1080,
+    1080
+   ],
+   "aspect_scale_ratio_h_over_v": 1.0,
+   "frames": [
+    {
+     "frame": 0,
+     "psnr_vs_expected_crop_db": 28.02,
+     "psnr_vs_crop_shifted_8px_db": 18.74
+    },
+    {
+     "frame": 120,
+     "psnr_vs_expected_crop_db": 27.86,
+     "psnr_vs_crop_shifted_8px_db": 18.63
+    },
+    {
+     "frame": 210,
+     "psnr_vs_expected_crop_db": 27.87,
+     "psnr_vs_crop_shifted_8px_db": 18.57
+    },
+    {
+     "frame": 240,
+     "psnr_vs_expected_crop_db": 27.85,
+     "psnr_vs_crop_shifted_8px_db": 18.54
+    },
+    {
+     "frame": 330,
+     "psnr_vs_expected_crop_db": 27.9,
+     "psnr_vs_crop_shifted_8px_db": 18.63
+    }
+   ]
+  }
+ },
+ "subject_columns_px_all_frames": [
+  1042,
+  1551
+ ],
+ "subject_inside_crop": {
+  "9:16": {
+   "crop_columns": [
+    1003,
+    1613
+   ],
+   "inside": true
+  },
+  "1:1": {
+   "crop_columns": [
+    763,
+    1843
+   ],
+   "inside": true
+  }
+ },
+ "sync": [
+  {
+   "film_frame": 600,
+   "expected_source_frame": 180,
+   "16:9": 0,
+   "9:16": 0,
+   "1:1": 0,
+   "all_on_expected": true
+  },
+  {
+   "film_frame": 615,
+   "expected_source_frame": 195,
+   "16:9": 0,
+   "9:16": 0,
+   "1:1": 0,
+   "all_on_expected": true
+  },
+  {
+   "film_frame": 630,
+   "expected_source_frame": 210,
+   "16:9": 0,
+   "9:16": 0,
+   "1:1": 0,
+   "all_on_expected": true
+  },
+  {
+   "film_frame": 660,
+   "expected_source_frame": 240,
+   "16:9": 0,
+   "9:16": 0,
+   "1:1": 0,
+   "all_on_expected": true
+  },
+  {
+   "film_frame": 690,
+   "expected_source_frame": 270,
+   "16:9": 0,
+   "9:16": 0,
+   "1:1": 0,
+   "all_on_expected": true
+  },
+  {
+   "film_frame": 720,
+   "expected_source_frame": 300,
+   "16:9": 0,
+   "9:16": 0,
+   "1:1": 0,
+   "all_on_expected": true
+  },
+  {
+   "film_frame": 745,
+   "expected_source_frame": 325,
+   "16:9": 0,
+   "9:16": 0,
+   "1:1": 0,
+   "all_on_expected": true
+  }
+ ],
+ "encoding": {
+  "codec": "h264",
+  "profile": "High",
+  "pix_fmt": "yuv420p",
+  "size": [
+   1920,
+   1080
+  ],
+  "fps": "30/1",
+  "frames": 750,
+  "expected_frames": 750,
+  "duration_s": 25.0,
+  "audio": "aac 44100 Hz 2ch",
+  "bytes": 11476490
+ },
+ "crop_accuracy_note": "psnr_vs_expected_crop_db above compares the variant to a PIL crop of the PNG source frames, so it mixes two encodes and RGB/YUV conversion. The single-generation check below crops the decoded master with ffmpeg using the same filter.",
+ "crop_accuracy_single_generation_frame210": {
+  "9:16": {
+   "psnr_db": 45.51,
+   "psnr_vs_crop_shifted_8px_db": 17.99
+  },
+  "1:1": {
+   "psnr_db": 48.76,
+   "psnr_vs_crop_shifted_8px_db": 19.01
+  }
+ }
+}

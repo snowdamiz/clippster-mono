@@ -1,7 +1,9 @@
+import { SUPPORT_URL } from '@/lib/support'
+import { DownloadLink } from './marketing/DownloadLink'
 import {marketingNavigation} from './marketing/navigation'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import { Apple, Building2, ChevronDown, Loader2, LogOut, Menu, Monitor, User, X } from 'lucide-react'
+import { Building2, ChevronDown, LogOut, Menu, Monitor, User, X } from 'lucide-react'
 import { useDownloads } from '../hooks/usePlatform'
 import { trackDownloadClick, trackLandingEvent } from '@/services/landingAnalytics'
 import { getPagesByType } from '@/seo/content'
@@ -16,13 +18,12 @@ export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const accountMenuRef = useRef<HTMLDivElement>(null)
-  const { primaryDownload, otherDownloads, isLoading } = useDownloads()
+  const { primaryDownload } = useDownloads()
   const location = useLocation()
   const navigate = useNavigate()
   const { isAuthenticated, user, logout, authChecked } = useAuth()
   const { openAuthDialog } = useAuthDialog()
 
-  const secondaryDownload = otherDownloads[0]
   const orgPath = getOrgDashboardPath(user)
 
   useEffect(() => {
@@ -149,6 +150,7 @@ export function Header() {
           </Link>
 
           <nav className="hidden lg:flex items-center gap-1">
+            <a className="px-3 py-2 text-zinc-400 text-sm" href={SUPPORT_URL}>Support</a>
             {navLinks.map((link) =>
               link.isPage ? (
                 <Link
@@ -178,48 +180,7 @@ export function Header() {
 
           <div className="hidden md:flex items-center gap-3">
             {authButtons}
-            {isLoading ? (
-              <div className="px-5 py-2.5 rounded-lg bg-[#141416] border border-[#1f1f23] text-zinc-300 font-medium text-sm flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin text-cyan-500" />
-              </div>
-            ) : primaryDownload ? (
-              <>
-                {secondaryDownload && (
-                  <a
-                    href={secondaryDownload.downloadUrl}
-                    className="p-2 text-zinc-400 hover:text-cyan-400 transition-colors"
-                    title={`Download for ${secondaryDownload.label}`}
-                    onClick={() =>
-                      trackDownloadClick(secondaryDownload, 'header_desktop_secondary', secondaryDownload.label)
-                    }
-                  >
-                    {secondaryDownload.platform.os === 'mac' ? (
-                      <Apple className="w-4 h-4" />
-                    ) : (
-                      <Monitor className="w-4 h-4" />
-                    )}
-                  </a>
-                )}
-                <a
-                  href={primaryDownload.downloadUrl}
-                  className="px-5 py-2.5 rounded-lg bg-gradient-to-r from-cyan-500 to-cyan-600 text-white font-medium text-sm hover:from-cyan-400 hover:to-cyan-500 transition-all flex items-center gap-2"
-                  onClick={() =>
-                    trackDownloadClick(
-                      primaryDownload,
-                      'header_desktop_primary',
-                      `Download for ${primaryDownload.label}`,
-                    )
-                  }
-                >
-                  {primaryDownload.platform.os === 'mac' ? (
-                    <Apple className="w-4 h-4" />
-                  ) : (
-                    <Monitor className="w-4 h-4" />
-                  )}
-                  Download
-                </a>
-              </>
-            ) : null}
+            <DownloadLink compact source="header_desktop_primary" className="cta primary" />
             <button
               type="button"
               className="lg:hidden p-2 text-zinc-400"
@@ -244,6 +205,7 @@ export function Header() {
       {isMobileMenuOpen && (
         <div className="border-t border-[#1f1f23] bg-[#0a0a0b] lg:hidden">
           <nav className="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-1">
+            <a className="px-4 py-3 text-zinc-400 text-sm" href={SUPPORT_URL}>Support</a>
             {navLinks.map((link) => (
               <Link
                 key={link.href}

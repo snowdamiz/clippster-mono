@@ -129,11 +129,11 @@ function stitchChunkTranscripts(
 } {
   let fullText = '';
   const combinedSegments: WhisperSegment[] = [];
-  let language = 'english';
+  const languages = new Set<string>();
 
   for (const chunk of chunks) {
     const data = chunk.transcript;
-    if (data.language) language = data.language;
+    if (data.language) languages.add(data.language);
     if (data.text) fullText += `${data.text} `;
 
     const segments = Array.isArray(data.segments) ? (data.segments as WhisperSegment[]) : [];
@@ -154,7 +154,7 @@ function stitchChunkTranscripts(
   return {
     text: fullText.trim(),
     segments: combinedSegments,
-    language,
+    language: languages.size > 1 ? 'mul' : [...languages][0] ?? 'und',
     duration: totalDuration,
   };
 }
@@ -618,7 +618,6 @@ export class AiPipeline {
     formData.append('using_cached_transcript', 'true');
     formData.append('chunks', JSON.stringify(chunks));
     formData.append('total_duration', String(transcript.duration ?? rawVideo.duration ?? 0));
-    formData.append('language', transcript.language ?? 'english');
     formData.append('enhanced', 'false');
     if (options?.startTime != null) {
       formData.append('start_time', String(options.startTime));

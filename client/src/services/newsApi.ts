@@ -29,7 +29,6 @@ export interface NewsArticleResponse {
 export interface NewsSearchParams {
   query: string
   limit?: number
-  store?: boolean
 }
 
 export interface NewsAIContextResponse {
@@ -73,18 +72,11 @@ export async function fetchNewsArticle(uuid: string): Promise<NewsArticle> {
 }
 
 /**
- * Searches for news articles
+ * Searches cached server articles without spending provider requests
  */
 export async function searchNews(params: NewsSearchParams): Promise<NewsArticle[]> {
   const response = await api.post<NewsListResponse>('/news/search', params)
   return response.data.data
-}
-
-/**
- * Manually triggers a news fetch (admin only)
- */
-export async function triggerNewsFetch(): Promise<void> {
-  await api.post('/news/fetch')
 }
 
 /**

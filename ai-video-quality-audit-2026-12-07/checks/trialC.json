@@ -1,0 +1,167 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 2
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 16,
+    "samples": [
+      0.889,
+      2.667,
+      4.444,
+      6.222,
+      8,
+      9.778,
+      11.556,
+      13.333,
+      15.111
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.48:1; WCAG AA requires 3:1.",
+        "text": "L",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(196,157,125)",
+        "ratio": 2.48,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(85,85,85)",
+        "large": true,
+        "selector": "div > div:nth-of-type(1) > div > div > div:nth-of-type(6) > div:nth-of-type(3) > span:nth-of-type(5)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 915.5200805664062,
+          "y": 245.18148803710938,
+          "width": 110.85052490234375,
+          "height": 322.2300109863281
+        },
+        "time": 0.889,
+        "times": [
+          0.889
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.93:1; WCAG AA requires 3:1.",
+        "text": "P",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(170,146,136)",
+        "ratio": 2.93,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(74,74,74)",
+        "large": true,
+        "selector": "div > div:nth-of-type(6) > div > div > div:nth-of-type(6) > div:nth-of-type(3) > span:nth-of-type(5)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 871.8081665039062,
+          "y": 258.2449951171875,
+          "width": 117.16754150390625,
+          "height": 303.510009765625
+        },
+        "time": 15.111,
+        "times": [
+          15.111
+        ]
+      },
+      {
+        "code": "contrast_aa_failure",
+        "severity": "warning",
+        "message": "Contrast is 2.6:1; WCAG AA requires 3:1.",
+        "text": "L",
+        "fg": "rgb(255,255,255)",
+        "bg": "rgb(180,157,129)",
+        "ratio": 2.6,
+        "requiredRatio": 3,
+        "suggestedColor": "rgb(82,82,82)",
+        "large": true,
+        "selector": "div > div:nth-of-type(6) > div > div > div:nth-of-type(6) > div:nth-of-type(3) > span:nth-of-type(6)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 995.0458984375,
+          "y": 258.2449951171875,
+          "width": 104.41064453125,
+          "height": 303.510009765625
+        },
+        "time": 15.111,
+        "times": [
+          15.111
+        ]
+      }
+    ],
+    "enabled": true,
+    "samples": [
+      0.889,
+      4.444,
+      8,
+      11.556,
+      15.111
+    ],
+    "checked": 17,
+    "passed": 14
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "8bc5c2b6-ee85-4c5a-a1ab-972fbf1fdb41",
+    "revision": "963178dd-94fd-4649-836e-0eddff70a80c",
+    "report": "/home/claude/out/work/hf-session-203/.hyperframes/artifacts/checks/8bc5c2b6-ee85-4c5a-a1ab-972fbf1fdb41.json",
+    "attribution": "recorded-revision"
+  },
+  "_meta": {
+    "version": "0.8.174",
+    "latestVersion": "0.10.21",
+    "updateAvailable": true
+  }
+}

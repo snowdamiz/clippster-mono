@@ -1,0 +1,3 @@
+Clippster's clipper leaderboard ranks clippers two ways: Posts by views on their published posts, Campaigns by points from delivered clips, campaign views, endorsements and campaigns joined. Every row opens a public profile, so you can go from the rank straight to the clips behind it.
+
+(Demo video: the clippers and numbers shown are fictional.)

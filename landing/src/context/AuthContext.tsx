@@ -5,6 +5,7 @@ import { API_BASE } from '@/lib/apiBase'
 export const AuthContext = createContext<AuthContextType | null>(null)
 
 function getStoredToken(): string | null {
+  if (typeof window === 'undefined') return null
   const token = localStorage.getItem('auth_token')
   if (!token || token === 'null' || token === 'undefined') return null
   return token
@@ -20,6 +21,7 @@ function getStoredUser(): AuthUser | null {
 }
 
 function getStoredProvider(): 'wallet' | 'google' | 'email' | null {
+  if (typeof window === 'undefined') return null
   const provider = localStorage.getItem('auth_provider')
   if (provider === 'wallet' || provider === 'google' || provider === 'email') return provider
   return null

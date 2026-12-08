@@ -1,0 +1,512 @@
+{
+ "states": [
+  {
+   "i": 0,
+   "name": "live_idle",
+   "file": "00_live_idle.png",
+   "clicks": [
+    {
+     "at": [
+      581.5234375,
+      300.0
+     ],
+     "note": "Auto"
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "name": "rt_dialog",
+   "file": "01_rt_dialog.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      208.0
+     ],
+     "note": "Detection prompt"
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "name": "rt_prompt_open",
+   "file": "02_rt_prompt_open.png",
+   "clicks": [
+    {
+     "at": [
+      596.7890625,
+      248.0
+     ],
+     "note": "Default (Viral Moments)"
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "name": "rt_prompt_chosen",
+   "file": "03_rt_prompt_chosen.png",
+   "clicks": [
+    {
+     "at": [
+      508.0,
+      274.0
+     ],
+     "note": "Use creator layout"
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "name": "rt_creator_layout",
+   "file": "04_rt_creator_layout.png",
+   "clicks": [
+    {
+     "at": [
+      859.09375,
+      748.0
+     ],
+     "note": "Enable auto detect"
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "name": "live_detecting",
+   "file": "05_live_detecting.png"
+  },
+  {
+   "i": 6,
+   "name": "live_detected",
+   "file": "06_live_detected.png",
+   "logRect": {
+    "x": 1118,
+    "y": 198,
+    "w": 286,
+    "h": 72
+   },
+   "clicks": [
+    {
+     "at": [
+      116.0,
+      269.0
+     ],
+     "note": "Video (projects)"
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "name": "projects",
+   "file": "07_projects.png",
+   "clicks": [
+    {
+     "at": [
+      364.0,
+      283.875
+     ],
+     "note": "Auto Clip project"
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "name": "folder_segments",
+   "file": "08_folder_segments.png",
+   "clicks": [
+    {
+     "at": [
+      498.1171875,
+      179.6875
+     ],
+     "note": "Clips tab"
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "name": "folder_clips",
+   "file": "09_folder_clips.png",
+   "playerRect": {
+    "x": 673.59375,
+    "y": 231,
+    "w": 550.40625,
+    "h": 309.59375
+   },
+   "clicks": [
+    {
+     "at": [
+      616.59375,
+      223.0
+     ],
+     "note": "Clip actions"
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "name": "clip_menu",
+   "file": "10_clip_menu.png",
+   "clicks": [
+    {
+     "at": [
+      528.5,
+      332.0
+     ],
+     "note": "Build clip"
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "name": "build_platforms",
+   "file": "11_build_platforms.png",
+   "clicks": [
+    {
+     "at": [
+      644.0,
+      476.0
+     ],
+     "note": "9:16"
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "name": "build_both",
+   "file": "12_build_both.png",
+   "clicks": [
+    {
+     "at": [
+      492.0,
+      476.0
+     ],
+     "note": "untick 16:9"
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "name": "build_916",
+   "file": "13_build_916.png",
+   "clicks": [
+    {
+     "at": [
+      982.453125,
+      591.0
+     ],
+     "note": "Next"
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "name": "build_framing",
+   "file": "14_build_framing.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      558.0
+     ],
+     "note": "9:16 framing"
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "name": "poi_facecam",
+   "file": "15_poi_facecam.png",
+   "poiTarget": {
+    "x": 736,
+    "y": 131,
+    "w": 504,
+    "h": 40
+   },
+   "clicks": [
+    {
+     "at": [
+      331.125,
+      498.0
+     ],
+     "note": "Gameplay region"
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "name": "poi_gameplay",
+   "file": "16_poi_gameplay.png",
+   "clicks": [
+    {
+     "at": [
+      416.4453125,
+      498.0
+     ],
+     "note": "Subtitles tab"
+    }
+   ]
+  },
+  {
+   "i": 17,
+   "name": "poi_subtitles",
+   "file": "17_poi_subtitles.png",
+   "clicks": [
+    {
+     "at": [
+      1135.6875,
+      766.0
+     ],
+     "note": "Apply configuration"
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "name": "build_framing_done",
+   "file": "18_build_framing_done.png",
+   "clicks": [
+    {
+     "at": [
+      982.453125,
+      632.0
+     ],
+     "note": "Next"
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "name": "build_export",
+   "file": "19_build_export.png",
+   "clicks": [
+    {
+     "at": [
+      982.453125,
+      617.0
+     ],
+     "note": "Next"
+    }
+   ]
+  },
+  {
+   "i": 20,
+   "name": "build_addons",
+   "file": "20_build_addons.png",
+   "clicks": [
+    {
+     "at": [
+      958.2265625,
+      553.0
+     ],
+     "note": "Build 1 video"
+    }
+   ]
+  },
+  {
+   "i": 21,
+   "name": "clip_building",
+   "file": "21_clip_building.png"
+  },
+  {
+   "i": 22,
+   "name": "clip_built",
+   "file": "22_clip_built.png"
+  },
+  {
+   "i": 23,
+   "name": "projects_after",
+   "file": "23_projects_after.png",
+   "clicks": [
+    {
+     "at": [
+      116.0,
+      618.0
+     ],
+     "note": "Calendar"
+    }
+   ]
+  },
+  {
+   "i": 24,
+   "name": "calendar",
+   "file": "24_calendar.png",
+   "drag": {
+    "from": [
+     376.5,
+     257.0
+    ],
+    "to": [
+     976.0,
+     321.9921875
+    ]
+   },
+   "dayRect": {
+    "x": 911,
+    "y": 272.328125,
+    "w": 130,
+    "h": 99.328125
+   }
+  },
+  {
+   "i": 25,
+   "name": "calendar_dragging",
+   "file": "25_calendar_dragging.png",
+   "cursorAt": [
+    976.0,
+    321.9921875
+   ]
+  },
+  {
+   "i": 26,
+   "name": "schedule_dialog",
+   "file": "26_schedule_dialog.png",
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      446.0
+     ],
+     "note": "TikTok"
+    }
+   ]
+  },
+  {
+   "i": 27,
+   "name": "schedule_tiktok",
+   "file": "27_schedule_tiktok.png",
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      581.0
+     ],
+     "note": "Account"
+    }
+   ]
+  },
+  {
+   "i": 28,
+   "name": "schedule_account_open",
+   "file": "28_schedule_account_open.png",
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      647.0
+     ],
+     "note": "@clippster.demo"
+    }
+   ]
+  },
+  {
+   "i": 29,
+   "name": "schedule_account",
+   "file": "29_schedule_account.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      509.0
+     ],
+     "note": "Time"
+    }
+   ]
+  },
+  {
+   "i": 30,
+   "name": "schedule_time_open",
+   "file": "30_schedule_time_open.png",
+   "clicks": [
+    {
+     "at": [
+      521.328125,
+      692.0
+     ],
+     "note": "06"
+    },
+    {
+     "at": [
+      719.9921875,
+      198.0
+     ],
+     "note": "30"
+    },
+    {
+     "at": [
+      918.6640625,
+      576.0
+     ],
+     "note": "PM"
+    }
+   ]
+  },
+  {
+   "i": 31,
+   "name": "schedule_time",
+   "file": "31_schedule_time.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      676.0
+     ],
+     "note": "Caption"
+    }
+   ]
+  },
+  {
+   "i": 32,
+   "name": "schedule_filled",
+   "file": "32_schedule_filled.png",
+   "clicks": [
+    {
+     "at": [
+      958.7109375,
+      766.0
+     ],
+     "note": "Schedule (1)"
+    }
+   ]
+  },
+  {
+   "i": 33,
+   "name": "scheduled",
+   "file": "33_scheduled.png",
+   "clicks": [
+    {
+     "at": [
+      976.0,
+      321.9921875
+     ],
+     "note": "Dec 9"
+    }
+   ]
+  },
+  {
+   "i": 34,
+   "name": "scheduled_day",
+   "file": "34_scheduled_day.png"
+  }
+ ],
+ "realtimeConfirm": {
+  "promptId": "",
+  "promptContent": "",
+  "useCreatorLayout": true
+ },
+ "schedulePayload": {
+  "platform": "tiktok",
+  "media_url": "C:\\Users\\demo\\AppData\\Roaming\\clippster\\builds\\1v3_Clutch_on_2_HP_9-16_1.mp4",
+  "thumbnail_url": "/media/build_thumb.jpg",
+  "caption": "Chat called the round lost. 1v3 on 2 HP. #clutch #gaming",
+  "scheduled_at": "2026-12-10T02:30:00.000Z",
+  "media_type": "video",
+  "clip_id": "clip_1v3_clutch",
+  "user_social_account_id": 7
+ },
+ "ipcCommands": [
+  "check_file_exists",
+  "read_file_as_data_url"
+ ],
+ "pageErrors": []
+}

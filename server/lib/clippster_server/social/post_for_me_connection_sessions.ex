@@ -57,6 +57,36 @@ defmodule ClippsterServer.Social.PostForMeConnectionSessions do
   def get_session(id) when is_binary(id), do: Repo.get(PostForMeConnectionSession, id)
   def get_session(_), do: nil
 
+  def claim_pending(session) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    query =
+      from s in PostForMeConnectionSession,
+        where: s.id == ^session.id and s.status == "pending" and s.expires_at > ^now,
+        select: s
+
+    case Repo.update_all(query, set: [status: "callback_received", updated_at: now]) do
+      {1, [claimed]} -> {:ok, claimed}
+      _ -> {:error, "X connection expired or was already used. Please connect again."}
+    end
+  end
+
+  def fail_pending_x(session, message) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    query =
+      from s in PostForMeConnectionSession,
+        where: s.id == ^session.id and s.status == "pending",
+        select: s
+
+    case Repo.update_all(query,
+           set: [status: "failed", success: false, error_message: message, updated_at: now]
+         ) do
+      {1, [failed]} -> {:ok, failed}
+      _ -> {:ok, get_session(session.id)}
+    end
+  end
+
   def get_session_by_external_id(external_id) when is_binary(external_id) do
     Repo.get_by(PostForMeConnectionSession, external_id: external_id)
   end

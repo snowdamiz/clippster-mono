@@ -1,0 +1,1 @@
+Set a streamer's branding once on their Clippster creator profile, with the watermark placed separately for every aspect ratio. Then every clip you build for them comes out the same way: 9:16 and 16:9 each get their own watermark spot, and their intro and outro are already selected.

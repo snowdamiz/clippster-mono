@@ -1,0 +1,2 @@
+Type one brief into Clippster's AI Image Creator: "geometric fox in a headset, night-sky mountains, FRIDAY SPEEDRUNS." It locks the prompt, creates the art, and when you ask for a sunset it changes only the background. Fox and text stay put.
+(Sample artwork shown; generation sped up.)

@@ -1,6 +1,8 @@
 import { defaultContent, escapeHtml, insertOffer, renderBody, renderEmail, validButtonUrl } from './template'
 import type { EmailContent } from './template'
 import { applyEmailStyles, styleEmailPreview } from './preview'
+import { clipboardText } from './formatting'
+import { importEmailCopy } from './importCopy'
 import './composer.css'
 
 export interface ComposerProps {
@@ -11,11 +13,13 @@ export interface ComposerProps {
   offerBlock?: string
 }
 
+export type ComposerMetadata = Pick<ComposerProps, 'subject' | 'preheader'>
+
 /** Framework-independent editor shared by the Vue desktop and React web admin. */
 export function mountEmailComposer(
   host: HTMLElement,
   initial: ComposerProps,
-  onChange: (body: string, valid: boolean) => void
+  onChange: (body: string, valid: boolean, metadata: ComposerMetadata) => void
 ) {
   let props = initial
   let content: EmailContent = { ...defaultContent }
@@ -30,6 +34,25 @@ export function mountEmailComposer(
   const inbox = host.querySelector<HTMLElement>('.email-composer-inbox')!
   const buttonOption = host.querySelector<HTMLInputElement>('[data-option="button"]')!
   const urlOption = host.querySelector<HTMLInputElement>('[data-option="url"]')!
+  const workspace = host.querySelector<HTMLElement>('.email-composer-workspace')!
+  const source = document.createElement('aside')
+  source.className = 'email-composer-source'
+  source.innerHTML = `<h3>Paste your email</h3><label>Email copy<textarea data-copy rows="10" aria-label="Paste your email copy" placeholder="Subject: Your email subject&#10;&#10;Paste your email body here…"></textarea></label><p>Include a Subject: line if you have one. Paragraphs, bold text, and bullet lists carry into the template.</p><button type="button" data-fill>Fill template</button><p data-import-status role="status" aria-live="polite"></p><h3>Review extracted fields</h3><label>Subject<input data-metadata="subject"></label><label>Email headline<input data-content="heading"></label><label>Preheader · optional<input data-metadata="preheader" placeholder="Short inbox preview text…"></label><label>Button text<input data-content="button"></label>`
+  source.append(host.querySelector('.email-composer-options')!)
+  workspace.prepend(source)
+  const copyInput = source.querySelector<HTMLTextAreaElement>('[data-copy]')!
+  const importStatus = source.querySelector<HTMLElement>('[data-import-status]')!
+  const fillButton = source.querySelector<HTMLButtonElement>('[data-fill]')!
+  fillButton.disabled = true
+
+  function syncFields() {
+    source.querySelectorAll<HTMLInputElement>('[data-metadata]').forEach(input => {
+      input.value = props[input.dataset.metadata as keyof ComposerMetadata]
+    })
+    source.querySelectorAll<HTMLInputElement>('[data-content]').forEach(input => {
+      input.value = content[input.dataset.content as 'heading' | 'button']
+    })
+  }
 
   function fit() {
     documentEl.querySelectorAll('textarea').forEach((input) => {
@@ -43,13 +66,17 @@ export function mountEmailComposer(
     for (const key of ['category', 'heading', 'message', 'signoff', 'button'] as const) {
       const element = doc.querySelector(`[data-email-field="${key}"]`)
       if (element) {
+        if (key === 'message' && element.hasAttribute('data-email-source')) {
+          content.message = element.getAttribute('data-email-source')!
+          continue
+        }
         element.querySelectorAll('br').forEach((br) => br.replaceWith('\n'))
         content[key] = element.textContent || ''
       }
     }
     const button = doc.querySelector('[data-email-field="button"]')
     content.includeButton = !!button
-    content.url = button?.getAttribute('href') || defaultContent.url
+    content.url = button?.getAttribute('data-email-url') ?? button?.getAttribute('href') ?? defaultContent.url
   }
   function drawEditor() {
     // Only our generated template is inserted into the admin document, never arbitrary campaign HTML.
@@ -59,10 +86,11 @@ export function mountEmailComposer(
     buttonOption.checked = content.includeButton
     urlOption.value = content.url
     urlOption.disabled = !content.includeButton
+    syncFields()
     fit()
   }
   function drawPreview() {
-    inbox.innerHTML = `<strong>${escapeHtml(props.subject)}</strong><span>Clippster &lt;updates@clippster.app&gt;</span><span>${escapeHtml(props.preheader)}</span>`
+    inbox.innerHTML = `<strong>${escapeHtml(props.subject)}</strong><span>Clippster &lt;support@clippster.app&gt;</span><span>${escapeHtml(props.preheader)}</span>`
     frame.srcdoc = renderEmail(insertOffer(lastBody, props.offerBlock), props.preheader, props.audience)
   }
   function fitPreview() {
@@ -78,7 +106,7 @@ export function mountEmailComposer(
     host.querySelector<HTMLElement>('.email-composer-error')!.textContent = valid
       ? ''
       : 'Add a heading and message, and a valid http(s) button destination.'
-    onChange(lastBody, valid)
+    onChange(lastBody, valid, { subject: props.subject, preheader: props.preheader })
   }
   function setPreview(value: boolean) {
     preview = value
@@ -99,7 +127,20 @@ export function mountEmailComposer(
     'input',
     (event) => {
       const target = event.target as HTMLInputElement | HTMLTextAreaElement
-      if (target.dataset.field) {
+      if (target === copyInput) {
+        fillButton.disabled = !copyInput.value.trim()
+        importStatus.textContent = 'Copy changed · Select Fill template to update.'
+      } else if (target.dataset.metadata) {
+        const key = target.dataset.metadata as keyof ComposerMetadata
+        props = { ...props, [key]: target.value }
+        emit()
+        if (preview) drawPreview()
+      } else if (target.dataset.content) {
+        content[target.dataset.content as 'heading' | 'button'] = target.value
+        drawEditor()
+        emit()
+        if (preview) drawPreview()
+      } else if (target.dataset.field) {
         const key = target.dataset.field as
           | 'category'
           | 'heading'
@@ -107,15 +148,18 @@ export function mountEmailComposer(
           | 'signoff'
           | 'button'
         content[key] = target.value
+        syncFields()
         fit()
         emit()
       } else if (target === urlOption) {
         content.url = target.value
         emit()
+        if (preview) drawPreview()
       } else if (target === buttonOption) {
         content.includeButton = target.checked
         drawEditor()
         emit()
+        if (preview) drawPreview()
       }
     },
     { signal }
@@ -124,6 +168,19 @@ export function mountEmailComposer(
     'click',
     (event) => {
       const target = event.target as HTMLElement
+      if (target.closest('[data-fill]') && copyInput.value.trim()) {
+        const imported = importEmailCopy(copyInput.value, props.subject)
+        content = imported.content
+        props = {
+          ...props,
+          subject: imported.subject ?? props.subject,
+          preheader: imported.preheader ?? '',
+        }
+        drawEditor()
+        emit()
+        setPreview(true)
+        importStatus.textContent = 'Template filled · Review the extracted fields and email preview.'
+      }
       if (target.closest('.email-composer-document a')) event.preventDefault()
       const mode = target.closest<HTMLButtonElement>('[data-mode]')
       if (mode) setPreview(mode.dataset.mode === 'preview')
@@ -139,6 +196,15 @@ export function mountEmailComposer(
     },
     { signal }
   )
+  copyInput.addEventListener('paste', event => {
+    const html = event.clipboardData?.getData('text/html')
+    if (!html) return
+    const text = clipboardText(html)
+    if (!text) return
+    event.preventDefault()
+    copyInput.setRangeText(text, copyInput.selectionStart, copyInput.selectionEnd, 'end')
+    copyInput.dispatchEvent(new Event('input', { bubbles: true }))
+  }, { signal })
   frame.addEventListener(
     'load',
     () => {
@@ -155,12 +221,12 @@ export function mountEmailComposer(
   function update(next: ComposerProps) {
     const layoutChanged = next.audience !== props.audience || next.offerBlock !== props.offerBlock
     props = next
-    host.dataset.offer = String(!!next.offerBlock)
     if (next.body !== lastBody) {
       lastBody = next.body
       readBody(next.body)
       drawEditor()
     } else if (layoutChanged) drawEditor()
+    syncFields()
     if (preview) drawPreview()
   }
   update(initial)

@@ -14,6 +14,8 @@ export interface MediaItem {
   height: number;
   hasAudio: boolean;
   contentHash: string;
+  /** Music the AI composed for this project (not one of the user's files). */
+  generated?: boolean;
 }
 
 // -- Measurement (Tauri `measure_video`) ------------------------------------------
@@ -163,6 +165,49 @@ export const OVERLAY_LANES = ['graphics', 'text', 'captions', 'sponsor'] as cons
 
 export type ShotMove = (typeof SHOT_MOVES)[number];
 export type ShotTransition = (typeof SHOT_TRANSITIONS)[number];
+export const SHOT_FITS = ['cover', 'contain-blur'] as const;
+export const CAMERA_EASES = ['smooth', 'snap', 'linear'] as const;
+export type CameraEase = (typeof CAMERA_EASES)[number];
+/** One camera keyframe: at `at` s into the shot, centre on source point (x, y) at `zoom`. */
+export const MARK_TYPES = ['highlight', 'click', 'callout', 'cursor'] as const;
+export type MarkType = (typeof MARK_TYPES)[number];
+/**
+ * An annotation drawn on footage, in the clip's own coordinates (0–1 of its frame, the same as
+ * screen activity), so it stays on the UI element while the camera moves.
+ */
+export interface ShotMark {
+  type: MarkType;
+  /** Seconds into the shot. */
+  at: number;
+  duration: number;
+  /** Point (click, callout anchor) or top-left corner (highlight). */
+  x: number;
+  y: number;
+  /** Highlight size. */
+  w?: number;
+  h?: number;
+  /** Callout text, a few words. */
+  text?: string;
+  /** Callout side relative to its point. */
+  side?: 'top' | 'bottom' | 'left' | 'right';
+  /** Highlight: dim everything else. */
+  dim?: boolean;
+  /** Accent colour, #rrggbb. */
+  color?: string;
+  /** Cursor: where it goes, in shot seconds, and when it clicks. */
+  path?: Array<{ at: number; x: number; y: number }>;
+  clicks?: number[];
+}
+
+export interface CameraKey {
+  at: number;
+  x: number;
+  y: number;
+  zoom: number;
+  /** How the camera arrives at this key from the previous one (default smooth). */
+  ease?: CameraEase;
+}
+export type ShotFit = (typeof SHOT_FITS)[number];
 export type OverlayLane = (typeof OVERLAY_LANES)[number];
 export type AspectRatio = SupportedTargetAspectRatio;
 export type MotionGraphicsLevel = 'none' | 'light' | 'full';
@@ -197,6 +242,19 @@ export interface EditShot {
   alternates: ShotAlternate[];
   /** Optional source crop for a confirmed speaker or visual focal point. */
   framing?: { x: number; y: number; zoom: number };
+  /**
+   * How footage fills the frame. `cover` (default) crops to fill; `contain-blur` shows the whole
+   * clip over a blurred copy of itself, for footage whose shape differs from the video's
+   * (a vertical clip in a landscape video, or the reverse).
+   */
+  fit?: ShotFit;
+  /**
+   * Animated camera on footage: keys in time order, each centring on a point of the source frame
+   * (0–1) at a zoom (1–4). Use it to punch in on a click and follow the action, then pull back out.
+   */
+  camera?: CameraKey[];
+  /** Highlights, click ripples, callouts and a drawn cursor on this footage. */
+  marks?: ShotMark[];
   /** Measured source regions for the playbook's vertical screen/speaker layout. */
   creatorLayout?: {
     /** Omit for a speaker-led full-frame shot; do not invent a card to fill space. */
@@ -221,11 +279,28 @@ export interface EditFormat {
   fps: number;
 }
 
+/**
+ * The video's shared look, compiled into CSS variables (--kit-bg, --kit-accent, --kit-display, …)
+ * and the `kit` motion helpers that every composition uses, so scenes and overlays match.
+ */
+export interface EditStyle {
+  palette?: Partial<Record<'bg' | 'surface' | 'text' | 'muted' | 'accent' | 'accent2', string>>;
+  /** Headline font family. */
+  display?: string;
+  /** Body font family. */
+  body?: string;
+  /** Corner radius in px for cards and pills. */
+  radius?: number;
+  /** Motion feel: snappy (default), smooth or bouncy. */
+  motion?: 'snappy' | 'smooth' | 'bouncy';
+}
+
 export interface EditDocument {
   /** Automatic creator brief revision used to build this edit, for safe retry reuse. */
   creatorSkillEditorialVersion?: number;
   title: string;
   format: EditFormat;
+  style?: EditStyle;
   music: { mediaId: string; start: number; volume: number } | null;
   clipAudio: number;
   shots: EditShot[];
@@ -289,6 +364,8 @@ export interface VideoSession {
   /** Chosen shape for a video without an example; null uses the clips' shape. */
   aspect_ratio: AspectRatio | null;
   motion_graphics: MotionGraphicsLevel;
+  /** The AI composes original music when the project has no song. */
+  compose_music?: boolean;
   playbook_enabled: boolean;
   creator_profile_id: number | null;
   source_index: SourceIndex | null;
@@ -329,6 +406,8 @@ export interface ToolCall {
     | 'list_files'
     | 'delete_file'
     | 'check'
+    | 'compose_music'
+    | 'read_screen_activity'
     | 'snapshot'
     | 'read_source_window'
     | 'read_speech_window'
@@ -360,4 +439,6 @@ export interface GenerateBrief {
   /** Only with an example: the best footage for each of its shots. */
   candidates?: Array<{ refShot: number; duration: number; options: Candidate[] }>;
   music: { mediaId: string; duration: number; bpm: number | null; beats: number[] } | null;
+  /** Screen recordings only: clicks, typing, scrolls and screen changes (0–1 frame coordinates). */
+  screen?: Record<string, unknown>;
 }

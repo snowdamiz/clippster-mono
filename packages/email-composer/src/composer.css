@@ -52,7 +52,7 @@
 }
 .email-composer-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px;
+  grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1.25fr);
 }
 .email-composer-canvas {
   padding: 20px;
@@ -114,23 +114,23 @@
   font-size: 12px;
   margin-top: 5px;
 }
-.email-composer-options {
-  padding: 20px 16px;
-  border-left: 1px solid #292d35;
+.email-composer-source {
+  padding: 20px;
+  border-right: 1px solid #292d35;
   min-width: 0;
 }
-.email-composer-options h3 {
+.email-composer-source h3 {
   font-size: 14px;
   font-weight: 600;
   margin: 0 0 20px;
 }
-.email-composer-options p {
+.email-composer-source p {
   color: #959dab;
   font-size: 12px;
   margin: 20px 0;
   line-height: 1.75;
 }
-.email-composer-options label {
+.email-composer-source label {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -138,7 +138,8 @@
   color: #a1a9b7;
   font-size: 12px;
 }
-.email-composer-options input[type='url'] {
+.email-composer-source input:not([type='checkbox']),
+.email-composer-source textarea {
   width: 100%;
   min-width: 0;
   background: #191c23;
@@ -147,6 +148,22 @@
   padding: 8px;
   color: #eef0f4;
   font-size: 12px;
+}
+.email-composer-source textarea {
+  resize: vertical;
+  min-height: 220px;
+  font: inherit;
+}
+.email-composer-source button[data-fill] {
+  background: #5cd7fc;
+  color: #081827;
+}
+.email-composer-source button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.email-composer-source [data-import-status] {
+  color: #a5e4c3;
 }
 .email-composer-options .email-composer-check {
   flex-direction: row;
@@ -157,18 +174,6 @@
 }
 .email-composer-options .email-composer-error {
   color: #f87171;
-}
-.email-composer[data-preview='true'] .email-composer-workspace {
-  grid-template-columns: minmax(0, 1fr);
-}
-.email-composer[data-preview='true'] .email-composer-options {
-  display: none;
-}
-.email-composer[data-offer='true'] .email-composer-workspace {
-  grid-template-columns: minmax(0, 1fr);
-}
-.email-composer[data-offer='true'] .email-composer-options {
-  display: none;
 }
 .email-composer[data-mobile='true'] .email-composer-document,
 .email-composer[data-mobile='true'] .email-composer-preview,
@@ -186,9 +191,9 @@
   .email-composer-workspace {
     grid-template-columns: minmax(0, 1fr);
   }
-  .email-composer-options {
-    border-left: 0;
-    border-top: 1px solid #292d35;
+  .email-composer-source {
+    border-right: 0;
+    border-bottom: 1px solid #292d35;
   }
   .email-composer-canvas {
     padding: 12px;
@@ -202,7 +207,8 @@
   .email-composer button {
     min-height: 44px;
   }
-  .email-composer-options input[type='url'] {
+  .email-composer-source input:not([type='checkbox']),
+  .email-composer-source textarea {
     font-size: 16px;
   }
 }

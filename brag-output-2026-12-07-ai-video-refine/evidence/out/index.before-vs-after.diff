@@ -1,0 +1,31 @@
+25,26c25,26
+<     <div id="root" data-composition-id="main" data-start="0" data-duration="17" data-width="1920" data-height="1080" data-fps="30">
+<       <div id="shot-s1-frame" class="frame"><div id="shot-s1" class="clip" data-slot-id="s1" data-composition-id="title-card" data-composition-src="compositions/title-card.html" data-start="0" data-duration="3" data-track-index="0" data-width="1920" data-height="1080" data-variable-values="{&quot;headline&quot;:&quot;Every great climb begins with one small step toward the light&quot;,&quot;kicker&quot;:&quot;LANTERN TIDE · ANY%&quot;,&quot;accent&quot;:&quot;#FF6B00&quot;,&quot;__editorOwner&quot;:&quot;s1&quot;,&quot;__editorDuration&quot;:3}"></div></div>
+---
+>     <div id="root" data-composition-id="main" data-start="0" data-duration="15.5" data-width="1920" data-height="1080" data-fps="30">
+>       <div id="shot-s1-frame" class="frame"><div id="shot-s1" class="clip" data-slot-id="s1" data-composition-id="title-card" data-composition-src="compositions/title-card.html" data-start="0" data-duration="3" data-track-index="0" data-width="1920" data-height="1080" data-variable-values="{&quot;headline&quot;:&quot;Sub-10. Finally.&quot;,&quot;kicker&quot;:&quot;LANTERN TIDE · ANY%&quot;,&quot;accent&quot;:&quot;#FF6B00&quot;,&quot;__editorOwner&quot;:&quot;s1&quot;,&quot;__editorDuration&quot;:3}"></div></div>
+28,30c28,30
+<       <div id="shot-s3-frame" class="frame"><video id="shot-s3" class="clip" data-slot-id="s3" data-start="6.5" data-duration="4.5" data-track-index="0" src="media/m1.mp4" data-media-start="140" data-has-audio="true" data-volume="0.8" playsinline></video></div>
+<       <div id="shot-s4-frame" class="frame"><video id="shot-s4" class="clip" data-slot-id="s4" data-start="11" data-duration="3" data-track-index="0" src="media/m1.mp4" data-media-start="208" data-has-audio="true" data-volume="0.8" playsinline></video></div>
+<       <div id="shot-s5-frame" class="frame"><div id="shot-s5" class="clip" data-slot-id="s5" data-composition-id="end-card" data-composition-src="compositions/end-card.html" data-start="14" data-duration="3" data-track-index="0" data-width="1920" data-height="1080" data-variable-values="{&quot;headline&quot;:&quot;9:58.41&quot;,&quot;subline&quot;:&quot;NEW PERSONAL BEST&quot;,&quot;accent&quot;:&quot;#FFD23F&quot;,&quot;__editorOwner&quot;:&quot;s5&quot;,&quot;__editorDuration&quot;:3}"></div></div>
+---
+>       <div id="shot-s3-frame" class="frame"><video id="shot-s3" class="clip" data-slot-id="s3" data-start="6.5" data-duration="3" data-track-index="0" src="media/m1.mp4" data-media-start="140" data-has-audio="true" data-volume="0.8" playsinline></video></div>
+>       <div id="shot-s4-frame" class="frame"><video id="shot-s4" class="clip" data-slot-id="s4" data-start="9.5" data-duration="3" data-track-index="0" src="media/m1.mp4" data-media-start="208" data-has-audio="true" data-volume="0.8" playsinline></video></div>
+>       <div id="shot-s5-frame" class="frame"><div id="shot-s5" class="clip" data-slot-id="s5" data-composition-id="end-card" data-composition-src="compositions/end-card.html" data-start="12.1" data-duration="3.4" data-track-index="0" data-width="1920" data-height="1080" data-variable-values="{&quot;headline&quot;:&quot;9:58.41&quot;,&quot;subline&quot;:&quot;NEW PERSONAL BEST&quot;,&quot;accent&quot;:&quot;#FFD23F&quot;,&quot;__editorOwner&quot;:&quot;s5&quot;,&quot;__editorDuration&quot;:3}"></div></div>
+34c34
+<       <audio id="music" data-timeline-role="music" data-start="0" data-duration="17" data-media-start="0" data-track-index="10" data-volume="1" data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0.6},{&quot;t&quot;:15.5,&quot;v&quot;:0.6},{&quot;t&quot;:17,&quot;v&quot;:0}]}]}" src="media/m2.mp3"></audio>
+---
+>       <audio id="music" data-timeline-role="music" data-start="0" data-duration="15.5" data-media-start="0" data-track-index="10" data-volume="1" data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:0.6},{&quot;t&quot;:14,&quot;v&quot;:0.6},{&quot;t&quot;:15.5,&quot;v&quot;:0}]}]}" src="media/m2.mp3"></audio>
+42,47c42,46
+<       tl.fromTo("#shot-s3-frame", { scale: 1.15, xPercent: -5 }, { scale: 1.15, xPercent: 5, duration: 4.499, ease: "none" }, 6.5);
+<       tl.set("#fx-flash", { opacity: 1 }, 11);
+<       tl.to("#fx-flash", { opacity: 0, duration: 0.2, ease: "power2.out" }, 11);
+<       tl.fromTo("#shot-s4-frame", { scale: 1.25 }, { scale: 1, duration: 0.3, ease: "power3.out" }, 11);
+<       tl.set("#fx-flash", { opacity: 1 }, 14);
+<       tl.to("#fx-flash", { opacity: 0, duration: 0.2, ease: "power2.out" }, 14);
+---
+>       tl.fromTo("#shot-s3-frame", { scale: 1.15, xPercent: -5 }, { scale: 1.15, xPercent: 5, duration: 2.999, ease: "none" }, 6.5);
+>       tl.set("#fx-flash", { opacity: 1 }, 9.5);
+>       tl.to("#fx-flash", { opacity: 0, duration: 0.2, ease: "power2.out" }, 9.5);
+>       tl.fromTo("#shot-s4-frame", { scale: 1.25 }, { scale: 1, duration: 0.3, ease: "power3.out" }, 9.5);
+>       tl.fromTo("#shot-s5-frame", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "none" }, 12.1);
