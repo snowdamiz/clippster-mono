@@ -203,6 +203,8 @@ defmodule ClippsterServerWeb.Router do
     get("/auth/google", AuthController, :google_request)
     get("/auth/google/callback", AuthController, :google_callback)
     get("/auth/postforme/callback", PostForMeAuthController, :callback)
+    get("/auth/twitter/start", PostForMeAuthController, :x_start)
+    get("/auth/twitter/callback", PostForMeAuthController, :x_callback)
 
     # Email authentication routes
     post("/auth/email/register", EmailAuthController, :register)

@@ -183,7 +183,7 @@ defmodule ClippsterServerWeb.SocialAccountController do
               |> Enum.reject(fn {_, value} -> is_nil(value) end)
               |> Enum.into(%{})
 
-            case PostForMe.create_social_account_auth_url(payload) do
+            case ClippsterServer.Social.XConnection.auth_url(session, payload) do
               {:ok, auth_data} ->
                 json(conn, %{
                   success: true,
@@ -212,7 +212,10 @@ defmodule ClippsterServerWeb.SocialAccountController do
             {:error, :return_url_required} ->
               conn
               |> put_status(422)
-              |> json(%{success: false, error: "return_url is required when return_mode is web or mobile"})
+              |> json(%{
+                success: false,
+                error: "return_url is required when return_mode is web or mobile"
+              })
 
             {:error, :invalid_return_url} ->
               conn

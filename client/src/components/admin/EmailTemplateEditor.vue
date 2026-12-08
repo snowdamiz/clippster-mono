@@ -5,7 +5,7 @@
   import { mountEmailComposer } from '../../../../packages/email-composer/src/composer';
 
   const props = defineProps<{ modelValue: string; subject: string; preheader: string; audience: string; offerBlock?: string }>();
-  const emit = defineEmits<{ 'update:modelValue': [string]; valid: [boolean] }>();
+  const emit = defineEmits<{ 'update:modelValue': [string]; 'update:subject': [string]; 'update:preheader': [string]; valid: [boolean] }>();
   const host = ref<HTMLElement>();
   let composer: ReturnType<typeof mountEmailComposer> | undefined;
   const current = () => ({
@@ -16,8 +16,10 @@
     offerBlock: props.offerBlock,
   });
   onMounted(() => {
-    composer = mountEmailComposer(host.value!, current(), (body, valid) => {
+    composer = mountEmailComposer(host.value!, current(), (body, valid, metadata) => {
       emit('update:modelValue', body);
+      emit('update:subject', metadata.subject);
+      emit('update:preheader', metadata.preheader);
       emit('valid', valid);
     });
   });

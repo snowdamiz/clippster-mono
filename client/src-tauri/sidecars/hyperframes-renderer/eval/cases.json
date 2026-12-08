@@ -1,0 +1,72 @@
+{
+  "about": "Fixed AI-video requests for the eval suite. Make each case in the app with the listed media and settings, export it as <outputs>/<id>.mp4, then run `npm run eval -- --suite --outputs <outputs>`. Media names refer to files in the --media folder.",
+  "reference": "brag.mp4",
+  "cases": [
+    {
+      "id": "teaser-planned",
+      "title": "Planned 16:9 premiere teaser with composed music",
+      "media": ["night-race.mp4", "boss-arena.mp4", "photo-finish.mp4", "season-3-key-art.png"],
+      "format": "16:9",
+      "duration": 16,
+      "composeMusic": true,
+      "flow": "plan",
+      "request": "A 16 second hype teaser for the Season 3 premiere, Friday 7 PM, live on nova_plays. Fast and neon. Plan it with me first, then build.",
+      "expect": ["music", "on-beat"]
+    },
+    {
+      "id": "teaser-just-build",
+      "title": "Same teaser, typed request and Build with no planning",
+      "media": ["night-race.mp4", "boss-arena.mp4", "photo-finish.mp4", "season-3-key-art.png"],
+      "format": "16:9",
+      "duration": 15,
+      "composeMusic": true,
+      "flow": "build",
+      "request": "Make a 15 second hype teaser for Friday's Season 3 premiere.",
+      "expect": ["music"]
+    },
+    {
+      "id": "vertical-reel",
+      "title": "9:16 highlight reel from a vertical clip and a stream VOD",
+      "media": ["reel-vertical.mp4", "stream-vod.mp4"],
+      "format": "9:16",
+      "duration": 20,
+      "composeMusic": false,
+      "flow": "build",
+      "request": "Turn the best moments into a 20 second vertical reel for TikTok. Skip the lobby.",
+      "expect": ["audible"]
+    },
+    {
+      "id": "vertical-in-landscape",
+      "title": "16:9 recap that must show a vertical clip whole",
+      "media": ["reel-vertical.mp4", "night-race.mp4"],
+      "format": "16:9",
+      "duration": 15,
+      "composeMusic": true,
+      "flow": "build",
+      "request": "A 15 second 16:9 recap. Show the whole vertical clip, don't crop it.",
+      "expect": ["music"]
+    },
+    {
+      "id": "messy-vod",
+      "title": "Highlights from a long VOD with dead air",
+      "media": ["stream-vod.mp4"],
+      "format": "16:9",
+      "duration": 30,
+      "composeMusic": true,
+      "flow": "plan",
+      "request": "Cut a 30 second highlight from my stream. Only the action, none of the waiting.",
+      "expect": ["music"]
+    },
+    {
+      "id": "product-demo",
+      "title": "30 s product film from a screen recording",
+      "media": ["app-demo-recording.mp4"],
+      "format": "16:9",
+      "duration": 30,
+      "composeMusic": true,
+      "flow": "plan",
+      "request": "A 30 second product film of this app from my screen recording. Punch in on what I click, show the steps, end on the result.",
+      "expect": ["music", "on-beat", "sound-effects"]
+    }
+  ]
+}

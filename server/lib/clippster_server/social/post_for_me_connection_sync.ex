@@ -13,6 +13,7 @@ defmodule ClippsterServer.Social.PostForMeConnectionSync do
   alias ClippsterServer.Social.PostForMeConnectionSession
   alias ClippsterServer.Social.Providers.PostForMe
   alias ClippsterServer.Social.UserPostsAnalyticsSync
+  alias ClippsterServer.Social.{XConnection, SharedProviderAccounts}
 
   import Ecto.Query
 
@@ -87,7 +88,8 @@ defmodule ClippsterServer.Social.PostForMeConnectionSync do
              external_id: external_id,
              account_ids: [provider_account_id],
              reconnect: true
-           })}
+           })
+           |> Map.reject(fn {_key, value} -> is_nil(value) end)}
         end
 
       false ->
@@ -116,7 +118,8 @@ defmodule ClippsterServer.Social.PostForMeConnectionSync do
              external_id: external_id,
              account_ids: [provider_account_id],
              reconnect: true
-           })}
+           })
+           |> Map.reject(fn {_key, value} -> is_nil(value) end)}
         end
 
       false ->
@@ -136,7 +139,9 @@ defmodule ClippsterServer.Social.PostForMeConnectionSync do
 
   defp resolve_user_reconnect_account(user, params) do
     provider_account_id = params["provider_account_id"] || params["providerAccountId"]
-    social_account_id = parse_optional_integer(params["social_account_id"] || params["socialAccountId"])
+
+    social_account_id =
+      parse_optional_integer(params["social_account_id"] || params["socialAccountId"])
 
     cond do
       is_binary(provider_account_id) and String.trim(provider_account_id) != "" ->
@@ -167,7 +172,9 @@ defmodule ClippsterServer.Social.PostForMeConnectionSync do
 
   defp resolve_org_reconnect_account(org_id, params) do
     provider_account_id = params["provider_account_id"] || params["providerAccountId"]
-    social_account_id = parse_optional_integer(params["social_account_id"] || params["socialAccountId"])
+
+    social_account_id =
+      parse_optional_integer(params["social_account_id"] || params["socialAccountId"])
 
     cond do
       is_binary(provider_account_id) and String.trim(provider_account_id) != "" ->
@@ -197,6 +204,14 @@ defmodule ClippsterServer.Social.PostForMeConnectionSync do
   end
 
   defp resolve_reconnect_external_id(provider_account_id, local_account) do
+    if local_account.platform in ["x", "twitter"] and XConnection.enabled?() do
+      {:ok, nil}
+    else
+      do_resolve_reconnect_external_id(provider_account_id, local_account)
+    end
+  end
+
+  defp do_resolve_reconnect_external_id(provider_account_id, local_account) do
     case resolve_provider_external_id(provider_account_id) do
       {:ok, external_id} ->
         {:ok, external_id}
@@ -218,7 +233,18 @@ defmodule ClippsterServer.Social.PostForMeConnectionSync do
   defp parse_optional_integer(_), do: nil
 
   def complete_user_connect(user, account_ids, external_id, platform) do
+    if platform == "x" and XConnection.enabled?() do
+      read_verified_accounts(account_ids, platform, fn id ->
+        Campaigns.get_social_account_by_provider(user.id, "post_for_me", id)
+      end)
+    else
+      do_complete_user_connect(user, account_ids, external_id, platform)
+    end
+  end
+
+  defp do_complete_user_connect(user, account_ids, external_id, platform) do
     with {:ok, listing} <- list_provider_accounts(account_ids, external_id, platform),
+         :ok <- require_x_oauth(listing.data),
          {:ok, synced_accounts} <- upsert_user_accounts(user, listing.data, platform) do
       reassign_user_posts_to_connected_accounts(user, synced_accounts)
       Task.start(fn -> UserPostsAnalyticsSync.sync_for_user(user.id) end)
@@ -235,7 +261,36 @@ defmodule ClippsterServer.Social.PostForMeConnectionSync do
   end
 
   def complete_org_connect(org_id, user, account_ids, external_id, platform) do
+    if platform == "x" and XConnection.enabled?() do
+      read_verified_accounts(account_ids, platform, fn id ->
+        Social.get_social_account_by_provider(org_id, "post_for_me", id)
+      end)
+    else
+      do_complete_org_connect(org_id, user, account_ids, external_id, platform)
+    end
+  end
+
+  defp read_verified_accounts(ids, platform, lookup) do
+    ids = normalize_account_ids(ids)
+    accounts = Enum.map(ids, lookup)
+
+    if ids != [] and Enum.all?(accounts, &(&1 != nil and &1.platform in ["x", "twitter"])) do
+      {:ok,
+       %{
+         platform: platform,
+         primary_account: List.first(accounts),
+         accounts: accounts,
+         provider_accounts: [],
+         account_ids: ids
+       }}
+    else
+      {:error, "Complete X authorization before linking this account."}
+    end
+  end
+
+  defp do_complete_org_connect(org_id, user, account_ids, external_id, platform) do
     with {:ok, listing} <- list_provider_accounts(account_ids, external_id, platform),
+         :ok <- require_x_oauth(listing.data),
          {:ok, synced_accounts} <- upsert_org_accounts(org_id, user, listing.data, platform) do
       {:ok,
        %{
@@ -246,6 +301,12 @@ defmodule ClippsterServer.Social.PostForMeConnectionSync do
          account_ids: extract_account_ids(listing.data)
        }}
     end
+  end
+
+  defp require_x_oauth(accounts) do
+    if XConnection.enabled?() and Enum.any?(accounts, &(&1.platform in ["x", "twitter"])),
+      do: {:error, "Complete X authorization before linking this account."},
+      else: :ok
   end
 
   def complete_session_connect(%PostForMeConnectionSession{} = session, opts \\ %{}) do
@@ -272,6 +333,28 @@ defmodule ClippsterServer.Social.PostForMeConnectionSync do
         _ ->
           {:error, :invalid_scope}
       end
+    end
+  end
+
+  @doc "Maps exactly the provider account verified through X's server-side OAuth exchange."
+  def complete_verified_x_connect(session, provider_account) do
+    # Never persist provider credentials in the JSON metadata returned to clients.
+    provider_account = %{
+      provider_account
+      | raw:
+          Map.drop(
+            provider_account.raw || %{},
+            ["access_token", "refresh_token", "access_token_secret"]
+          )
+    }
+
+    with {:ok, user} <- fetch_user(session.user_id),
+         {:ok, accounts} <-
+           (case session.scope do
+              "user" -> upsert_user_accounts(user, [provider_account], "x")
+              "org" -> upsert_org_accounts(session.organization_id, user, [provider_account], "x")
+            end) do
+      {:ok, %{accounts: accounts, account_ids: [provider_account.id]}}
     end
   end
 
@@ -414,6 +497,12 @@ defmodule ClippsterServer.Social.PostForMeConnectionSync do
   end
 
   defp upsert_user_account(user, attrs) do
+    SharedProviderAccounts.transaction(attrs.provider_account_id, fn ->
+      do_upsert_user_account(user, attrs)
+    end)
+  end
+
+  defp do_upsert_user_account(user, attrs) do
     existing =
       Campaigns.get_social_account_by_provider(
         user.id,
@@ -607,6 +696,12 @@ defmodule ClippsterServer.Social.PostForMeConnectionSync do
   end
 
   defp upsert_org_account(org_id, user, attrs) do
+    SharedProviderAccounts.transaction(attrs.provider_account_id, fn ->
+      do_upsert_org_account(org_id, user, attrs)
+    end)
+  end
+
+  defp do_upsert_org_account(org_id, user, attrs) do
     case Social.get_social_account_by_provider(org_id, "post_for_me", attrs.provider_account_id) do
       nil ->
         Social.create_social_account(org_id, attrs, user)

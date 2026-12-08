@@ -1,5 +1,6 @@
 import { MEDIA_REF } from '../director/validate';
-import type { EditDocument, EditShot, MediaKind, VariableValue } from '../types';
+import { kitCss, kitScript } from './kit';
+import type { CameraKey, EditDocument, EditShot, MediaKind, ShotMark, VariableValue } from '../types';
 
 /** Linked media as the compiled project sees it. */
 export interface CompileMedia {
@@ -25,9 +26,9 @@ export interface PlacedShot {
   end: number;
 }
 
-const DISSOLVE_SECONDS = 0.4;
-const DIP_HALF_SECONDS = 0.25;
-const FLASH_SECONDS = 0.2;
+export const DISSOLVE_SECONDS = 0.4;
+export const DIP_HALF_SECONDS = 0.25;
+export const FLASH_SECONDS = 0.2;
 const MUSIC_FADE_SECONDS = 1.5;
 const SHAKE_OFFSETS: Array<[number, number]> = [
   [14, -9],
@@ -168,6 +169,166 @@ function moveTweens(
   }
 }
 
+const CAMERA_EASE: Record<NonNullable<CameraKey['ease']>, string> = {
+  smooth: 'power2.inOut',
+  snap: 'power3.out',
+  linear: 'none',
+};
+
+/**
+ * GSAP tweens for a keyed camera on a footage clip. Each key centres a point of the source frame
+ * (0–1) at a zoom; the transform is clamped so the frame never shows past the clip's edges (when
+ * the clip covers the frame). The clip scales from its top-left corner.
+ */
+/** Where a clip's picture sits inside the frame (cover crops it; contain-blur letterboxes it). */
+export function contentBox(
+  frame: { width: number; height: number },
+  source: { width?: number; height?: number },
+  fit: EditShot['fit']
+) {
+  const W = frame.width;
+  const H = frame.height;
+  const sw = source.width || W;
+  const sh = source.height || H;
+  const scale = fit === 'contain-blur' ? Math.min(W / sw, H / sh) : Math.max(W / sw, H / sh);
+  const dw = sw * scale;
+  const dh = sh * scale;
+  return { W, H, dw, dh, ox: (W - dw) / 2, oy: (H - dh) / 2 };
+}
+
+export function cameraTweens(
+  target: string,
+  keys: CameraKey[],
+  start: number,
+  duration: number,
+  frame: { width: number; height: number },
+  source: { width?: number; height?: number },
+  fit: EditShot['fit'],
+  setAt = start
+): string[] {
+  const { W, H, dw, dh, ox, oy } = contentBox(frame, source, fit);
+  const clamp = (value: number, a: number, b: number) => Math.min(Math.max(a, b), Math.max(Math.min(a, b), value));
+  const pose = (key: CameraKey) => {
+    const px = ox + key.x * dw;
+    const py = oy + key.y * dh;
+    const z = key.zoom;
+    const x = clamp(W / 2 - z * px, W - z * (ox + dw), -z * ox);
+    const y = clamp(H / 2 - z * py, H - z * (oy + dh), -z * oy);
+    return `x: ${num(x)}, y: ${num(y)}, scale: ${num(z)}`;
+  };
+  const tweens = [`tl.set("${target}", { ${pose(keys[0])}, transformOrigin: "0 0" }, ${num(setAt)});`];
+  for (let i = 1; i < keys.length; i++) {
+    const from = Math.min(keys[i - 1].at, duration);
+    const to = Math.min(keys[i].at, duration);
+    if (to <= from) continue;
+    tweens.push(
+      `tl.to("${target}", { ${pose(keys[i])}, duration: ${num(to - from)}, ease: "${CAMERA_EASE[keys[i].ease ?? 'smooth']}" }, ${num(start + from)});`
+    );
+  }
+  return tweens;
+}
+
+const MARK_COLOR = '#5B8CFF';
+const CURSOR_SVG =
+  '<svg viewBox="0 0 28 40" width="28" height="40"><path d="M2 2 L2 32 L10 25 L15 37 L21 34 L16 23 L26 23 Z" fill="#111" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+
+/** The camera's zoom at `t` seconds into the shot (linear between keys; 1 with no camera). */
+export function zoomAt(camera: CameraKey[] | undefined, t: number): number {
+  if (!camera?.length) return 1;
+  if (t <= camera[0].at) return camera[0].zoom;
+  for (let i = 1; i < camera.length; i++) {
+    const a = camera[i - 1];
+    const b = camera[i];
+    if (t <= b.at) return a.zoom + ((b.zoom - a.zoom) * (t - a.at)) / Math.max(1e-6, b.at - a.at);
+  }
+  return camera[camera.length - 1].zoom;
+}
+
+/**
+ * Markup and tweens for annotations drawn on a clip, positioned in its content box. Marks zoom
+ * with the camera, so line widths, ring and text sizes are divided by the zoom at each mark's
+ * start to look the same size on screen.
+ */
+export function markLayer(
+  shotId: string,
+  marks: ShotMark[],
+  start: number,
+  frame: { width: number; height: number },
+  source: { width?: number; height?: number },
+  fit: EditShot['fit'],
+  camera?: CameraKey[]
+): { html: string; tweens: string[] } {
+  const { dw, dh, ox, oy } = contentBox(frame, source, fit);
+  const px = (x: number) => ox + x * dw;
+  const py = (y: number) => oy + y * dh;
+  const html: string[] = [];
+  const tweens: string[] = [];
+  const fadeOut = (id: string, mark: ShotMark) => {
+    const out = Math.min(0.2, mark.duration / 3);
+    tweens.push(`tl.to("#${id}", { opacity: 0, duration: ${num(out)}, ease: "power1.in" }, ${num(start + mark.at + mark.duration - out)});`);
+  };
+  marks.forEach((mark, index) => {
+    const id = `shot-${shotId}-mark-${index}`;
+    const color = mark.color ?? MARK_COLOR;
+    const k = num(1 / zoomAt(camera, mark.at + 0.15));
+    const at = num(start + mark.at);
+    tweens.push(`tl.set("#${id}", { opacity: 0 }, 0);`);
+    if (mark.type === 'highlight') {
+      html.push(`<div ${attributes({ id, class: `mark mark-box${mark.dim ? ' dim' : ''}`, style: `left:${num(px(mark.x))}px;top:${num(py(mark.y))}px;width:${num(mark.w! * dw)}px;height:${num(mark.h! * dh)}px;--c:${color};--k:${k}` })}></div>`);
+      tweens.push(`tl.fromTo("#${id}", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: ${num(Math.min(0.25, mark.duration / 3))}, ease: "power2.out", immediateRender: false }, ${at});`);
+      fadeOut(id, mark);
+    } else if (mark.type === 'click') {
+      html.push(`<div ${attributes({ id, class: 'mark mark-click', style: `left:${num(px(mark.x))}px;top:${num(py(mark.y))}px;--c:${color};--k:${k}` })}></div>`);
+      tweens.push(`tl.fromTo("#${id}", { opacity: 1, scale: 0.3 }, { opacity: 0, scale: 1.6, duration: ${num(Math.min(0.6, mark.duration))}, ease: "power2.out", immediateRender: false }, ${at});`);
+    } else if (mark.type === 'callout') {
+      const offset = { top: 'y: 12', bottom: 'y: -12', left: 'x: 12', right: 'x: -12' }[mark.side ?? 'top'];
+      // Above or below a point near an edge, the pill grows toward the middle instead of off-frame.
+      const side = mark.side ?? 'top';
+      const align = side === 'top' || side === 'bottom' ? (mark.x > 0.7 ? ' align-end' : mark.x < 0.3 ? ' align-start' : '') : '';
+      html.push(`<div ${attributes({ id, class: `mark mark-callout side-${side}${align}`, style: `left:${num(px(mark.x))}px;top:${num(py(mark.y))}px;--c:${color};--k:${k}` })}>${escapeHtml(mark.text ?? '')}</div>`);
+      tweens.push(`tl.fromTo("#${id}", { opacity: 0, ${offset} }, { opacity: 1, x: 0, y: 0, duration: ${num(Math.min(0.3, mark.duration / 3))}, ease: "power3.out", immediateRender: false }, ${at});`);
+      fadeOut(id, mark);
+    } else if (mark.type === 'cursor' && mark.path) {
+      const [first, ...rest] = mark.path;
+      html.push(`<div ${attributes({ id, class: 'mark mark-cursor', style: `--k:${k}` })}>${CURSOR_SVG}</div>`);
+      tweens.push(`tl.set("#${id}", { opacity: 1, x: ${num(px(first.x))}, y: ${num(py(first.y))} }, ${at});`);
+      let previous = first;
+      for (const point of rest) {
+        const span = point.at - previous.at;
+        if (span > 0)
+          tweens.push(`tl.to("#${id}", { x: ${num(px(point.x))}, y: ${num(py(point.y))}, duration: ${num(span)}, ease: "power2.inOut" }, ${num(start + previous.at)});`);
+        previous = point;
+      }
+      for (const click of mark.clicks ?? []) {
+        tweens.push(`tl.to("#${id}", { scale: 0.82, duration: 0.07, ease: "power1.out" }, ${num(start + click)});`);
+        tweens.push(`tl.to("#${id}", { scale: 1, duration: 0.12, ease: "power1.out" }, ${num(start + click + 0.07)});`);
+      }
+      fadeOut(id, mark);
+    }
+  });
+  return { html: html.join(''), tweens };
+}
+
+const MARK_CSS = [
+  '.frame > .cam { position: absolute; inset: 0; }',
+  '.cam > .clip { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }',
+  '.cam > .clip.contained { object-fit: contain; }',
+  '.mark { position: absolute; opacity: 0; pointer-events: none; --k: 1; }',
+  '.mark-box { border: calc(4px * var(--k)) solid var(--c); border-radius: calc(14px * var(--k)); box-shadow: 0 0 0 calc(2px * var(--k)) rgba(0,0,0,0.35), 0 0 calc(28px * var(--k)) var(--c); }',
+  '.mark-box.dim { box-shadow: 0 0 0 9999px rgba(0,0,0,0.5), 0 0 calc(28px * var(--k)) var(--c); }',
+  '.mark-click { width: calc(64px * var(--k)); height: calc(64px * var(--k)); translate: -50% -50%; border: calc(4px * var(--k)) solid var(--c); border-radius: 50%; box-shadow: 0 0 calc(18px * var(--k)) var(--c); }',
+  '.mark-callout { padding: calc(10px * var(--k)) calc(18px * var(--k)); border-radius: 999px; background: rgba(12,12,18,0.9); border: calc(2px * var(--k)) solid var(--c); color: #fff; font: 600 calc(30px * var(--k))/1.2 var(--kit-body); white-space: nowrap; }',
+  '.mark-callout.side-top { translate: -50% calc(-100% - 20px * var(--k)); }',
+  '.mark-callout.side-bottom { translate: -50% calc(20px * var(--k)); }',
+  '.mark-callout.side-top.align-end { translate: calc(-100% + 24px * var(--k)) calc(-100% - 20px * var(--k)); }',
+  '.mark-callout.side-bottom.align-end { translate: calc(-100% + 24px * var(--k)) calc(20px * var(--k)); }',
+  '.mark-callout.side-top.align-start { translate: calc(-24px * var(--k)) calc(-100% - 20px * var(--k)); }',
+  '.mark-callout.side-bottom.align-start { translate: calc(-24px * var(--k)) calc(20px * var(--k)); }',
+  '.mark-callout.side-left { translate: calc(-100% - 20px * var(--k)) -50%; }',
+  '.mark-callout.side-right { translate: calc(20px * var(--k)) -50%; }',
+  '.mark-cursor { left: 0; top: 0; transform-origin: 2px 2px; scale: var(--k); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }',
+];
+
 type Attributes = Record<string, string | number | boolean | null | undefined>;
 
 /** Attributes that mount a composition, with `media:<id>` variables resolved to the linked file. */
@@ -200,6 +361,7 @@ export function compileDocument(document: EditDocument, context: CompileContext)
   const placed = placeShots(document);
   const total = placed.length ? placed[placed.length - 1].end : 0;
   const elements: string[] = [];
+  let usesMarks = false;
   const tweens: string[] = [
     'tl.set("#fx-flash", { opacity: 0 }, 0);',
     'tl.set("#fx-dip", { opacity: 0 }, 0);',
@@ -261,7 +423,28 @@ export function compileDocument(document: EditDocument, context: CompileContext)
           return `<div data-creator-panel="${role}" style="position:absolute;overflow:hidden;left:0;top:${role === 'top' ? 0 : seam}px;width:${panelWidth}px;height:${panelHeight}px">${element}</div>`;
         }).join('')
       : null;
-    const clip = panelLayout
+    const backdrop = shot.fit === 'contain-blur' && media && !shot.scene && !panelLayout
+      ? media.kind === 'photo'
+        ? `<img ${attributes({ ...timing, id: `shot-${shot.id}-backdrop`, class: 'clip backdrop', src: media.src, alt: '' })} />`
+        : `<video ${attributes({
+            ...timing,
+            id: `shot-${shot.id}-backdrop`,
+            class: 'clip backdrop',
+            src: media.src,
+            'data-media-start': Math.max(0, shot.sourceIn - overlap * shot.speed),
+            'data-playback-rate': shot.speed !== 1 ? shot.speed : null,
+            muted: true,
+            playsinline: true,
+          })}></video>`
+      : '';
+    if (backdrop) source.class = 'clip contained';
+    const layered = Boolean((shot.camera?.length || shot.marks?.length) && media && !shot.scene && !panelLayout);
+    const marks = layered && shot.marks?.length ? markLayer(shot.id, shot.marks, start, document.format, media!, shot.fit, shot.camera) : null;
+    if (marks) {
+      usesMarks = true;
+      tweens.push(...marks.tweens);
+    }
+    const footage = panelLayout
       ? `<div ${attributes({ ...identity, style: 'position:absolute;inset:0' })}>${panelLayout}</div>`
       : shot.scene
       ? `<div ${attributes({ ...identity, ...placementAttributes(shot.scene.composition, { ...shot.scene.variables, __editorOwner: shot.id, __editorDuration: shot.duration }, timing, document.format, context) })}></div>`
@@ -276,7 +459,11 @@ export function compileDocument(document: EditDocument, context: CompileContext)
               : { muted: true }),
             playsinline: true,
           })}></video>`;
-    elements.push(`<div id="shot-${shot.id}-frame" class="frame">${clip}</div>`);
+    const clip = layered
+      ? `<div id="shot-${shot.id}-cam" class="cam">${footage}${marks?.html ?? ''}</div>`
+      : footage;
+    if (layered) usesMarks = true;
+    elements.push(`<div id="shot-${shot.id}-frame" class="frame">${backdrop}${clip}</div>`);
 
     if (overlap > 0) {
       tweens.push(
@@ -300,6 +487,8 @@ export function compileDocument(document: EditDocument, context: CompileContext)
       );
     }
     tweens.push(...moveTweens(frame, shot.move, start, shot.duration));
+    if (layered && shot.camera?.length)
+      tweens.push(...cameraTweens(`#shot-${shot.id}-cam`, shot.camera, start, shot.duration, document.format, media!, shot.fit, clipStart));
   });
 
   const sortedOverlays = [...document.overlays].sort(
@@ -367,12 +556,18 @@ export function compileDocument(document: EditDocument, context: CompileContext)
     <meta name="viewport" content="width=${width}, height=${height}" />
     <title>${escapeHtml(document.title)}</title>
     <script src="${escapeHtml(context.gsapSrc)}"></script>
+    <script>
+${kitScript(document.style)}
+    </script>
     <style>
+      ${kitCss(document.style)}
 ${indent(fontFaces, 6)}
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: ${width}px; height: ${height}px; overflow: hidden; background: #000; }
       .frame { position: absolute; inset: 0; z-index: 1; }
       .frame > .clip { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+      .frame > .clip.backdrop { filter: blur(48px) brightness(0.5) saturate(1.2); transform: scale(1.2); }
+      .frame > .clip.contained { object-fit: contain; }${usesMarks ? MARK_CSS.map((rule) => `\n      ${rule}`).join('') : ''}
       .fx { position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0; }
       #fx-flash { background: #fff; }
       #fx-dip { background: #000; }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { runInNewContext } from 'node:vm';
 import type { EditDocument } from '../types';
-import { compileDocument, fontFace, placeShots, type CompileContext } from './compile';
+import { cameraTweens, compileDocument, fontFace, placeShots, type CompileContext } from './compile';
 
 const context: CompileContext = {
   gsapSrc: 'assets/vendor/gsap.min.js',
@@ -121,8 +121,26 @@ describe('compileDocument', () => {
     expect(framed).toContain('transform:translate(-100%,-50%) scale(2)');
   });
 
+  it('shows a whole differently shaped clip over a blurred copy of itself', () => {
+    const html = compileDocument(
+      {
+        ...document,
+        shots: [shot('reel', { fit: 'contain-blur', sourceIn: 3 }), shot('still', { mediaId: 'p1', fit: 'contain-blur' })],
+        overlays: [],
+      },
+      context
+    );
+    const frame = html.split('\n').find((line) => line.includes('id="shot-reel-frame"'))!;
+    expect(frame.indexOf('id="shot-reel-backdrop"')).toBeLessThan(frame.indexOf('id="shot-reel"'));
+    expect(frame).toMatch(/<video[^>]*id="shot-reel-backdrop"[^>]*class="clip backdrop"[^>]*data-media-start="3"[^>]*muted/);
+    expect(frame).toMatch(/<video[^>]*id="shot-reel"[^>]*class="clip contained"/);
+    expect(html).toMatch(/<img[^>]*id="shot-still-backdrop"[^>]*class="clip backdrop"/);
+    expect(html).toContain('.frame > .clip.contained { object-fit: contain; }');
+    expect(compileDocument({ ...document, overlays: [] }, context)).not.toContain('backdrop"');
+  });
+
   it('registers the root animation before the preview runtime has initialized', () => {
-    const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+    const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].pop()?.[1];
     expect(script).toBeDefined();
     const timeline = { set() {}, to() {}, fromTo() {} };
     const existing = { child: {} };
@@ -243,5 +261,89 @@ describe('compileDocument', () => {
   it('is deterministic', () => {
     expect(compileDocument(document, context)).toBe(html);
     expect(html).toMatchSnapshot();
+  });
+});
+
+describe('cameraTweens', () => {
+  const frame = { width: 1920, height: 1080 };
+  it('centres the keyed point at its zoom and eases between keys', () => {
+    const tweens = cameraTweens('#shot-s1', [
+      { at: 0, x: 0.5, y: 0.5, zoom: 1 },
+      { at: 1, x: 0.75, y: 0.25, zoom: 2, ease: 'snap' },
+      { at: 2, x: 0.75, y: 0.25, zoom: 2 },
+    ], 4, 3, frame, { width: 1920, height: 1080 }, undefined);
+    expect(tweens).toEqual([
+      'tl.set("#shot-s1", { x: 0, y: 0, scale: 1, transformOrigin: "0 0" }, 4);',
+      // (0.75, 0.25) of a 1920×1080 frame at 2×: x = 960 − 2·1440 = −1920, y = 540 − 2·270 = 0.
+      'tl.to("#shot-s1", { x: -1920, y: 0, scale: 2, duration: 1, ease: "power3.out" }, 4);',
+      'tl.to("#shot-s1", { x: -1920, y: 0, scale: 2, duration: 1, ease: "power2.inOut" }, 5);',
+    ]);
+  });
+
+  it('never shows past the edge of a clip that covers the frame', () => {
+    const [set] = cameraTweens('#c', [{ at: 0, x: 1, y: 1, zoom: 2 }], 0, 2, frame, { width: 1920, height: 1080 }, undefined);
+    // The bottom-right corner can only be framed as far as the clip's own corner.
+    expect(set).toBe('tl.set("#c", { x: -1920, y: -1080, scale: 2, transformOrigin: "0 0" }, 0);');
+  });
+
+  it('maps source points through the cover crop of a differently shaped clip', () => {
+    // A 1080×1920 vertical clip covering a 1920×1080 frame is scaled to 1920×3413 and centred.
+    const [set] = cameraTweens('#c', [{ at: 0, x: 0.5, y: 0.5, zoom: 1.5 }], 0, 2, frame, { width: 1080, height: 1920 }, undefined);
+    expect(set).toBe('tl.set("#c", { x: -480, y: -270, scale: 1.5, transformOrigin: "0 0" }, 0);');
+  });
+
+  it('compiles a keyed camera onto the footage, starting with a dissolve', () => {
+    const html = compileDocument(
+      { ...document, shots: [shot('s1'), shot('s2', { transitionIn: 'dissolve', camera: [{ at: 0, x: 0.5, y: 0.5, zoom: 1 }, { at: 1, x: 0.5, y: 0.5, zoom: 1.5 }] })] },
+      { ...context, media: { ...context.media, m1: { ...context.media.m1, width: 1920, height: 1080 } } }
+    );
+    expect(html).toContain('<div id="shot-s2-cam" class="cam"><video');
+    expect(html).toContain('tl.set("#shot-s2-cam", { x: 0, y: 0, scale: 1, transformOrigin: "0 0" }, 1.6);');
+    expect(html).toContain('tl.to("#shot-s2-cam", { x: -480, y: -270, scale: 1.5, duration: 1, ease: "power2.inOut" }, 2);');
+  });
+});
+
+describe('marks', () => {
+  const media = { ...context.media, m1: { ...context.media.m1, width: 1920, height: 1080 } };
+  it('draws highlights, click ripples, callouts and a cursor in the clip layer, hidden outside their time', () => {
+    const html = compileDocument(
+      {
+        ...document,
+        shots: [
+          shot('s1'),
+          shot('s2', {
+            marks: [
+              { type: 'highlight', at: 0.2, duration: 1, x: 0.25, y: 0.5, w: 0.5, h: 0.25, dim: true },
+              { type: 'click', at: 0.5, duration: 0.6, x: 0.5, y: 0.5, color: '#FF3366' },
+              { type: 'callout', at: 0.6, duration: 1, x: 0.5, y: 0.5, text: 'Plan <first>', side: 'bottom' },
+              { type: 'cursor', at: 0, duration: 1.5, x: 0.1, y: 0.1, path: [{ at: 0, x: 0.1, y: 0.1 }, { at: 0.5, x: 0.5, y: 0.5 }], clicks: [0.5] },
+            ],
+          }),
+        ],
+      },
+      { ...context, media }
+    );
+    expect(html).toContain('<div id="shot-s2-cam" class="cam"><video');
+    expect(html).toContain('class="mark mark-box dim" style="left:480px;top:540px;width:960px;height:270px;--c:#5B8CFF;--k:1"');
+    expect(html).toContain('class="mark mark-click" style="left:960px;top:540px;--c:#FF3366;--k:1"');
+    expect(html).toContain('Plan &lt;first&gt;</div>');
+    expect(html).toContain('tl.set("#shot-s2-mark-1", { opacity: 0 }, 0);');
+    expect(html).toContain('immediateRender: false }, 2.5);');
+    expect(html).toContain('tl.to("#shot-s2-mark-3", { x: 960, y: 540, duration: 0.5, ease: "power2.inOut" }, 2);');
+    expect(html).toContain('.mark-callout.side-bottom');
+  });
+
+  it('sizes marks for the camera zoom and keeps edge callouts inside', () => {
+    const html = compileDocument(
+      { ...document, shots: [shot('s1', { camera: [{ at: 0, x: 0.9, y: 0.1, zoom: 2 }], marks: [{ type: 'callout', at: 0.2, duration: 1, x: 0.92, y: 0.1, text: 'New project', side: 'bottom' }] })] },
+      { ...context, media }
+    );
+    expect(html).toContain('class="mark mark-callout side-bottom align-end"');
+    expect(html).toContain('--k:0.5');
+  });
+
+  it('leaves documents without camera or marks unchanged', () => {
+    expect(compileDocument(document, context)).not.toContain('class="cam"');
+    expect(compileDocument(document, context)).not.toContain('.mark {');
   });
 });

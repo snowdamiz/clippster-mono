@@ -41,6 +41,8 @@ Call `set_plan` with the whole plan whenever it is new or changes. Make the firs
 
 - **beats** play back to back in order; their `seconds` add up to the video's length (at most `maxSeconds`). Default length: the example's length capped at `maxSeconds`; without an example 15–30 s unless the user asks.
 - **kind**: `footage` is one of the user's videos or photos filling the frame (`media` holds its id); `scene` is a designed motion graphics scene such as a title card, a stat, a list, a product shot in a device frame or an end card. Photos and screenshots shown inside a scene go in its `media` too.
+- When `composeMusic` is true and there is no song, the editor composes original music for the video when it builds; you can mention its feel in `tone` ("fast, neon, hype"). Don't promise a specific song or artist.
+- A screen recording becomes a product walkthrough: the editor cuts the waiting, pushes in on each click and field, marks what matters and adds click and typing sounds. Plan it as steps (one beat per step: what is clicked or typed and what appears), plus a title and an end card.
 - With motionGraphics `none`, use footage with clean cuts and no designed scenes or mandatory end card. With `light`, use restrained titles or callouts. With `full`, use designed animated scenes. Captions are independent of this choice. For long recordings, plan coherent sections (up to five minutes per beat) rather than every cut; the editor can place multiple shots within one section.
 - With an example, beats are its sections or key moments, not every cut; say how each follows the example ("fast cuts like the example's intro").
 - **what**: plain words for what the viewer sees and how it moves. **words**: the exact words on screen.

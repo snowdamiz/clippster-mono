@@ -149,6 +149,7 @@ config :clippster_server, :twitter, api_key: System.get_env("TWITTER_API_IO_KEY"
 
 # X (Twitter) OAuth 2.0 configuration (official X API for posting)
 config :clippster_server, :twitter_oauth,
+  shared_connections_enabled: System.get_env("X_SHARED_CONNECTIONS_ENABLED") == "true",
   client_id: System.get_env("TWITTER_CLIENT_ID"),
   client_secret: System.get_env("TWITTER_CLIENT_SECRET"),
   redirect_uri: System.get_env("TWITTER_REDIRECT_URI")

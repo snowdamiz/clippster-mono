@@ -122,6 +122,57 @@ describe('validateDocument', () => {
     expect(invalid.errors.some((error) => error.includes('framing needs x and y'))).toBe(true);
   });
 
+  it('keeps a contain-blur fit on footage and rejects it on scenes or with a crop', () => {
+    const valid = base();
+    const fitted = validateDocument({ ...valid, shots: [{ ...valid.shots[0], fit: 'contain-blur' }] }, context);
+    expect(fitted.errors).toEqual([]);
+    expect(fitted.document.shots[0].fit).toBe('contain-blur');
+    expect(validateDocument({ ...valid, shots: [{ ...valid.shots[0], fit: 'cover' }] }, context).document.shots[0].fit).toBeUndefined();
+    const cropped = validateDocument(
+      { ...valid, shots: [{ ...valid.shots[0], fit: 'contain-blur', framing: { x: 0.5, y: 0.5, zoom: 2 } }] },
+      context
+    );
+    expect(cropped.errors.some((error) => error.includes('not both'))).toBe(true);
+    const unknown = validateDocument({ ...valid, shots: [{ ...valid.shots[0], fit: 'stretch' }] }, context);
+    expect(unknown.errors.some((error) => error.includes('fit must be'))).toBe(true);
+  });
+
+  it('keeps keyed camera moves on footage and explains bad ones', () => {
+    const valid = base();
+    const keys = [{ at: 0, x: 0.5, y: 0.5, zoom: 1 }, { at: 0.8, x: 0.7, y: 0.3, zoom: 2.2, ease: 'snap' }, { at: 1.5, x: 0.7, y: 0.3, zoom: 2.2, ease: 'smooth' }];
+    const moved = validateDocument({ ...valid, shots: [{ ...valid.shots[0], move: 'none', camera: keys }] }, context);
+    expect(moved.errors).toEqual([]);
+    expect(moved.document.shots[0].camera).toEqual([keys[0], keys[1], { at: 1.5, x: 0.7, y: 0.3, zoom: 2.2 }]);
+    const errorsFor = (shot: Record<string, unknown>) => validateDocument({ ...valid, shots: [{ ...valid.shots[0], move: 'none', ...shot }] }, context).errors.join(' ');
+    expect(errorsFor({ camera: [{ at: 0, x: 0.5, y: 0.5, zoom: 9 }] })).toContain('zoom from 1 to 4');
+    expect(errorsFor({ camera: [keys[1], keys[0]] })).toContain('time order');
+    expect(errorsFor({ camera: keys, framing: { x: 0.5, y: 0.5, zoom: 2 } })).toContain('not both');
+    expect(errorsFor({ camera: keys, move: 'push-in' })).toContain('camera replaces move "push-in"');
+    expect(errorsFor({ camera: keys, move: 'punch' })).toBe('');
+  });
+
+  it('keeps annotation marks on footage and explains bad ones', () => {
+    const valid = base();
+    const marks = [
+      { type: 'highlight', at: 0.1, duration: 1, x: 0.1, y: 0.2, w: 0.3, h: 0.1, dim: true },
+      { type: 'click', at: 0.5, duration: 5, x: 0.4, y: 0.25 },
+      { type: 'callout', at: 0.5, duration: 1, x: 0.4, y: 0.25, text: '  Send it  ', side: 'right', color: '#22CC88' },
+      { type: 'cursor', at: 0, duration: 2, path: [{ at: 0, x: 0.9, y: 0.9 }, { at: 0.5, x: 0.4, y: 0.25 }], clicks: [0.5] },
+    ];
+    const marked = validateDocument({ ...valid, shots: [{ ...valid.shots[0], marks }] }, context);
+    expect(marked.errors).toEqual([]);
+    const kept = marked.document.shots[0].marks!;
+    expect(kept[1].duration).toBeCloseTo(marked.document.shots[0].duration - 0.5, 3); // clipped to the shot
+    expect(kept[2]).toMatchObject({ text: 'Send it', side: 'right', color: '#22CC88' });
+    expect(kept[3]).toMatchObject({ x: 0.9, y: 0.9, clicks: [0.5] });
+    const errorsFor = (mark: Record<string, unknown>) => validateDocument({ ...valid, shots: [{ ...valid.shots[0], marks: [mark] }] }, context).errors.join(' ');
+    expect(errorsFor({ type: 'highlight', at: 0, duration: 1, x: 0.8, y: 0.2, w: 0.5, h: 0.1 })).toContain('stays inside the clip');
+    expect(errorsFor({ type: 'callout', at: 0, duration: 1, x: 0.5, y: 0.5 })).toContain('needs text');
+    expect(errorsFor({ type: 'cursor', at: 0, duration: 1, path: [{ at: 0, x: 0, y: 0 }] })).toContain('path of 2 to 60 points');
+    expect(errorsFor({ type: 'click', at: 9, duration: 1, x: 0.5, y: 0.5 })).toContain('at must be');
+    expect(errorsFor({ type: 'arrow', at: 0, duration: 1, x: 0.5, y: 0.5 })).toContain('type must be one of');
+  });
+
   it('normalises a valid document', () => {
     const { document, errors, warnings } = validateDocument(base(), context);
     expect(errors).toEqual([]);

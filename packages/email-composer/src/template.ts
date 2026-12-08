@@ -1,6 +1,8 @@
 import layout from '../../../server/priv/email/layout.html?raw'
 import bodyStyles from '../../../server/priv/email/body-styles.txt?raw'
 import logoUrl from '../../../landing/public/email-brand.png?inline'
+import { escapeHtml, renderMessage } from './formatting'
+export { escapeHtml } from './formatting'
 
 export interface EmailContent {
   category: string
@@ -23,13 +25,6 @@ export const defaultContent: EmailContent = {
   signoff: 'See you in the studio,\nThe Clippster team'
 }
 
-export function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!
-  )
-}
-
 export function validButtonUrl(value: string): boolean {
   try {
     return ['https:', 'http:'].includes(new URL(value).protocol)
@@ -47,13 +42,15 @@ export function renderBody(content: EmailContent, editing = false): string {
     const tag = key === 'heading' ? 'h1' : 'p'
     return editing
       ? `<textarea class="email-${key}" data-field="${key}" aria-label="Email ${key}" rows="1" style="${styles[key]}">${text}</textarea>`
-      : `<${tag} class="email-${key}" data-email-field="${key}" style="${styles[key]}">${text.replace(/\n/g, '<br>')}</${tag}>`
+      : key === 'message'
+        ? `<div class="email-message" data-email-field="message" data-email-source="${text}" style="${styles.message}">${renderMessage(content.message)}</div>`
+        : `<${tag} class="email-${key}" data-email-field="${key}" style="${styles[key]}">${text.replace(/\n/g, '<br>')}</${tag}>`
   }
   const action = content.includeButton
     ? `<div style="${styles.action}">${
         editing
           ? `<input data-field="button" aria-label="Button label" value="${escapeHtml(content.button)}" style="${styles.button}">`
-          : `<a data-email-field="button" href="${escapeHtml(validButtonUrl(content.url) ? content.url : 'https://clippster.app')}" style="${styles.button}">${escapeHtml(content.button)}</a>`
+          : `<a data-email-field="button" data-email-url="${escapeHtml(content.url)}" href="${escapeHtml(validButtonUrl(content.url) ? content.url : '')}" style="${styles.button}">${escapeHtml(content.button)}</a>`
       }</div>`
     : ''
   return field('category') + field('heading') + field('message') + action + field('signoff')

@@ -24,6 +24,7 @@ export type SessionPatch = Partial<{
   reference: ReferenceInfo | null;
   aspect_ratio: AspectRatio | null;
   motion_graphics: import('./types').MotionGraphicsLevel;
+  compose_music: boolean;
   playbook_enabled: boolean;
   creator_profile_id: number | null;
   creator_skill_job_id: number | null;
@@ -162,12 +163,15 @@ export async function turn(
 export async function completeRun(
   runId: number,
   document: EditDocument,
-  compositionFiles: Record<string, string>
+  compositionFiles: Record<string, string>,
+  /** The project's media when the run added some (music it composed). */
+  mediaItems?: MediaItem[]
 ): Promise<{ run: VideoRun; session: VideoSession }> {
   return (
     await api.post(`/ai/video/runs/${runId}/complete`, {
       document,
       composition_files: compositionFiles,
+      ...(mediaItems && { media_items: mediaItems }),
     })
   ).data;
 }

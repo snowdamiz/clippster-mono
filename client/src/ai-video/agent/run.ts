@@ -2,6 +2,8 @@ import { invoke } from '@tauri-apps/api/core';
 import { dirname, join } from '@tauri-apps/api/path';
 import * as videoApi from '../api';
 import { indexSources, songBeats } from '../analysis/sources';
+import { indexScreenActivity } from '../analysis/screen';
+import { screenBrief } from '../director/screenActivity';
 import { throwIfAborted } from '../analysis/shared';
 import { aspectFormat, mediaAspect, outputFormat } from '../director/aspect';
 import { buildCandidates } from '../director/candidates';
@@ -12,9 +14,11 @@ import {
   syncWorkspace,
   writeCompiledDocument,
 } from '../runtime/project';
-import { ensureRenderBrowser, type HyperframesWorkspace } from '../runtime/workspace';
+import { ensureRenderBrowser, type HyperframesWorkspace, type ScreenActivity } from '../runtime/workspace';
+import type { MusicScore } from '../director/musicScore';
 import type {
   GenerateBrief,
+  MediaItem,
   SourceSegment,
   VideoMeasurement,
   VideoPolicy,
@@ -89,13 +93,16 @@ export async function runAgent(
   callbacks.onStarted?.();
 
   try {
-    const media = session.media_items;
+    // Mutable: music the AI composes during the run joins the project's media.
+    const media = [...session.media_items];
     const [compileContext] = await Promise.all([
       linkProjectMedia(workspace, media),
       ensureRenderBrowser({ signal }),
     ]);
     const prepared = kind === 'generate' ? await prepareGenerate(options) : null;
-    const brief = prepared?.brief ?? {};
+    // Free and local, cached by content hash: what happens in any screen recordings.
+    const screenActivity = await indexScreenActivity(media, signal);
+    const brief = prepared ? { ...prepared.brief, ...screenBriefs(screenActivity) } : {};
     throwIfAborted(signal);
 
     if (kind === 'generate') {
@@ -124,6 +131,7 @@ export async function runAgent(
               ),
             ])
           ),
+        screenActivity,
         speechSegments: Object.fromEntries(
           media.map((item) => [item.id, session.speech_index?.[item.contentHash] ?? []])
         ),
@@ -135,6 +143,13 @@ export async function runAgent(
         snapshotDir: await join(await dirname(workspace.projectDir), 'snapshots'),
         encodeImage: (path) =>
           invoke<string>('encode_image_for_ai', { path, maxDimension: STILL_SIZE }),
+        composeMusic: async (score) => {
+          const item = await renderComposedMusic(workspace, score, media, signal);
+          media.push(item);
+          const linked = await linkProjectMedia(workspace, [item]);
+          compileContext.media[item.id] = linked.media[item.id];
+          return item;
+        },
         signal,
       },
       kind === 'revise' ? session.document : null
@@ -153,9 +168,10 @@ export async function runAgent(
       throw new Error('The AI editor did not submit the required research and publishing package.');
     }
     const files = await readCompositionFiles(workspace);
-    const document = finalAgentDocument(tools.document, files, session.media_items, policy.max_output_seconds, session.reference_blueprint?.shots.length ?? 0);
+    const document = finalAgentDocument(tools.document, files, media, policy.max_output_seconds, session.reference_blueprint?.shots.length ?? 0);
     await writeCompiledDocument(workspace, document, compileContext);
-    const completed = await videoApi.completeRun(run.id, document, files);
+    const composed = media.length !== session.media_items.length;
+    const completed = await videoApi.completeRun(run.id, document, files, composed ? keptMedia(media, document) : undefined);
     const messages = completed.session.messages;
     const message =
       messages[messages.length - 1]?.content ??
@@ -168,6 +184,47 @@ export async function runAgent(
     await videoApi.failRun(run.id, reason).catch(() => {});
     throw error;
   }
+}
+
+function screenBriefs(activity: Record<string, ScreenActivity>): { screen?: Record<string, unknown> } {
+  const entries = Object.entries(activity);
+  return entries.length ? { screen: Object.fromEntries(entries.map(([id, value]) => [id, screenBrief(value)])) } : {};
+}
+
+/** Composed tracks kept with the project: the one the edit uses and the two newest. */
+const KEPT_COMPOSITIONS = 2;
+
+function keptMedia(media: MediaItem[], document: { music: { mediaId: string } | null }): MediaItem[] {
+  const composed = media.filter((item) => item.generated);
+  const keep = new Set([
+    ...composed.slice(-KEPT_COMPOSITIONS).map((item) => item.id),
+    ...(document.music ? [document.music.mediaId] : []),
+  ]);
+  return media.filter((item) => !item.generated || keep.has(item.id));
+}
+
+async function renderComposedMusic(
+  workspace: HyperframesWorkspace,
+  score: MusicScore,
+  media: MediaItem[],
+  signal?: AbortSignal
+): Promise<MediaItem> {
+  const next = media.reduce((max, item) => Math.max(max, Number(/^g(\d+)$/.exec(item.id)?.[1] ?? 0)), 0) + 1;
+  const id = `g${next}`;
+  const { path, seconds } = await workspace.composeMusic(score, `music-${id}`, { signal });
+  const inspected = await invoke<{ duration: number; contentHash: string }>('inspect_ai_media', { path });
+  return {
+    id,
+    name: score.style === 'none' ? 'Composed sound effects' : `Composed music (${score.style}, ${score.bpm} BPM)`,
+    kind: 'audio',
+    path,
+    duration: inspected.duration || seconds,
+    width: 0,
+    height: 0,
+    hasAudio: true,
+    contentHash: inspected.contentHash,
+    generated: true,
+  };
 }
 
 /** With an example: its shape and the best footage per example shot. Without one: the chosen shape. */
@@ -189,7 +246,7 @@ async function prepareGenerate(
     callbacks.onSourcesIndexed?.(summarizeSources(session, sources));
   }
 
-  const song = session.media_items.find((item) => item.kind === 'audio');
+  const song = session.media_items.find((item) => item.kind === 'audio' && !item.generated);
   const beats = song ? await songBeats(song) : null;
   return {
     sources,

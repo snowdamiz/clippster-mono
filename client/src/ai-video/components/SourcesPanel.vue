@@ -9,11 +9,12 @@
   import { convertFileSrc } from '@tauri-apps/api/core';
   import type { UnlistenFn } from '@tauri-apps/api/event';
   import { getCurrentWebview } from '@tauri-apps/api/webview';
-  import { Clapperboard, Library, Music, Upload, X } from 'lucide-vue-next';
+  import { Clapperboard, Library, Music, Sparkles, Upload, X } from 'lucide-vue-next';
   import { Button } from '@/components/ui/button';
   import { Input } from '@/components/ui/input';
   import { SectionHeader } from '@/components/ui/section-header';
   import { SegmentedControl } from '@/components/ui/segmented-control';
+  import { Switch } from '@/components/ui/switch';
   import {
     AUDIO_EXTENSIONS,
     PHOTO_EXTENSIONS,
@@ -38,6 +39,8 @@
     session,
     clips,
     song,
+    composedMusic,
+    composeMusic,
     exampleDraft,
     policy,
     hasExample,
@@ -409,7 +412,34 @@
             Audio library
           </Button>
         </div>
-        <span class="text-2xs text-fg-subtle">Without a song, your clips keep their own sound.</span>
+        <label class="flex items-center justify-between gap-2 text-xs text-fg">
+          <span>Compose original music</span>
+          <Switch
+            :model-value="composeMusic"
+            aria-label="Compose original music"
+            :disabled="locked"
+            @update:model-value="(value: boolean) => project.setComposeMusic(value)"
+          />
+        </label>
+        <div
+          v-if="composedMusic"
+          class="flex items-center gap-2.5 rounded-lg border border-line-subtle bg-panel p-2"
+        >
+          <div class="grid size-10 shrink-0 place-items-center rounded-md bg-surface-sunken text-ai">
+            <Sparkles class="size-4" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium text-fg" :title="composedMusic.name">Composed for this video</p>
+            <p class="tabular truncate text-xs text-fg-subtle">{{ composedMusic.name.replace(/^Composed music \((.*)\)$/, '$1') }} · {{ formatDuration(composedMusic.duration) }}</p>
+          </div>
+        </div>
+        <span class="text-2xs text-fg-subtle">
+          {{
+            composeMusic
+              ? 'The AI writes music for your edit when it builds, timed to its cuts. Adding a song uses yours instead.'
+              : 'Without a song, your clips keep their own sound.'
+          }}
+        </span>
       </template>
     </section>
 

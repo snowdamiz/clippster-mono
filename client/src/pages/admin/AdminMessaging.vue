@@ -67,22 +67,14 @@
           </Field>
           <div v-if="offerActive" :key="form.audience" ref="offerHost" />
 
-          <div class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
-            <Field v-if="form.audience === 'individual'" label="Recipient email" for="msg-target" class="col-span-full">
-              <Input id="msg-target" v-model="form.targetEmail" type="email" placeholder="user@example.com" />
-            </Field>
-            <Field label="Subject" for="msg-subject">
-              <Input id="msg-subject" v-model="form.subject" placeholder="Enter email subject…" />
-            </Field>
-            <Field label="Preheader" for="msg-preheader">
-              <Input id="msg-preheader" v-model="form.preheader" placeholder="Short inbox preview text…" />
-            </Field>
-          </div>
+          <Field v-if="form.audience === 'individual'" label="Recipient email" for="msg-target">
+            <Input id="msg-target" v-model="form.targetEmail" type="email" placeholder="user@example.com" />
+          </Field>
 
           <EmailTemplateEditor
             v-model="form.body"
-            :subject="form.subject"
-            :preheader="form.preheader"
+            v-model:subject="form.subject"
+            v-model:preheader="form.preheader"
             :audience="form.audience"
             :offer-block="offerBlock"
             @valid="contentValid = $event"

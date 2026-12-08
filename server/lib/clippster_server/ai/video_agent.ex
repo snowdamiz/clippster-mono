@@ -34,7 +34,7 @@ defmodule ClippsterServer.AI.VideoAgent do
   @plan_chat_messages 30
   @chat_messages 40
 
-  @client_tools ~w(set_edit write_file read_file list_files delete_file check snapshot read_source_window read_speech_window submit_playbook_package)
+  @client_tools ~w(set_edit write_file read_file list_files delete_file check snapshot compose_music read_screen_activity read_source_window read_speech_window submit_playbook_package)
 
   @research_tools [%{"type" => "openrouter:web_search"}, %{"type" => "openrouter:web_fetch"}]
 
@@ -116,6 +116,70 @@ defmodule ClippsterServer.AI.VideoAgent do
     %{
       "type" => "function",
       "function" => %{
+        "name" => "compose_music",
+        "description" =>
+          "Compose original music for the video from a short score. It is synthesized on the beat grid from 0 s and added to the project's media; the result names its media id and where beats, bars and sections fall. Use it when composeMusic is true and there is no song, or when the user asks for music.",
+        "parameters" => %{
+          "type" => "object",
+          "properties" => %{
+            "score" => %{
+              "type" => "object",
+              "properties" => %{
+                "bpm" => %{"type" => "number", "description" => "60-180"},
+                "key" => %{"type" => "string", "description" => "For example A minor"},
+                "style" => %{
+                  "type" => "string",
+                  "enum" => ~w(synthwave house pop hiphop lofi cinematic ambient rock)
+                },
+                "sections" => %{
+                  "type" => "array",
+                  "description" =>
+                    "Consecutive 4/4 sections from 0 s. Each bar plays the next chord of its section, repeating.",
+                  "items" => %{
+                    "type" => "object",
+                    "properties" => %{
+                      "bars" => %{"type" => "integer"},
+                      "energy" => %{
+                        "type" => "string",
+                        "enum" => ~w(intro low mid high drop break outro)
+                      },
+                      "chords" => %{
+                        "type" => "array",
+                        "items" => %{"type" => "string"},
+                        "description" => "Chord names such as Am, F, C#m7, Bbmaj7, Dsus4, G5."
+                      }
+                    },
+                    "required" => ["bars", "energy", "chords"]
+                  }
+                },
+                "hits" => %{
+                  "type" => "array",
+                  "description" => "Accents on beats counted from 0 (quarter notes).",
+                  "items" => %{
+                    "type" => "object",
+                    "properties" => %{
+                      "beat" => %{"type" => "number"},
+                      "sound" => %{"type" => "string", "enum" => ~w(impact riser whoosh stop)}
+                    },
+                    "required" => ["beat", "sound"]
+                  }
+                },
+                "ending" => %{
+                  "type" => "string",
+                  "enum" => ~w(ring stop),
+                  "description" => "ring lets the last chord decay for about 2 s; stop ends on the grid."
+                }
+              },
+              "required" => ["bpm", "style", "sections"]
+            }
+          },
+          "required" => ["score"]
+        }
+      }
+    },
+    %{
+      "type" => "function",
+      "function" => %{
         "name" => "snapshot",
         "description" =>
           "Render stills at the given output times. With an example, each still comes back beside the example's frame from the shot matched at that time.",
@@ -156,6 +220,23 @@ defmodule ClippsterServer.AI.VideoAgent do
         "name" => "read_source_window",
         "description" =>
           "Read detailed source labels in a selected 120-second time window. Use after choosing a promising window from a long recording before placing exact footage cuts.",
+        "parameters" => %{
+          "type" => "object",
+          "properties" => %{
+            "mediaId" => %{"type" => "string"},
+            "start" => %{"type" => "number"},
+            "end" => %{"type" => "number"}
+          },
+          "required" => ["mediaId", "start", "end"]
+        }
+      }
+    },
+    %{
+      "type" => "function",
+      "function" => %{
+        "name" => "read_screen_activity",
+        "description" =>
+          "For a screen recording listed under the brief's screen: every click (time and where the pointer rested, as 0-1 fractions of the frame), typing and scroll span, screen change and idle stretch in a window of up to 120 seconds, plus the pointer path sampled every 0.25 s. Use it to place punch-ins, click and typing sounds, highlights and cuts that skip idle time.",
         "parameters" => %{
           "type" => "object",
           "properties" => %{
@@ -410,6 +491,7 @@ defmodule ClippsterServer.AI.VideoAgent do
       canonical_json(%{
         "example" => session.reference_blueprint,
         "motionGraphics" => session.motion_graphics,
+        "composeMusic" => session.compose_music == true,
         "creatorProfileId" => session.creator_profile_id,
         "creatorProfile" =>
           if(profile,
@@ -471,7 +553,7 @@ defmodule ClippsterServer.AI.VideoAgent do
   defp chat_so_far(_session, _request), do: []
 
   defp model_media(item) do
-    Map.take(item, ~w(id name kind duration width height hasAudio))
+    Map.take(item, ~w(id name kind duration width height hasAudio generated))
   end
 
   # Source labels are keyed by content hash; the model sees them per media id.
@@ -535,7 +617,7 @@ defmodule ClippsterServer.AI.VideoAgent do
 
   defp validate_brief(brief) when is_map(brief) do
     if byte_size(Jason.encode!(brief)) <= @max_brief_bytes,
-      do: {:ok, Map.take(brief, ~w(format candidates music))},
+      do: {:ok, Map.take(brief, ~w(format candidates music screen))},
       else: {:error, :invalid, "The edit brief is too large."}
   end
 

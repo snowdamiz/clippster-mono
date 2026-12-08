@@ -237,12 +237,14 @@
     creatorProfileId,
     playbookEnabled,
     motionGraphics,
+    composeMusic,
     ...sources
   }: {
     name: string;
     creatorProfileId: number | null;
     playbookEnabled: boolean;
     motionGraphics: MotionGraphicsLevel;
+    composeMusic: boolean;
   } & StartingSources) {
     creating.value = true;
     try {
@@ -251,6 +253,7 @@
         creator_profile_id: creatorProfileId,
         playbook_enabled: playbookEnabled,
         motion_graphics: motionGraphics,
+        compose_music: composeMusic,
       });
       if (sources.files.length || sources.example) stashStartingSources(created.id, sources);
       showCreateDialog.value = false;

@@ -26,6 +26,8 @@ interface CheckSection {
 
 export interface CheckReport {
   ok: boolean;
+  /** True when lint errors stopped Hyperframes before its browser checks (runtime, layout, contrast). */
+  browserSkipped?: boolean;
   lint: CheckSection;
   runtime: CheckSection;
   layout: CheckSection;
@@ -33,6 +35,14 @@ export interface CheckReport {
 }
 
 export type LintReport = CheckSection;
+
+/** One small sampled frame: mean and spread of luma (0–255) and a 16×9 luma thumbnail. */
+export interface FrameScanSample {
+  time: number;
+  mean: number;
+  std: number;
+  thumb: number[];
+}
 
 /** Renderer operations shared by the desktop and web AI edit workers. */
 export interface VideoWorkspace {
@@ -47,6 +57,10 @@ export interface VideoWorkspace {
   check(options?: RequestOptions): Promise<CheckReport>;
   snapshot(times: number[], outDir: string, against?: string, options?: RequestOptions): Promise<{ outDir: string; files: string[] }>;
   render(outputPath: string, options?: RequestOptions & { fps?: number; crf?: number; files?: Record<string, string> }): Promise<{ outputPath: string; bytes: number; duration: number | null; warnings: string[] }>;
+  /** Synthesize a composed score to `generated/<name>.wav` in the project. */
+  composeMusic?(score: unknown, name: string, options?: RequestOptions): Promise<{ path: string; seconds: number; gridSeconds: number }>;
+  /** Sample small frames at the given times to catch washed-out, blank or frozen stretches. */
+  scanFrames?(times: number[], format: { width: number; height: number }, options?: RequestOptions): Promise<{ samples: FrameScanSample[] }>;
 }
 
 /** Typed access to one session's Hyperframes project directory through the sidecar. */
@@ -118,6 +132,22 @@ export class HyperframesWorkspace implements VideoWorkspace {
     );
   }
 
+  composeMusic(score: unknown, name: string, options?: RequestOptions) {
+    return hyperframesRequest<{ path: string; seconds: number; gridSeconds: number }>(
+      'composeMusic',
+      { projectDir: this.projectDir, score, name },
+      options
+    );
+  }
+
+  scanFrames(times: number[], format: { width: number; height: number }, options?: RequestOptions) {
+    return hyperframesRequest<{ samples: FrameScanSample[] }>(
+      'scanFrames',
+      { projectDir: this.projectDir, times, width: format.width, height: format.height },
+      options
+    );
+  }
+
   /** Stills at exact times; with `against`, also the reference frame at each time and a pair sheet. */
   snapshot(times: number[], outDir: string, against?: string, options?: RequestOptions) {
     return hyperframesRequest<{ outDir: string; files: string[] }>(
@@ -148,6 +178,34 @@ export function detectBeats(
 ) {
   const { start, duration, ...request } = options;
   return hyperframesRequest<BeatGrid>('beats', { audioPath, start, duration }, request);
+}
+
+export type ScreenEvent =
+  | { type: 'click'; time: number; x: number; y: number; response: string }
+  | { type: 'typing' | 'scroll'; start: number; end: number; box: ScreenBox }
+  | { type: 'screen' | 'change'; time: number; box: ScreenBox }
+  | { type: 'idle'; start: number; end: number };
+export interface ScreenBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+/** What happens in a screen recording, from its pixels. Coordinates are 0–1 fractions of the frame. */
+export interface ScreenActivity {
+  screen: boolean;
+  stillShare: number;
+  fps: number;
+  start: number;
+  duration: number;
+  events: ScreenEvent[];
+  cursor: Array<{ time: number; x: number; y: number }>;
+  counts: Partial<Record<ScreenEvent['type'], number>>;
+}
+
+/** Clicks, typing, scrolls and screen changes in a recording (any video; check `screen`). */
+export function analyzeScreen(path: string, options: RequestOptions = {}) {
+  return hyperframesRequest<ScreenActivity>('screenActivity', { path }, options);
 }
 
 /** Download the headless browser used for checks and rendering, if it isn't cached yet. */

@@ -7,6 +7,25 @@ defmodule ClippsterServer.AI.VideoSessionContextTest do
     assert Enum.any?(VideoAgent.tools(), &(&1["type"] == "openrouter:web_search"))
     assert Enum.any?(VideoAgent.tools(), &(&1["type"] == "openrouter:web_fetch"))
     assert Enum.any?(VideoAgent.tools(), &(&1["function"]["name"] == "read_speech_window"))
+    assert Enum.any?(VideoAgent.tools(), &(&1["function"]["name"] == "read_screen_activity"))
+  end
+
+  test "offers composing music and tells the editor when the user wants it" do
+    assert Enum.any?(VideoAgent.tools(), &(&1["function"]["name"] == "compose_music"))
+
+    session = %VideoSession{
+      compose_music: true,
+      media_items: [
+        %{"id" => "g1", "kind" => "audio", "name" => "Composed music", "path" => "C:/x.wav", "duration" => 18, "generated" => true}
+      ]
+    }
+
+    "# Session context\n" <> json = VideoAgent.session_context(session)
+    context = Jason.decode!(json)
+    assert context["composeMusic"] == true
+    assert [%{"id" => "g1", "generated" => true} = item] = context["media"]
+    refute Map.has_key?(item, "path")
+    assert Jason.decode!(String.replace_prefix(VideoAgent.session_context(%VideoSession{}), "# Session context\n", ""))["composeMusic"] == false
   end
 
   test "summarizes a long source while keeping exact timing available through tools" do
