@@ -1,0 +1,57 @@
+{
+  "order": [
+    {
+      "name": "Default Clip Detector",
+      "user_id": null
+    },
+    {
+      "name": "Breaking News & Trending Viral",
+      "user_id": null
+    },
+    {
+      "name": "Gambling Stream Clip Detector",
+      "user_id": null
+    },
+    {
+      "name": "Gaming Stream Clip Detector",
+      "user_id": null
+    },
+    {
+      "name": "Practical Advice Finder",
+      "user_id": 42
+    }
+  ],
+  "roundTrip": true,
+  "chars": 306,
+  "systemBadge": [
+    {
+      "name": "Default Clip Detector",
+      "badge": true,
+      "user_id": null
+    },
+    {
+      "name": "Breaking News & Trending Viral",
+      "badge": true,
+      "user_id": null
+    },
+    {
+      "name": "Gambling Stream Clip Detector",
+      "badge": true,
+      "user_id": null
+    },
+    {
+      "name": "Gaming Stream Clip Detector",
+      "badge": true,
+      "user_id": null
+    },
+    {
+      "name": "Practical Advice Finder",
+      "badge": false,
+      "user_id": 42
+    }
+  ],
+  "dialogDefault": "Default Clip Detector",
+  "emittedPromptContentMatches": true,
+  "visibleToOtherUser": false,
+  "visibleSignedOut": false
+}

@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { API_BASE } from '@/lib/apiBase'
 
-export type OS = 'mac' | 'windows' | 'linux' | 'unknown'
+export type OS = 'mac' | 'windows' | 'linux' | 'mobile' | 'unknown'
 export type Architecture = 'arm64' | 'x64' | 'unknown'
 
 export interface Platform {
@@ -20,7 +20,7 @@ export interface PlatformDownload {
 
 // Backend API endpoint for release info (cached server-side)
 const API_URL = `${API_BASE}/releases/latest`
-const GITHUB_RELEASES_URL = 'https://github.com/snowdamiz/clippster-releases/releases/latest'
+export const GITHUB_RELEASES_URL = 'https://github.com/snowdamiz/clippster-releases/releases/latest'
 
 // Platform configurations
 const PLATFORM_CONFIG: Record<string, { os: OS; arch: Architecture }> = {
@@ -60,6 +60,7 @@ async function fetchRelease(): Promise<ReleaseResponse | null> {
       return data
     })
     .catch(() => null)
+    .finally(() => { fetchPromise = null })
 
   return fetchPromise
 }
@@ -70,6 +71,7 @@ function detectOS(): OS {
   const userAgent = navigator.userAgent.toLowerCase()
   const platform = (navigator.platform || '').toLowerCase()
 
+  if (/iphone|ipad|ipod|android|windows phone/.test(userAgent) || (platform.includes('mac') && navigator.maxTouchPoints > 1)) return 'mobile'
   if (platform.includes('mac') || platform.includes('darwin')) {
     return 'mac'
   }
@@ -113,7 +115,7 @@ function detectArchitecture(): Architecture {
           const renderer = (gl as WebGLRenderingContext).getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)
           if (renderer && typeof renderer === 'string') {
             const rendererLower = renderer.toLowerCase()
-            if (rendererLower.includes('apple m') || rendererLower.includes('apple gpu')) {
+            if (rendererLower.includes('apple m')) {
               return 'arm64'
             }
             if (rendererLower.includes('intel')) {
@@ -134,7 +136,7 @@ function detectArchitecture(): Architecture {
     return 'x64'
   }
 
-  return 'x64'
+  return 'unknown'
 }
 
 export function usePlatform(): Platform {
@@ -147,39 +149,11 @@ export function usePlatform(): Platform {
   return platform
 }
 
-export function getDownloadLabel(): string {
-  return 'Download'
-}
-
 export interface DownloadsState {
   platform: Platform
   downloads: PlatformDownload[]
   primaryDownload: PlatformDownload | null
-  otherDownloads: PlatformDownload[]
   isLoading: boolean
-}
-
-function buildFallbackDownloads(): PlatformDownload[] {
-  return [
-    {
-      platform: { os: 'mac', arch: 'arm64' },
-      downloadUrl: GITHUB_RELEASES_URL,
-      fileName: '',
-      label: 'Mac (Apple Silicon)',
-    },
-    {
-      platform: { os: 'mac', arch: 'x64' },
-      downloadUrl: GITHUB_RELEASES_URL,
-      fileName: '',
-      label: 'Mac (Intel)',
-    },
-    {
-      platform: { os: 'windows', arch: 'x64' },
-      downloadUrl: GITHUB_RELEASES_URL,
-      fileName: '',
-      label: 'Windows',
-    },
-  ]
 }
 
 function buildDownloads(release: ReleaseResponse): PlatformDownload[] {
@@ -211,20 +185,17 @@ export function useDownloads(): DownloadsState {
   }, [])
 
   const downloads = useMemo(() => {
-    return release ? buildDownloads(release) : buildFallbackDownloads()
+    return release ? buildDownloads(release) : []
   }, [release])
 
   const primaryDownload = downloads.find(
     d => d.platform.os === platform.os && d.platform.arch === platform.arch
-  ) || downloads.find(d => d.platform.os === platform.os) || downloads[0] || null
-
-  const otherDownloads = downloads.filter(d => d !== primaryDownload)
+  ) || null
 
   return {
     platform,
     downloads,
     primaryDownload,
-    otherDownloads,
     isLoading,
   }
 }

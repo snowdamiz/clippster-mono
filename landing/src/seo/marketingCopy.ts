@@ -1,5 +1,5 @@
 import {productComparison} from './productComparison'
-import { CAPTION_LANGUAGES_VERIFIED, PUBLISH_PLATFORMS, publishTargetsLabel } from './productFacts'
+import { PUBLISH_PLATFORMS, publishTargetsLabel } from './productFacts'
 
 export const CLIPPING_TOOL_FAQS = [
   {
@@ -8,7 +8,7 @@ export const CLIPPING_TOOL_FAQS = [
   },
   {
     q: 'Is Clippster better than Opus Clip?',
-    a: `It depends on the workflow. Opus Clip is a web app built around queued VOD clipping. Clippster is a desktop clipping tool with live clipping, a full timeline editor, captions in ${CAPTION_LANGUAGES_VERIFIED} languages, and organization campaigns for clipper teams. If you clip during a stream or run a clipping org, Clippster covers more of that job.`,
+    a: `It depends on the workflow. Opus Clip is a web app built around queued VOD clipping. Clippster is a desktop clipping tool with live clipping, a full timeline editor, captions, and organization campaigns for clipper teams. If you clip during a stream or run a clipping org, Clippster covers more of that job.`,
   },
   {
     q: 'Which platforms does Clippster clip from?',
@@ -101,7 +101,7 @@ export const GUIDE_STEPS: Record<string, GuideStep[]> = {
   '/guides/twitch-to-tiktok-workflow': [
     { title: 'Clip the Twitch moment', body: 'Live or VOD ingest in Clippster.' },
     { title: 'Vertical crop', body: 'Reframe to 9:16 for TikTok safe areas.' },
-    { title: 'Caption', body: `Add auto-captions (${CAPTION_LANGUAGES_VERIFIED} verified languages).` },
+    { title: 'Caption', body: `Add auto-captions.` },
     { title: 'Schedule to TikTok', body: 'Connect TikTok via PostForMe and publish or schedule.' },
   ],
   '/guides/stream-to-youtube-shorts': [
@@ -118,7 +118,7 @@ export const GUIDE_STEPS: Record<string, GuideStep[]> = {
   ],
   '/guides/auto-captions-for-clips': [
     { title: 'Transcribe the clip', body: 'Run caption generation in the desktop editor.' },
-    { title: 'Choose language', body: `Select among ${CAPTION_LANGUAGES_VERIFIED} verified languages.` },
+    { title: 'Generate captions', body: `Generate timed captions from your audio.` },
     { title: 'Style timing', body: 'Adjust presets and fix any timing issues.' },
     { title: 'Burn in or export soft', body: 'Export with captions for short-form posting.' },
   ],

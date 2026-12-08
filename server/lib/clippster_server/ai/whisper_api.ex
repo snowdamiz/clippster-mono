@@ -45,7 +45,7 @@ defmodule ClippsterServer.AI.WhisperAPI do
 
         # Build multipart body with binary data
         multipart_body =
-          build_prototype_multipart_body(
+          build_transcription_multipart_body(
             audio_binary,
             upload_metadata.filename,
             upload_metadata.content_type,
@@ -107,7 +107,7 @@ defmodule ClippsterServer.AI.WhisperAPI do
                   "----WebKitFormBoundary#{:crypto.strong_rand_bytes(16) |> Base.encode16()}"
 
                 multipart_body =
-                  build_prototype_multipart_body(
+                  build_transcription_multipart_body(
                     file_content,
                     filename,
                     content_type,
@@ -537,7 +537,7 @@ defmodule ClippsterServer.AI.WhisperAPI do
   end
 
   # Build multipart body EXACTLY matching the prototype TypeScript implementation
-  defp build_prototype_multipart_body(file_content, filename, content_type, boundary) do
+  defp build_transcription_multipart_body(file_content, filename, content_type, boundary) do
     parts = [
       # File part - exactly like prototype form.append('file', fs.createReadStream(audioFilePath))
       "--#{boundary}\r\n",
@@ -545,10 +545,7 @@ defmodule ClippsterServer.AI.WhisperAPI do
       "Content-Type: #{content_type}\r\n\r\n",
       file_content,
       "\r\n",
-      # Language part - exactly like prototype form.append('language', finalOptions.language || 'english')
-      "--#{boundary}\r\n",
-      "Content-Disposition: form-data; name=\"language\"\r\n\r\n",
-      "english\r\n",
+      # Omit language to let Lemonfox detect it from the audio.
       # Response format part - exactly like prototype form.append('response_format', finalOptions.responseFormat || 'verbose_json')
       "--#{boundary}\r\n",
       "Content-Disposition: form-data; name=\"response_format\"\r\n\r\n",

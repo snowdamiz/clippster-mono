@@ -677,7 +677,6 @@ export function useChunkedClipDetection() {
       // Send chunk metadata instead of full transcript
       formData.append('chunks', JSON.stringify(cachedMetadata.chunks));
       formData.append('total_duration', cachedMetadata.totalDuration.toString());
-      formData.append('language', cachedMetadata.language || 'english');
 
       // Add time range parameters if specified
       if (startTime > 0 || endTime > 0) {
@@ -826,7 +825,7 @@ export function useChunkedClipDetection() {
               const fullTranscriptJson = {
                 text: fullText.trim(),
                 segments: combinedSegments,
-                language: chunkedTranscript.language || 'english',
+                language: chunkedTranscript.language || 'und',
                 duration: chunkedTranscript.total_duration,
               };
 
@@ -835,7 +834,7 @@ export function useChunkedClipDetection() {
                 rawVideos[0].id,
                 JSON.stringify(fullTranscriptJson),
                 fullText.trim(),
-                chunkedTranscript.language || 'english',
+                chunkedTranscript.language || 'und',
                 chunkedTranscript.total_duration
               );
 

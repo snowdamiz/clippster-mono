@@ -1,0 +1,59 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"text","type":"string","label":"Title","default":"SEASON 3"},{"id":"kicker","type":"string","label":"Small line","default":"nova_plays"},{"id":"accent","type":"string","label":"Accent color","default":"#ff2e88"}]'>
+<head><meta charset="UTF-8" /></head>
+<body><template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden}
+#title-bg{position:absolute;inset:0;background:linear-gradient(180deg,#07021a 0%,#1d0840 52%,#3b0d52 62%,#07021a 100%)}
+#title-sun{position:absolute;left:50%;top:330px;width:560px;height:560px;margin-left:-280px;border-radius:50%;background:linear-gradient(180deg,#ffd36e 0%,#ff2e88 75%)}
+#title-horizon{position:absolute;left:0;right:0;top:610px;bottom:0;background:#07021a}
+#title-floor{position:absolute;left:0;right:0;top:610px;bottom:0;perspective:700px;perspective-origin:50% 0;overflow:hidden}
+#title-grid{position:absolute;left:-960px;right:-960px;top:0;height:1400px;transform-origin:50% 0;background-image:linear-gradient(rgba(25,227,255,.55) 2px,transparent 2px),linear-gradient(90deg,rgba(25,227,255,.55) 2px,transparent 2px);background-size:120px 70px}
+#title-word{position:absolute;left:0;right:0;top:260px;display:flex;justify-content:center;gap:6px}
+.title-ch{display:inline-block;font:400 300px/1 "Bebas Neue",sans-serif;color:#fff;text-shadow:0 0 36px rgba(25,227,255,.8)}
+#title-ghost-a,#title-ghost-b{position:absolute;opacity:0;left:0;right:0;top:260px;text-align:center;font:400 300px/1 "Bebas Neue",sans-serif;letter-spacing:6px;mix-blend-mode:screen}
+#title-ghost-a{color:#19e3ff}
+#title-ghost-b{color:#ff2e88}
+#title-kicker{position:absolute;left:0;right:0;top:196px;text-align:center;font:700 40px/1 "Montserrat",sans-serif;letter-spacing:.35em;text-transform:uppercase}
+#title-type{position:absolute;inset:0}
+#title-sweep{position:absolute;top:0;bottom:0;width:420px;left:-500px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg)}
+</style>
+<div id="root" data-composition-id="title" data-width="1920" data-height="1080">
+<div id="title-bg"></div>
+<div id="title-sun"></div>
+<div id="title-horizon"></div>
+<div id="title-floor" data-layout-allow-overflow><div id="title-grid" data-layout-allow-overflow></div></div>
+<div id="title-kicker"></div>
+<div id="title-type" data-layout-allow-overlap>
+<div id="title-ghost-a" data-layout-allow-overlap></div>
+<div id="title-ghost-b" data-layout-allow-overlap></div>
+<div id="title-word" data-layout-allow-overlap></div>
+</div>
+<div id="title-sweep" data-layout-allow-overflow></div>
+</div>
+<script>
+(function(){
+const { text, kicker, accent } = window.__hyperframes.getVariables();
+const word = document.getElementById("title-word");
+const chars = Array.from(String(text)).map((c) => { const s = document.createElement("span"); s.className = "title-ch"; s.textContent = c === " " ? " " : c; word.appendChild(s); return s; });
+document.getElementById("title-ghost-a").textContent = text;
+document.getElementById("title-ghost-b").textContent = text;
+const k = document.getElementById("title-kicker"); k.textContent = kicker; k.style.color = accent;
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#title-grid", { rotationX: 58, y: -70 }, { rotationX: 58, y: 0, duration: 2.5, ease: "none" }, 0);
+tl.fromTo("#title-sun", { y: 160, scale: 0.85 }, { y: 0, scale: 1, duration: 1.2, ease: "power3.out" }, 0);
+tl.fromTo("#title-kicker", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.1);
+const PULSE = 0.12;
+chars.forEach((c, i) => {
+  tl.fromTo(c, { scale: 2.2, y: -60, opacity: 0, filter: "blur(14px)" }, { scale: 1, y: 0, opacity: 1, filter: "blur(0px)", duration: 0.32, ease: "power4.out" }, 0.25 + i * PULSE);
+});
+const land = 0.25 + (chars.length - 1) * PULSE + 0.2;
+tl.fromTo("#title-ghost-a", { opacity: 0.9, x: -18 }, { opacity: 0, x: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, land);
+tl.fromTo("#title-ghost-b", { opacity: 0.9, x: 18 }, { opacity: 0, x: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, land);
+tl.fromTo("#title-sweep", { x: 0 }, { x: 2900, duration: 0.55, ease: "power2.inOut" }, land);
+tl.to("#title-word", { scale: 1.05, duration: 2.22 - land, ease: "none" }, land);
+tl.to(["#title-word", "#title-kicker"], { opacity: 0, scale: 1.4, duration: 0.25, ease: "power2.in" }, 2.22);
+window.__timelines["title"] = tl;
+})();
+</script>
+</template></body></html>

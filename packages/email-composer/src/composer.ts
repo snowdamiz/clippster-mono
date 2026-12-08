@@ -62,7 +62,7 @@ export function mountEmailComposer(
     fit()
   }
   function drawPreview() {
-    inbox.innerHTML = `<strong>${escapeHtml(props.subject)}</strong><span>Clippster &lt;updates@clippster.app&gt;</span><span>${escapeHtml(props.preheader)}</span>`
+    inbox.innerHTML = `<strong>${escapeHtml(props.subject)}</strong><span>Clippster &lt;support@clippster.app&gt;</span><span>${escapeHtml(props.preheader)}</span>`
     frame.srcdoc = renderEmail(insertOffer(lastBody, props.offerBlock), props.preheader, props.audience)
   }
   function fitPreview() {

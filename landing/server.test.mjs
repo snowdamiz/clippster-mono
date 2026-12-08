@@ -83,10 +83,9 @@ test('content pages have PAGE_BODIES entries', () => {
   }
 })
 
-test('productFacts keep honest caption language count', () => {
+test('public copy does not advertise an unverified caption language count', () => {
   const facts = readFileSync(new URL('./src/seo/productFacts.ts', import.meta.url), 'utf8')
-  assert.match(facts, /CAPTION_LANGUAGES_VERIFIED\s*=\s*9/)
-  assert.doesNotMatch(facts, /CAPTION_LANGUAGES_VERIFIED\s*=\s*40/)
+  assert.doesNotMatch(facts, /CAPTION_LANGUAGES_VERIFIED|do not inflate/)
 })
 
 test('sitemap includes registry URLs', async () => {

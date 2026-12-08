@@ -122,11 +122,6 @@ email_url_base =
   System.get_env("EMAIL_URL_BASE") || System.get_env("APP_URL") || "http://localhost:4000"
 
 config :clippster_server, :email_auth,
-  from_email: System.get_env("EMAIL_FROM") || "noreply@clippster.app",
-  transactional_from_email: System.get_env("TRANSACTIONAL_EMAIL_FROM") || "noreply@clippster.app",
-  marketing_from_email: System.get_env("MARKETING_EMAIL_FROM") || "updates@clippster.app",
-  support_email: System.get_env("SUPPORT_EMAIL") || "support@clippster.app",
-  unsubscribe_email: System.get_env("UNSUBSCRIBE_EMAIL") || "unsubscribe@clippster.app",
   app_name: "Clippster",
   verification_url_base: email_url_base
 
@@ -240,8 +235,11 @@ config :clippster_server, :freesound, api_key: System.get_env("FREESOUND_API_KEY
 config :clippster_server, :pexels, api_key: System.get_env("PEXELS_API_KEY")
 config :clippster_server, :pixabay, api_key: System.get_env("PIXABAY_API_KEY")
 
-# TheNewsAPI (breaking news feed for AI context)
-config :clippster_server, :thenewsapi, api_key: System.get_env("THENEWSAPI_KEY")
+# Shared server-side news collection. One request/day is reserved as headroom.
+# Omit the article limit so the provider returns the plan's maximum per response.
+config :clippster_server, :thenewsapi,
+  api_key: System.get_env("THENEWSAPI_KEY"),
+  daily_request_limit: String.to_integer(System.get_env("THENEWSAPI_DAILY_REQUEST_LIMIT", "25"))
 
 # Cloudflare R2 storage configuration (for organization assets)
 r2_account_id = System.get_env("R2_ACCOUNT_ID")

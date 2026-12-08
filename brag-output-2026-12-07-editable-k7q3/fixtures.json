@@ -1,0 +1,67 @@
+{
+  "_note": "Documented fixtures for the Clippster Editable-thumbnail showcase. Fictional subject. Shapes follow client/src/services/aiThumbnailApi.ts (AIThumbnailSession, ThumbnailConcept, ThumbnailRecipe). None of this came from a live generation run.",
+  "session": {
+    "name": "Lantern Tide sub-10",
+    "generation_mode": "editable",
+    "canvas_width": 1280,
+    "canvas_height": 720,
+    "transcript_source": "existing",
+    "transcript": "Okay, last split. Gallery ledge, don't miss the ledge... got it. Timer says nine fifty-something. Jump to the lantern — jump — YES. Sub ten. Sub ten, chat!",
+    "video_summary": { "text": "A Lantern Tide any% run: the storm climb, two near-falls on the gallery ledge, and a last jump to the lantern with the timer just under ten minutes." }
+  },
+  "media_item": {
+    "id": "clip_lt_sub10",
+    "name": "Lantern Tide — sub-10 attempt",
+    "type": "video",
+    "source": "clip",
+    "duration": 222,
+    "key_frame_count": 10,
+    "_frame_count_rule": "computeFrameCount(222) = 10 (duration <= 600)"
+  },
+  "picker_clips": [
+    { "name": "Lantern Tide — sub-10 attempt", "duration": "3:42" },
+    { "name": "Lantern Tide — gallery skip", "duration": "0:48" },
+    { "name": "Storm stairs practice", "duration": "1:12" }
+  ],
+  "concepts": [
+    { "id": "c1", "title": "The final jump", "hook_text": "SUB 10?", "description": "Runner mid-leap toward the lit lantern, storm behind, timer tension.", "prompt": "Runner mid-leap toward a glowing lighthouse lantern in a storm", "text_style": "Heavy white block caps, dark outline", "text_placement": "runner left, text right" },
+    { "id": "c2", "title": "Lantern in the storm", "hook_text": "ONE LIFE LEFT", "description": "Lighthouse beam cutting through rain, tiny runner on the rocks.", "prompt": "Lighthouse beam through heavy rain, tiny figure on rocks" },
+    { "id": "c3", "title": "The ledge", "hook_text": "DON'T LOOK DOWN", "description": "Close on the gallery ledge, a boot slipping, waves far below.", "prompt": "Boot slipping on a lighthouse gallery ledge, waves below" }
+  ],
+  "apply_concept_message": "Locked concept \"The final jump\". Ready to generate when you are.",
+  "apply_concept_summary": {
+    "_source": "ThumbnailComposer.apply_concept/2 builds this summary; color_palette and emotion are hard-coded there",
+    "description": "Runner mid-leap toward the lit lantern, storm behind, timer tension.",
+    "hook_text": "SUB 10?",
+    "emotion": "curiosity",
+    "focal_subject": "The final jump",
+    "layout": "runner left, text right",
+    "color_palette": ["#FF6B00", "#1E90FF", "#FFFFFF"],
+    "aspect_ratio": "16:9",
+    "canvas_width": 1280,
+    "canvas_height": 720,
+    "style_notes": "Heavy white block caps, dark outline"
+  },
+  "chat_direction": {
+    "user": "Keep the right third clean for the hook text.",
+    "assistant_fixture": "Got it — the right third stays clean for the hook. Ready to generate."
+  },
+  "recipe": {
+    "canvas": { "width": 1280, "height": 720 },
+    "plate_asset": { "url": "fixture://plate.png", "role": "background_plate" },
+    "text_layers": [
+      { "id": "hook", "content": "SUB 10?", "font_family": "Montserrat", "font_weight": "900", "font_size": 150, "color": "#FFFFFF", "text_align": "center", "stroke": { "color": "#0A0C10", "width": 10 }, "shadow": { "color": "#000000", "blur": 18, "offset_x": 0, "offset_y": 6 }, "position": { "x": 0.72, "y": 0.36 }, "scale": 1 },
+      { "id": "tag", "content": "LANTERN TIDE · ANY%", "font_family": "Montserrat", "font_weight": "800", "font_size": 40, "color": "#FF6B00", "text_align": "center", "stroke": { "color": "#000000", "width": 4 }, "position": { "x": 0.72, "y": 0.585 }, "scale": 1 }
+    ],
+    "shapes": [
+      { "id": "accent_bar", "type": "rect", "fill": "#FF6B00", "opacity": 0.9, "position": { "x": 0.53, "y": 0.645 }, "size": { "width": 0.38, "height": 0.012 } }
+    ]
+  },
+  "editor_edit": {
+    "layer": "hook",
+    "content": { "from": "SUB 10?", "to": "9:58!" },
+    "color": { "from": "#FFFFFF", "to": "#FFD23F" },
+    "transform_y": { "from": -101, "to": -130, "_rule": "(y - 0.5) * 720 in thumbnailRecipeAssemble.acceptEditableThumbnail" }
+  },
+  "export": { "format": "png", "destination": "library_and_disk", "saved_path": "D:\\Thumbnails\\Lantern_Tide_sub-10.png" }
+}

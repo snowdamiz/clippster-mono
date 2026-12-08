@@ -204,7 +204,7 @@ export function useChunkedTranscriptCache(options: UseChunkedTranscriptCacheOpti
         transcriptionResult.segments?.map((seg: any) => seg.text).join(' ') ||
         '';
 
-      const chunkLanguage = transcriptionResult.language || 'english';
+      const chunkLanguage = transcriptionResult.language || undefined;
       const chunkSize = JSON.stringify(transcriptionResult).length;
 
       // Use the original chunk timing from the audio chunking, not the Whisper duration

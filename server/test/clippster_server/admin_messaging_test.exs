@@ -13,7 +13,7 @@ defmodule ClippsterServer.AdminMessagingTest do
     test "transactional emails use the transactional sender without list headers" do
       email = Emails.verification_email("user@example.com", "123456", "magic-link-token")
 
-      assert email.from == {"Clippster", "noreply@clippster.app"}
+      assert email.from == {"Clippster", "support@clippster.app"}
       assert email.reply_to == {"Clippster Support", "support@clippster.app"}
       refute header_value(email, "List-Unsubscribe")
       refute header_value(email, "List-Unsubscribe-Post")
@@ -22,9 +22,9 @@ defmodule ClippsterServer.AdminMessagingTest do
     test "waitlist emails use the marketing sender with one-click unsubscribe headers" do
       email = Emails.waitlist_confirmation_email("waiter@example.com")
 
-      assert email.from == {"Clippster", "updates@clippster.app"}
+      assert email.from == {"Clippster", "support@clippster.app"}
       assert email.reply_to == {"Clippster Support", "support@clippster.app"}
-      assert header_value(email, "List-Unsubscribe") =~ "<mailto:unsubscribe@clippster.app>"
+      assert header_value(email, "List-Unsubscribe") =~ "<mailto:support@clippster.app>"
 
       assert header_value(email, "List-Unsubscribe") =~
                "<http://localhost:4000/email/unsubscribe/"
@@ -61,6 +61,119 @@ defmodule ClippsterServer.AdminMessagingTest do
     end
   end
 
+  describe "pasted email lists" do
+    test "previews 600 addresses, deduplicates, and excludes suppressed addresses" do
+      emails = Enum.map_join(1..600, "\n", &"person#{&1}@example.com")
+      {:ok, _} = AdminMessaging.suppress_email("person2@example.com")
+
+      assert {:ok, preview} =
+               AdminMessaging.preview_campaign(%{
+                 "audience" => "custom",
+                 "recipient_emails" =>
+                   emails <> ", PERSON1@example.com; person2@example.com\tperson3@example.com"
+               })
+
+      assert preview.requested_count == 600
+      assert preview.recipient_count == 599
+      assert preview.suppressed_count == 1
+    end
+
+    test "rejects empty and malformed lists instead of silently dropping addresses" do
+      assert {:error, "Paste at least one email address"} =
+               AdminMessaging.preview_campaign(%{
+                 "audience" => "custom",
+                 "recipient_emails" => " , ; "
+               })
+
+      assert {:error, error} =
+               AdminMessaging.preview_campaign(%{
+                 "audience" => "custom",
+                 "recipient_emails" => "valid@example.com, bad@-example.com"
+               })
+
+      assert error =~ "bad@-example.com"
+      assert Repo.aggregate(EmailCampaign, :count) == 0
+      assert_no_email_sent()
+    end
+
+    test "queues external addresses and delivers each once with unsubscribe support" do
+      admin = insert_admin!()
+
+      assert {:ok, campaign, %{queued: true}} =
+               AdminMessaging.send_campaign(
+                 %{
+                   "audience" => "custom",
+                   "recipient_emails" => "External@example.com; external@example.com",
+                   "subject" => "Hello",
+                   "body" => "<p>News</p>"
+                 },
+                 admin.id
+               )
+
+      assert campaign.status == "sending"
+      assert campaign.recipient_count == 1
+      assert_no_email_sent()
+
+      AdminMessaging.process_queued_campaigns()
+      assert Repo.get!(EmailCampaign, campaign.id).status == "sent"
+
+      assert [%EmailCampaignRecipient{email: "external@example.com", status: "sent"}] =
+               Repo.all(EmailCampaignRecipient)
+
+      assert_email_sent(fn email ->
+        assert recipient_email?(email, "external@example.com")
+        assert header_value(email, "List-Unsubscribe") =~ "/email/unsubscribe/"
+      end)
+    end
+
+    test "queues retries for a pasted list without resending successful recipients" do
+      admin = insert_admin!()
+
+      campaign =
+        insert_campaign!(admin, %{
+          audience: "custom",
+          sent_count: 1,
+          failed_count: 1,
+          status: "partial_failed"
+        })
+
+      insert_recipient!(campaign, "sent@example.com", "sent")
+      insert_recipient!(campaign, "retry@example.com", "failed", "rate limited")
+
+      assert {:ok, _, %{queued: true}} = AdminMessaging.retry_failed_recipients(campaign.id)
+      assert_no_email_sent()
+      AdminMessaging.process_queued_campaigns()
+      updated = Repo.get!(EmailCampaign, campaign.id)
+      assert updated.sent_count == 2
+      assert updated.failed_count == 0
+
+      assert_email_sent(fn email ->
+        assert recipient_email?(email, "retry@example.com")
+        refute recipient_email?(email, "sent@example.com")
+      end)
+    end
+
+    test "skips addresses suppressed after the campaign was queued" do
+      admin = insert_admin!()
+
+      assert {:ok, campaign, %{queued: true}} =
+               AdminMessaging.send_campaign(
+                 %{
+                   "audience" => "custom",
+                   "recipient_emails" => "external@example.com",
+                   "subject" => "Hello",
+                   "body" => "<p>News</p>"
+                 },
+                 admin.id
+               )
+
+      {:ok, _} = AdminMessaging.suppress_email("external@example.com")
+      AdminMessaging.process_queued_campaigns()
+      assert Repo.get!(EmailCampaign, campaign.id).failed_count == 1
+      assert_no_email_sent()
+    end
+  end
+
   describe "send_campaign/2" do
     test "sends only deliverable waitlist recipients and records outcomes" do
       admin = insert_admin!()
@@ -88,7 +201,7 @@ defmodule ClippsterServer.AdminMessagingTest do
 
       assert_email_sent(fn email ->
         assert email.subject == "Launch day"
-        assert email.from == {"Clippster", "updates@clippster.app"}
+        assert email.from == {"Clippster", "support@clippster.app"}
         assert email.reply_to == {"Clippster Support", "support@clippster.app"}
         assert header_value(email, "List-Unsubscribe") =~ "/email/unsubscribe/"
         assert recipient_email?(email, "alpha@example.com")

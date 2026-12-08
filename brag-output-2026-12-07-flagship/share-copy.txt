@@ -1,0 +1,3 @@
+One live moment, start to finish in Clippster: AI finds it with your own prompt, you frame it by hand, then drag it onto the calendar for 6:30 PM. Recording, transcript cuts, AI video, editable thumbnails, campaigns and a public portfolio are in the same app.
+
+(Demo projects and fixture data. Generation and detection are sped up.)

@@ -927,7 +927,7 @@ async function copyTranscriptToClip(clipId: string, tempProjectId: string, targe
 			targetRawVideos[0].id,
 			tempTranscript.raw_json,
 			tempTranscript.text,
-			tempTranscript.language || 'en',
+			tempTranscript.language || 'und',
 			tempTranscript.duration || undefined
 		);
 

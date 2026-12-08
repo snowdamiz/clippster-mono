@@ -1,189 +1,117 @@
 defmodule ClippsterServer.News.TheNewsAPIClient do
-  @moduledoc """
-  Client for TheNewsAPI - fetches breaking news articles for AI context.
+  @moduledoc "Server-only, budgeted ingestion. Client searches never call this module."
+  alias ClippsterServer.News.{Coverage, RequestBudget}
 
-  API Documentation: https://www.thenewsapi.com/documentation
-  """
+  @base_url "https://api.thenewsapi.com/v1/news/all"
 
-  require Logger
+  def fetch_next do
+    config = Application.get_env(:clippster_server, :thenewsapi, [])
+    api_key = Keyword.get(config, :api_key)
 
-  @base_url "https://api.thenewsapi.com/v1"
-  @default_timeout 30_000
-
-  @doc """
-  Fetches breaking news from the last 6 hours.
-
-  Returns articles sorted by published_at (newest first).
-
-  ## Options
-    * `:limit` - Number of articles to fetch (default: 10, max: 100)
-    * `:categories` - Comma-separated categories (e.g., "general,tech,sports")
-    * `:language` - Language code (default: "en")
-  """
-  def fetch_breaking_news(opts \\ []) do
-    api_key = get_api_key()
-
-    if is_nil(api_key) or api_key == "" do
-      {:error, :api_key_not_configured}
-    else
-      limit = Keyword.get(opts, :limit, 10)
-      categories = Keyword.get(opts, :categories, "general,tech,sports,business,entertainment")
-      language = Keyword.get(opts, :language, "en")
-
-      # Calculate timestamp for 6 hours ago
-      # TheNewsAPI expects format: YYYY-MM-DDTHH:MM:SS (no timezone suffix)
-      six_hours_ago =
-        DateTime.utc_now()
-        |> DateTime.add(-6, :hour)
-        |> DateTime.truncate(:second)
-        |> DateTime.to_iso8601()
-        |> String.replace("Z", "")
-
-      params = %{
-        "api_token" => api_key,
-        "language" => language,
-        "categories" => categories,
-        "published_after" => six_hours_ago,
-        "limit" => limit,
-        "sort" => "published_at"
-      }
-
-      url = "#{@base_url}/news/all"
-
-      case make_request(url, params) do
-        {:ok, %{"data" => articles}} when is_list(articles) ->
-          {:ok, parse_articles(articles)}
-
-        {:ok, response} ->
-          Logger.warning("Unexpected TheNewsAPI response format: #{inspect(response)}")
-          {:error, :unexpected_response_format}
-
-        {:error, reason} = error ->
-          Logger.error("TheNewsAPI request failed: #{inspect(reason)}")
-          error
+    if is_binary(api_key) and api_key != "" do
+      with {:ok, cursor} <- RequestBudget.reserve(api_key) do
+        fetch(api_key, Coverage.feed(cursor), config)
       end
+    else
+      {:error, :api_key_not_configured}
     end
   end
 
-  @doc """
-  Searches for news articles by keyword.
+  defp fetch(api_key, feed, config) do
+    # Omitting limit requests the plan's maximum response size.
+    params = %{
+      "api_token" => api_key,
+      "language" => "en",
+      "published_after" =>
+        DateTime.utc_now() |> DateTime.add(-6, :hour) |> Calendar.strftime("%Y-%m-%dT%H:%M:%S"),
+      "sort" => "published_at"
+    }
 
-  ## Options
-    * `:limit` - Number of articles to fetch (default: 10, max: 100)
-    * `:language` - Language code (default: "en")
-    * `:published_after` - ISO8601 timestamp
-  """
-  def search_news(query, opts \\ []) do
-    api_key = get_api_key()
+    params =
+      Enum.reduce(feed, params, fn {key, value}, acc ->
+        Map.put(acc, Atom.to_string(key), value)
+      end)
 
-    if is_nil(api_key) or api_key == "" do
-      {:error, :api_key_not_configured}
-    else
-      limit = Keyword.get(opts, :limit, 10)
-      language = Keyword.get(opts, :language, "en")
-      published_after = Keyword.get(opts, :published_after)
-
-      params =
-        %{
-          "api_token" => api_key,
-          "language" => language,
-          "search" => query,
-          "limit" => limit,
-          "sort" => "published_at"
-        }
-        |> maybe_add_published_after(published_after)
-
-      url = "#{@base_url}/news/all"
-
-      case make_request(url, params) do
-        {:ok, %{"data" => articles}} when is_list(articles) ->
-          {:ok, parse_articles(articles)}
-
-        {:ok, response} ->
-          Logger.warning("Unexpected TheNewsAPI response format: #{inspect(response)}")
-          {:error, :unexpected_response_format}
-
-        {:error, reason} = error ->
-          Logger.error("TheNewsAPI search failed: #{inspect(reason)}")
-          error
+    params =
+      case Keyword.get(config, :articles_per_request) do
+        limit when is_integer(limit) and limit > 0 -> Map.put(params, "limit", limit)
+        _ -> params
       end
-    end
-  end
 
-  # Private functions
+    # URLs and transport errors may contain the token. Never log them.
+    http_client = Keyword.get(config, :http_client, &HTTPoison.get/3)
 
-  defp get_api_key do
-    Application.get_env(:clippster_server, :thenewsapi)[:api_key]
-  end
-
-  defp make_request(url, params) do
-    headers = [{"Accept", "application/json"}]
-    query_string = URI.encode_query(params)
-    full_url = "#{url}?#{query_string}"
-
-    case HTTPoison.get(full_url, headers,
-           timeout: @default_timeout,
-           recv_timeout: @default_timeout
+    case http_client.(
+           @base_url <> "?" <> URI.encode_query(params),
+           [{"Accept", "application/json"}],
+           timeout: 30_000,
+           recv_timeout: 30_000
          ) do
-      {:ok, %HTTPoison.Response{status_code: 200, body: body}} ->
-        case Jason.decode(body) do
-          {:ok, data} -> {:ok, data}
-          {:error, reason} -> {:error, {:json_decode_error, reason}}
-        end
+      {:ok, %{status_code: 200, body: body} = response} ->
+        respect_remaining_budget(api_key, Map.get(response, :headers, []))
+        decode_articles(body)
 
-      {:ok, %HTTPoison.Response{status_code: status_code, body: body}} ->
-        Logger.error("TheNewsAPI returned status #{status_code}: #{body}")
-        {:error, {:http_error, status_code, body}}
+      {:ok, %{status_code: status}} when status in [401, 402, 403] ->
+        RequestBudget.block(api_key, 86_400)
+        {:error, {:provider_unavailable, status}}
 
-      {:error, %HTTPoison.Error{reason: reason}} ->
-        {:error, {:request_failed, reason}}
+      {:ok, %{status_code: 429}} ->
+        RequestBudget.block(api_key, 25 * 60)
+        {:error, :rate_limited}
+
+      {:ok, %{status_code: status}} ->
+        {:error, {:http_error, status}}
+
+      {:error, _} ->
+        {:error, :request_failed}
     end
   end
 
-  defp parse_articles(articles) do
-    Enum.map(articles, fn article ->
-      %{
-        uuid: article["uuid"],
-        title: article["title"],
-        description: article["description"],
-        snippet: article["snippet"],
-        url: article["url"],
-        image_url: article["image_url"],
-        published_at: parse_datetime(article["published_at"]),
-        source: article["source"],
-        categories: article["categories"] || [],
-        locale: article["locale"],
-        relevance_score: parse_relevance_score(article["relevance_score"])
-      }
-    end)
+  defp respect_remaining_budget(api_key, headers) do
+    # Honor the provider's remaining quota when supplied, including usage made
+    # before this collector was deployed. Reserve one request as headroom.
+    remaining =
+      Enum.find_value(headers, fn {name, value} ->
+        if String.downcase(name) == "x-usagelimit-remaining", do: value
+      end)
+
+    case remaining && Integer.parse(remaining) do
+      {count, ""} when count <= 1 -> RequestBudget.block(api_key, 86_400)
+      _ -> :ok
+    end
   end
 
-  defp parse_relevance_score(nil), do: nil
-  defp parse_relevance_score(score) when is_number(score), do: score * 1.0
+  defp decode_articles(body) do
+    case Jason.decode(body) do
+      {:ok, %{"data" => articles}} when is_list(articles) ->
+        {:ok, Enum.map(articles, &parse_article/1)}
 
-  defp parse_relevance_score(score) when is_binary(score) do
-    case Float.parse(score) do
-      {value, _} -> value
+      _ ->
+        {:error, :invalid_response}
+    end
+  end
+
+  defp parse_article(article) do
+    %{
+      uuid: article["uuid"],
+      title: article["title"],
+      description: article["description"],
+      snippet: article["snippet"],
+      url: article["url"],
+      image_url: article["image_url"],
+      published_at: parse_datetime(article["published_at"]),
+      source: article["source"],
+      categories: article["categories"] || [],
+      locale: article["locale"]
+    }
+  end
+
+  defp parse_datetime(value) when is_binary(value) do
+    case DateTime.from_iso8601(value) do
+      {:ok, datetime, _} -> DateTime.truncate(datetime, :second)
       _ -> nil
     end
   end
 
-  defp parse_relevance_score(_), do: nil
-
-  defp parse_datetime(nil), do: nil
-
-  defp parse_datetime(datetime_string) when is_binary(datetime_string) do
-    case DateTime.from_iso8601(datetime_string) do
-      {:ok, datetime, _offset} -> datetime
-      {:error, _} -> nil
-    end
-  end
-
   defp parse_datetime(_), do: nil
-
-  defp maybe_add_published_after(params, nil), do: params
-
-  defp maybe_add_published_after(params, published_after) do
-    Map.put(params, "published_after", published_after)
-  end
 end

@@ -24,7 +24,9 @@
           <!-- Audience -->
           <Field label="Audience">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <SegmentedControl v-model="form.audience" :options="audienceSegments" />
+              <div class="max-w-full overflow-x-auto">
+                <SegmentedControl v-model="form.audience" :options="audienceSegments" />
+              </div>
               <span class="flex min-w-0 items-center gap-1 text-xs">
                 <span v-if="previewError" class="text-danger">{{ previewError }}</span>
                 <span v-else class="tabular text-fg-muted">
@@ -47,6 +49,21 @@
                 </Button>
               </span>
             </div>
+          </Field>
+          <Field v-if="form.audience === 'custom'" label="Email addresses" for="msg-recipients">
+            <Textarea
+              id="msg-recipients"
+              v-model="form.recipientEmails"
+              :rows="7"
+              placeholder="alex@example.com&#10;sam@example.com"
+              aria-describedby="msg-recipients-help"
+              spellcheck="false"
+            />
+            <p id="msg-recipients-help" class="mt-2 text-xs text-fg-muted">
+              Paste your entire list, including 500+ addresses. Separate emails with new lines, commas,
+              semicolons, or spaces. Duplicates are removed and unsubscribed addresses are skipped.
+              Correct any invalid addresses before sending.
+            </p>
           </Field>
           <div v-if="offerActive" :key="form.audience" ref="offerHost" />
 
@@ -203,6 +220,7 @@
   import type { BadgeVariants } from '@/components/ui/badge';
   import { Button } from '@/components/ui/button';
   import { Field } from '@/components/ui/field';
+  import { Textarea } from '@/components/ui/textarea';
   import { Input } from '@/components/ui/input';
   import { Modal } from '@/components/ui/modal';
   import { SegmentedControl, type SegmentedOption } from '@/components/ui/segmented-control';
@@ -224,6 +242,7 @@
     return {
       audience: 'waitlist',
       targetEmail: '',
+      recipientEmails: '',
       subject: DEFAULT_EMAIL.subject,
       preheader: DEFAULT_EMAIL.preheader,
       body: DEFAULT_EMAIL.body,
@@ -264,6 +283,7 @@
   const audienceOptions = [
     { value: 'all_users', label: 'All users', desc: 'Every registered user', icon: Users },
     { value: 'waitlist', label: 'Waitlist', desc: 'Waitlist signups only', icon: UserPlus },
+    { value: 'custom', label: 'Paste emails', desc: 'Pasted email list', icon: Users },
     { value: 'individual', label: 'Individual', desc: 'Single email address', icon: User },
     ...offerAudiences.map(option => ({ ...option, icon: Users })),
   ];
@@ -316,6 +336,7 @@
     if (form.value.audience === 'all_users') return `${recipientPreview.value.recipient_count} registered users`;
     if (form.value.audience === 'waitlist') return `${recipientPreview.value.recipient_count} waitlist members`;
     if (offerActive.value) return `${deliverableCount.value} eligible users`;
+    if (form.value.audience === 'custom') return `${deliverableCount.value} addresses from your pasted list`;
     return form.value.targetEmail;
   });
 
@@ -357,7 +378,7 @@
         body: form.value.body,
         audience: form.value.audience,
       };
-      if (form.value.audience === 'individual') payload.target_email = form.value.targetEmail;
+      Object.assign(payload, recipientPayload());
       if (offerActive.value) {
         payload.offer = form.value.offer;
         payload.recipient_ids = selectedRecipients.value.map(user => user.user_id);
@@ -417,13 +438,19 @@
     }
   }
 
+  function recipientPayload(): Record<string, string> {
+    if (form.value.audience === 'individual') return { target_email: form.value.targetEmail };
+    if (form.value.audience === 'custom') return { recipient_emails: form.value.recipientEmails };
+    return {};
+  }
+
   async function fetchPreview() {
     const request = ++previewRequest;
     loadingPreview.value = true;
     previewError.value = '';
     try {
       const payload: Record<string, string> = { audience: form.value.audience };
-      if (form.value.audience === 'individual') payload.target_email = form.value.targetEmail;
+      Object.assign(payload, recipientPayload());
       const res = await api.post('/admin/messaging/preview', payload);
       if (request !== previewRequest) return;
       offerRecipients.value = res.data.recipients ?? [];
@@ -483,10 +510,14 @@
   });
 
   watch(
-    () => [form.value.audience, form.value.targetEmail],
-    () => {
-      void fetchPreview();
-    }
+    () => [form.value.audience, form.value.targetEmail, form.value.recipientEmails],
+    (_, __, cleanup) => {
+      ++previewRequest;
+      loadingPreview.value = true;
+      const timer = setTimeout(() => void fetchPreview(), 350);
+      cleanup(() => clearTimeout(timer));
+    },
+    { flush: 'sync' }
   );
 
   onMounted(async () => {

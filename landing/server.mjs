@@ -55,8 +55,11 @@ function getIndexHtml() {
   return cachedIndexHtml
 }
 
+const marketingPagesPath = path.join(DIST_DIR, 'marketing-pages.json')
+const marketingPages = fs.existsSync(marketingPagesPath) ? JSON.parse(fs.readFileSync(marketingPagesPath, 'utf8')) : {}
+
 export function renderApp(pathname) {
-  return renderPage(pathname, getIndexHtml())
+  return renderPage(pathname, getIndexHtml(), marketingPages)
 }
 
 function send(res, status, body, headers = {}) {
@@ -89,6 +92,7 @@ function sendHtml(res, status, html, extraHeaders = {}) {
 
 function safeJoinDist(urlPath) {
   const relative = decodeURIComponent(urlPath).replace(/^\/+/, '')
+  if (relative === 'marketing-pages.json') return null
   const full = path.normalize(path.join(DIST_DIR, relative))
   if (!full.startsWith(DIST_DIR)) return null
   return full

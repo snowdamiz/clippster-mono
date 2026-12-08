@@ -28,6 +28,32 @@ A Phoenix API server that provides wallet-authenticated content management and A
 
 ## Development
 
+### Shared news ingestion
+
+News reads, searches, and AI context use stored server articles; clients cannot
+trigger provider requests. The server checks ingestion eligibility every 25 minutes
+(or sooner when the next budget slot opens). With the current 25-request/day plan,
+it reserves one request as headroom and spaces the other 24 slightly over an hour
+apart. A provider fetch every 25 minutes would require about 58 requests/day.
+
+Set `THENEWSAPI_KEY` on the server. `THENEWSAPI_DAILY_REQUEST_LIMIT` defaults to
+`25`; only increase it when the actual provider allowance increases. The provider's
+default response limit supplies the maximum articles permitted by the plan (three
+on Free). No extra pagination or per-client upstream searches are performed.
+
+Coverage rotates all supported news categories and focused finance/economics,
+stocks/company events, and crypto searches. With three articles per request, the
+ceiling is 72 article results/day before duplicates, not exhaustive topic coverage.
+Articles are deduplicated by provider UUID and retained for 24 hours.
+
+Run migrations before starting the server. Database-backed reservations count
+failed attempts too, survive restarts, and serialize requests across replicas
+sharing the database and API key. Keep that key exclusive to this collector:
+requests made by other systems or an older deployment are outside its budget.
+Provider authentication/quota/access errors pause collection for 24 hours;
+cached reads remain available. No live market quotes or sports-score data are
+provided by this article integration.
+
 ### Prerequisites
 
 - Elixir 1.15+

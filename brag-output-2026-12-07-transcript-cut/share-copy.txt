@@ -1,0 +1,1 @@
+Rambled mid-sentence? In Clippster's transcript panel, drag across the words you don't want and hit Delete. Their spoken interval comes out of the timeline and the rest of the take closes the gap, with the transcript still in sync. Ctrl+Z puts it back.

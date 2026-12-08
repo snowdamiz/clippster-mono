@@ -1,0 +1,1147 @@
+{
+ "states": [
+  {
+   "i": 0,
+   "name": "lib_empty",
+   "file": "00_lib_empty.png",
+   "clicks": [
+    {
+     "at": [
+      1350.4921875,
+      62.5
+     ],
+     "note": "New project"
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "name": "pd_open",
+   "file": "01_pd_open.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      285.5
+     ],
+     "note": "Project name",
+     "typed": "Late Ledger \u2014 Ep. 42"
+    },
+    {
+     "at": [
+      720.0,
+      371.5
+     ],
+     "note": "Description",
+     "typed": "Full episode recording"
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "name": "pd_named",
+   "file": "02_pd_named.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      557.5
+     ],
+     "note": "Select videos"
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "name": "pd_video",
+   "file": "03_pd_video.png",
+   "clicks": [
+    {
+     "at": [
+      883.546875,
+      672.5
+     ],
+     "note": "Create project"
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "name": "lib_project",
+   "file": "04_lib_project.png"
+  },
+  {
+   "i": 5,
+   "name": "card_hover",
+   "file": "05_card_hover.png",
+   "cardRect": {
+    "x": 253,
+    "y": 191,
+    "w": 222,
+    "h": 185.75
+   },
+   "clicks": [
+    {
+     "at": [
+      360.0,
+      216.0
+     ],
+     "note": "Detect clips (card)"
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "name": "detect_dialog",
+   "file": "06_detect_dialog.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      301.0
+     ],
+     "note": "Detection prompt"
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "name": "prompt_open",
+   "file": "07_prompt_open.png",
+   "clicks": [
+    {
+     "at": [
+      597.2578125,
+      373.0
+     ],
+     "note": "Podcast highlights"
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "name": "prompt_chosen",
+   "file": "08_prompt_chosen.png",
+   "clicks": [
+    {
+     "at": [
+      880.28125,
+      766.0
+     ],
+     "note": "Detect clips"
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "name": "detecting",
+   "file": "09_detecting.png",
+   "cardRect": {
+    "x": 253,
+    "y": 191,
+    "w": 222,
+    "h": 185.75
+   }
+  },
+  {
+   "i": 10,
+   "name": "detected",
+   "file": "10_detected.png",
+   "cardRect": {
+    "x": 253,
+    "y": 191,
+    "w": 222,
+    "h": 185.75
+   },
+   "clicks": [
+    {
+     "at": [
+      364.0,
+      283.875
+     ],
+     "note": "Project card"
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "name": "folder_segments",
+   "file": "11_folder_segments.png",
+   "clicks": [
+    {
+     "at": [
+      498.1171875,
+      179.6875
+     ],
+     "note": "Clips tab"
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "name": "clips_list",
+   "file": "12_clips_list.png",
+   "rowRects": [
+    {
+     "x": 224,
+     "y": 207,
+     "w": 408.59375,
+     "h": 98
+    },
+    {
+     "x": 224,
+     "y": 307,
+     "w": 408.59375,
+     "h": 98
+    },
+    {
+     "x": 224,
+     "y": 407,
+     "w": 408.59375,
+     "h": 98
+    },
+    {
+     "x": 224,
+     "y": 507,
+     "w": 408.59375,
+     "h": 116
+    },
+    {
+     "x": 224,
+     "y": 625,
+     "w": 408.59375,
+     "h": 98
+    }
+   ],
+   "clicks": [
+    {
+     "at": [
+      446.171875,
+      223.0
+     ],
+     "note": "Clip #1"
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "name": "preview_1",
+   "file": "13_preview_1.png",
+   "playerRect": {
+    "x": 673.59375,
+    "y": 231,
+    "w": 550.40625,
+    "h": 309.59375
+   },
+   "clicks": [
+    {
+     "at": [
+      616.59375,
+      223.0
+     ],
+     "note": "Clip actions #1"
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "name": "menu_1",
+   "file": "14_menu_1.png",
+   "clicks": [
+    {
+     "at": [
+      528.5,
+      364.0
+     ],
+     "note": "Build clip"
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "name": "build1_platforms",
+   "file": "15_build1_platforms.png",
+   "clicks": [
+    {
+     "at": [
+      982.453125,
+      591.0
+     ],
+     "note": "Next"
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "name": "build1_export",
+   "file": "16_build1_export.png",
+   "clicks": [
+    {
+     "at": [
+      982.453125,
+      617.0
+     ],
+     "note": "Next"
+    }
+   ]
+  },
+  {
+   "i": 17,
+   "name": "build1_addons",
+   "file": "17_build1_addons.png",
+   "clicks": [
+    {
+     "at": [
+      958.2265625,
+      553.0
+     ],
+     "note": "Build 1 video"
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "name": "building_1",
+   "file": "18_building_1.png",
+   "rowRect": {
+    "x": 224,
+    "y": 207,
+    "w": 408.59375,
+    "h": 98
+   }
+  },
+  {
+   "i": 19,
+   "name": "built_1",
+   "file": "19_built_1.png",
+   "clicks": [
+    {
+     "at": [
+      616.59375,
+      367.0
+     ],
+     "note": "Clip actions #2"
+    }
+   ]
+  },
+  {
+   "i": 20,
+   "name": "menu_2",
+   "file": "20_menu_2.png",
+   "clicks": [
+    {
+     "at": [
+      528.5,
+      508.0
+     ],
+     "note": "Build clip"
+    }
+   ]
+  },
+  {
+   "i": 21,
+   "name": "build2_platforms",
+   "file": "21_build2_platforms.png",
+   "clicks": [
+    {
+     "at": [
+      982.453125,
+      591.0
+     ],
+     "note": "Next"
+    },
+    {
+     "at": [
+      982.453125,
+      617.0
+     ],
+     "note": "Next"
+    }
+   ]
+  },
+  {
+   "i": 22,
+   "name": "build2_addons",
+   "file": "22_build2_addons.png",
+   "clicks": [
+    {
+     "at": [
+      958.2265625,
+      553.0
+     ],
+     "note": "Build 1 video"
+    }
+   ]
+  },
+  {
+   "i": 23,
+   "name": "building_2",
+   "file": "23_building_2.png",
+   "rowRect": {
+    "x": 224,
+    "y": 351,
+    "w": 408.59375,
+    "h": 98
+   }
+  },
+  {
+   "i": 24,
+   "name": "built_2",
+   "file": "24_built_2.png",
+   "clicks": [
+    {
+     "at": [
+      616.59375,
+      567.0
+     ],
+     "note": "Clip actions #3"
+    }
+   ]
+  },
+  {
+   "i": 25,
+   "name": "menu_3",
+   "file": "25_menu_3.png",
+   "clicks": [
+    {
+     "at": [
+      528.5,
+      708.0
+     ],
+     "note": "Build clip"
+    }
+   ]
+  },
+  {
+   "i": 26,
+   "name": "build3_platforms",
+   "file": "26_build3_platforms.png",
+   "clicks": [
+    {
+     "at": [
+      982.453125,
+      591.0
+     ],
+     "note": "Next"
+    },
+    {
+     "at": [
+      982.453125,
+      617.0
+     ],
+     "note": "Next"
+    }
+   ]
+  },
+  {
+   "i": 27,
+   "name": "build3_addons",
+   "file": "27_build3_addons.png",
+   "clicks": [
+    {
+     "at": [
+      958.2265625,
+      553.0
+     ],
+     "note": "Build 1 video"
+    }
+   ]
+  },
+  {
+   "i": 28,
+   "name": "building_3",
+   "file": "28_building_3.png",
+   "rowRect": {
+    "x": 224,
+    "y": 551,
+    "w": 408.59375,
+    "h": 116
+   }
+  },
+  {
+   "i": 29,
+   "name": "built_3",
+   "file": "29_built_3.png"
+  },
+  {
+   "i": 30,
+   "name": "lib_after",
+   "file": "30_lib_after.png",
+   "clicks": [
+    {
+     "at": [
+      116.0,
+      618.0
+     ],
+     "note": "Calendar"
+    }
+   ]
+  },
+  {
+   "i": 31,
+   "name": "cal_month",
+   "file": "31_cal_month.png",
+   "clicks": [
+    {
+     "at": [
+      1381.875,
+      62.5
+     ],
+     "note": "Week"
+    }
+   ]
+  },
+  {
+   "i": 32,
+   "name": "cal_week",
+   "file": "32_cal_week.png",
+   "sidebarRects": [
+    {
+     "x": 241,
+     "y": 221,
+     "w": 271,
+     "h": 72
+    },
+    {
+     "x": 241,
+     "y": 295,
+     "w": 271,
+     "h": 72
+    },
+    {
+     "x": 241,
+     "y": 369,
+     "w": 271,
+     "h": 72
+    }
+   ],
+   "drag": {
+    "from": [
+     376.5,
+     405.0
+    ],
+    "to": [
+     1021.5,
+     385.8671875
+    ],
+    "cell": {
+     "x": 521,
+     "y": 343.296875,
+     "w": 910,
+     "h": 85.140625
+    },
+    "entryRect": {
+     "x": 241,
+     "y": 369,
+     "w": 271,
+     "h": 72
+    }
+   }
+  },
+  {
+   "i": 33,
+   "name": "dragging_1",
+   "file": "33_dragging_1.png",
+   "ghostAt": [
+    1021.5,
+    385.8671875
+   ]
+  },
+  {
+   "i": 34,
+   "name": "dialog1_open",
+   "file": "34_dialog1_open.png",
+   "clicks": [
+    {
+     "at": [
+      948.0,
+      446.0
+     ],
+     "note": "YouTube"
+    }
+   ]
+  },
+  {
+   "i": 35,
+   "name": "dialog1_platform",
+   "file": "35_dialog1_platform.png",
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      581.0
+     ],
+     "note": "Account"
+    }
+   ]
+  },
+  {
+   "i": 36,
+   "name": "dialog1_acct_open",
+   "file": "36_dialog1_acct_open.png",
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      647.0
+     ],
+     "note": "account option"
+    }
+   ]
+  },
+  {
+   "i": 37,
+   "name": "dialog1_acct",
+   "file": "37_dialog1_acct.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      509.0
+     ],
+     "note": "Time"
+    }
+   ]
+  },
+  {
+   "i": 38,
+   "name": "dialog1_time_open",
+   "file": "38_dialog1_time_open.png",
+   "clicks": [
+    {
+     "at": [
+      521.328125,
+      865.0
+     ],
+     "note": "hour"
+    },
+    {
+     "at": [
+      719.9921875,
+      198.0
+     ],
+     "note": "minute"
+    },
+    {
+     "at": [
+      918.6640625,
+      576.0
+     ],
+     "note": "period"
+    }
+   ]
+  },
+  {
+   "i": 39,
+   "name": "dialog1_time_set",
+   "file": "39_dialog1_time_set.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      676.0
+     ],
+     "note": "Caption",
+     "typed": "Why we fired our biggest client, and what it fixed. Late Ledger Ep. 42"
+    }
+   ]
+  },
+  {
+   "i": 40,
+   "name": "dialog1_filled",
+   "file": "40_dialog1_filled.png",
+   "dialogRect": {
+    "x": 400,
+    "y": 52,
+    "w": 640,
+    "h": 742
+   },
+   "clicks": [
+    {
+     "at": [
+      958.7109375,
+      766.0
+     ],
+     "note": "Schedule (1)"
+    }
+   ]
+  },
+  {
+   "i": 41,
+   "name": "scheduled_1",
+   "file": "41_scheduled_1.png",
+   "drag": {
+    "from": [
+     376.5,
+     331.0
+    ],
+    "to": [
+     1021.5,
+     556.1484375
+    ],
+    "cell": {
+     "x": 521,
+     "y": 513.578125,
+     "w": 910,
+     "h": 85.140625
+    },
+    "entryRect": {
+     "x": 241,
+     "y": 295,
+     "w": 271,
+     "h": 72
+    }
+   }
+  },
+  {
+   "i": 42,
+   "name": "dragging_2",
+   "file": "42_dragging_2.png",
+   "ghostAt": [
+    1021.5,
+    556.1484375
+   ]
+  },
+  {
+   "i": 43,
+   "name": "dialog2_open",
+   "file": "43_dialog2_open.png",
+   "clicks": [
+    {
+     "at": [
+      492.0,
+      446.0
+     ],
+     "note": "Instagram"
+    }
+   ]
+  },
+  {
+   "i": 44,
+   "name": "dialog2_platform",
+   "file": "44_dialog2_platform.png",
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      581.0
+     ],
+     "note": "Account"
+    }
+   ]
+  },
+  {
+   "i": 45,
+   "name": "dialog2_acct_open",
+   "file": "45_dialog2_acct_open.png",
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      647.0
+     ],
+     "note": "account option"
+    }
+   ]
+  },
+  {
+   "i": 46,
+   "name": "dialog2_acct",
+   "file": "46_dialog2_acct.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      509.0
+     ],
+     "note": "Time"
+    }
+   ]
+  },
+  {
+   "i": 47,
+   "name": "dialog2_time_open",
+   "file": "47_dialog2_time_open.png",
+   "clicks": [
+    {
+     "at": [
+      521.328125,
+      691.0
+     ],
+     "note": "hour"
+    },
+    {
+     "at": [
+      719.9921875,
+      -672.0
+     ],
+     "note": "minute"
+    },
+    {
+     "at": [
+      918.6640625,
+      576.0
+     ],
+     "note": "period"
+    }
+   ]
+  },
+  {
+   "i": 48,
+   "name": "dialog2_time_set",
+   "file": "48_dialog2_time_set.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      676.0
+     ],
+     "note": "Caption",
+     "typed": "Never price by the hour. Theo makes the case in 52 seconds. #pricing"
+    }
+   ]
+  },
+  {
+   "i": 49,
+   "name": "dialog2_filled",
+   "file": "49_dialog2_filled.png",
+   "dialogRect": {
+    "x": 400,
+    "y": 52,
+    "w": 640,
+    "h": 742
+   },
+   "clicks": [
+    {
+     "at": [
+      958.7109375,
+      766.0
+     ],
+     "note": "Schedule (1)"
+    }
+   ]
+  },
+  {
+   "i": 50,
+   "name": "scheduled_2",
+   "file": "50_scheduled_2.png",
+   "drag": {
+    "from": [
+     376.5,
+     257.0
+    ],
+    "to": [
+     1021.5,
+     726.4296875
+    ],
+    "cell": {
+     "x": 521,
+     "y": 683.859375,
+     "w": 910,
+     "h": 85.140625
+    },
+    "entryRect": {
+     "x": 241,
+     "y": 221,
+     "w": 271,
+     "h": 72
+    }
+   }
+  },
+  {
+   "i": 51,
+   "name": "dragging_3",
+   "file": "51_dragging_3.png",
+   "ghostAt": [
+    1021.5,
+    726.4296875
+   ]
+  },
+  {
+   "i": 52,
+   "name": "dialog3_open",
+   "file": "52_dialog3_open.png",
+   "clicks": [
+    {
+     "at": [
+      644.0,
+      446.0
+     ],
+     "note": "X (Twitter)"
+    }
+   ]
+  },
+  {
+   "i": 53,
+   "name": "dialog3_platform",
+   "file": "53_dialog3_platform.png",
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      581.0
+     ],
+     "note": "Account"
+    }
+   ]
+  },
+  {
+   "i": 54,
+   "name": "dialog3_acct_open",
+   "file": "54_dialog3_acct_open.png",
+   "clicks": [
+    {
+     "at": [
+      798.0,
+      647.0
+     ],
+     "note": "account option"
+    }
+   ]
+  },
+  {
+   "i": 55,
+   "name": "dialog3_acct",
+   "file": "55_dialog3_acct.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      509.0
+     ],
+     "note": "Time"
+    }
+   ]
+  },
+  {
+   "i": 56,
+   "name": "dialog3_time_open",
+   "file": "56_dialog3_time_open.png",
+   "clicks": [
+    {
+     "at": [
+      521.328125,
+      778.0
+     ],
+     "note": "hour"
+    },
+    {
+     "at": [
+      719.9921875,
+      198.0
+     ],
+     "note": "minute"
+    },
+    {
+     "at": [
+      918.6640625,
+      547.0
+     ],
+     "note": "period"
+    }
+   ]
+  },
+  {
+   "i": 57,
+   "name": "dialog3_time_set",
+   "file": "57_dialog3_time_set.png",
+   "clicks": [
+    {
+     "at": [
+      720.0,
+      676.0
+     ],
+     "note": "Caption",
+     "typed": "The spreadsheet that ran the company (until it didn\u2019t). Ep. 42"
+    }
+   ]
+  },
+  {
+   "i": 58,
+   "name": "dialog3_filled",
+   "file": "58_dialog3_filled.png",
+   "dialogRect": {
+    "x": 400,
+    "y": 52,
+    "w": 640,
+    "h": 742
+   },
+   "clicks": [
+    {
+     "at": [
+      958.7109375,
+      766.0
+     ],
+     "note": "Schedule (1)"
+    }
+   ]
+  },
+  {
+   "i": 59,
+   "name": "scheduled_3",
+   "file": "59_scheduled_3.png"
+  },
+  {
+   "i": 60,
+   "name": "week_done",
+   "file": "60_week_done.png",
+   "chipRects": [
+    {
+     "x": 593,
+     "y": 371.359375,
+     "w": 317.40625,
+     "h": 28
+    },
+    {
+     "x": 593,
+     "y": 541.640625,
+     "w": 310.28125,
+     "h": 28
+    },
+    {
+     "x": 593,
+     "y": 711.921875,
+     "w": 310.84375,
+     "h": 28
+    }
+   ],
+   "clicks": [
+    {
+     "at": [
+      553.0,
+      385.3671875
+     ],
+     "note": "Day 2026-12-08"
+    }
+   ]
+  },
+  {
+   "i": 61,
+   "name": "day_1",
+   "file": "61_day_1.png",
+   "panelRect": {
+    "x": 1143,
+    "y": 137,
+    "w": 288,
+    "h": 664
+   },
+   "clicks": [
+    {
+     "at": [
+      553.0,
+      555.6484375
+     ],
+     "note": "Day 2026-12-10"
+    }
+   ]
+  },
+  {
+   "i": 62,
+   "name": "day_2",
+   "file": "62_day_2.png",
+   "panelRect": {
+    "x": 1143,
+    "y": 137,
+    "w": 288,
+    "h": 664
+   },
+   "clicks": [
+    {
+     "at": [
+      553.0,
+      725.9296875
+     ],
+     "note": "Day 2026-12-12"
+    }
+   ]
+  },
+  {
+   "i": 63,
+   "name": "day_3",
+   "file": "63_day_3.png",
+   "panelRect": {
+    "x": 1143,
+    "y": 137,
+    "w": 288,
+    "h": 664
+   }
+  }
+ ],
+ "errors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "schedulePayloads": [
+  {
+   "platform": "youtube",
+   "media_url": "C:\\Users\\demo\\AppData\\Roaming\\clippster\\builds\\Why_we_fired_our_biggest_client_16-9_1.mp4",
+   "thumbnail_url": "/media/thumb_c1.jpg",
+   "caption": "Why we fired our biggest client, and what it fixed. Late Ledger Ep. 42",
+   "scheduled_at": "2026-12-08T20:30:00.000Z",
+   "media_type": "video",
+   "clip_id": "clip_ll42_fired",
+   "user_social_account_id": 21
+  },
+  {
+   "platform": "instagram",
+   "media_url": "C:\\Users\\demo\\AppData\\Roaming\\clippster\\builds\\Never_price_by_the_hour_16-9_1.mp4",
+   "thumbnail_url": "/media/thumb_c2.jpg",
+   "caption": "Never price by the hour. Theo makes the case in 52 seconds. #pricing",
+   "scheduled_at": "2026-12-11T02:00:00.000Z",
+   "media_type": "video",
+   "clip_id": "clip_ll42_hourly",
+   "user_social_account_id": 22
+  },
+  {
+   "platform": "twitter",
+   "media_url": "C:\\Users\\demo\\AppData\\Roaming\\clippster\\builds\\The_spreadsheet_that_ran_the_company_16-9_1.mp4",
+   "thumbnail_url": "/media/thumb_c4.jpg",
+   "caption": "The spreadsheet that ran the company (until it didn\u2019t). Ep. 42",
+   "scheduled_at": "2026-12-12T17:30:00.000Z",
+   "media_type": "video",
+   "clip_id": "clip_ll42_sheet",
+   "user_social_account_id": 23
+  }
+ ],
+ "projectSubmit": {
+  "name": "Late Ledger \u2014 Ep. 42",
+  "description": "Full episode recording",
+  "selectedVideoPaths": [
+   "C:\\Users\\demo\\Videos\\late-ledger-ep42-full.mp4"
+  ],
+  "creatorProfileId": null
+ },
+ "detectConfirm": {
+  "promptId": "p_podcast",
+  "organizationId": null,
+  "start": 0,
+  "end": 3494,
+  "enhanced": false
+ },
+ "builds": [
+  {
+   "clipId": "clip_ll42_fired",
+   "aspectRatios": [
+    "16:9"
+   ]
+  },
+  {
+   "clipId": "clip_ll42_hourly",
+   "aspectRatios": [
+    "16:9"
+   ]
+  },
+  {
+   "clipId": "clip_ll42_sheet",
+   "aspectRatios": [
+    "16:9"
+   ]
+  }
+ ],
+ "ipcCommands": [
+  "check_file_exists",
+  "read_file_as_data_url"
+ ],
+ "warns": [
+  "Extraneous non-emits event listeners (click) were passed to component but could not be automatically inherited because component renders fragment or text root n"
+ ]
+}

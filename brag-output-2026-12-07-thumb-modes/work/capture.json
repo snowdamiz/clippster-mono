@@ -1,0 +1,2939 @@
+{
+ "dpr": 2.0,
+ "shots": [
+  {
+   "i": 0,
+   "label": "landing",
+   "file": "000_landing.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 3.52,
+   "boxes": {
+    "new_btn": [
+     1290.0,
+     46.5,
+     121.0,
+     32
+    ]
+   }
+  },
+  {
+   "i": 1,
+   "label": "quick_dialog_open",
+   "file": "001_quick_dialog_open.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 4.46,
+   "boxes": {
+    "dialog": [
+     480,
+     256.5,
+     480,
+     333
+    ],
+    "thumb": [
+     724,
+     358.5,
+     216,
+     82
+    ],
+    "image": [
+     500,
+     358.5,
+     216,
+     82
+    ]
+   }
+  },
+  {
+   "i": 2,
+   "label": "quick_dialog_thumb",
+   "file": "002_quick_dialog_thumb.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 5.33,
+   "boxes": {
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ],
+    "quick": [
+     724,
+     419.5,
+     216,
+     82
+    ],
+    "editable": [
+     500,
+     419.5,
+     216,
+     82
+    ],
+    "workflow": [
+     500,
+     419.5,
+     440,
+     82
+    ]
+   }
+  },
+  {
+   "i": 3,
+   "label": "quick_dialog_mode",
+   "file": "003_quick_dialog_mode.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 6.15,
+   "boxes": {
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ],
+    "quick": [
+     724,
+     419.5,
+     216,
+     82
+    ],
+    "editable": [
+     500,
+     419.5,
+     216,
+     82
+    ]
+   }
+  },
+  {
+   "i": 4,
+   "label": "quick_dialog_name",
+   "file": "004_quick_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 6.69,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 5,
+   "label": "quick_dialog_name",
+   "file": "005_quick_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 7.11,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 6,
+   "label": "quick_dialog_name",
+   "file": "006_quick_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 7.54,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 7,
+   "label": "quick_dialog_name",
+   "file": "007_quick_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 8.07,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 8,
+   "label": "quick_dialog_name",
+   "file": "008_quick_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 8.54,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 9,
+   "label": "quick_dialog_name",
+   "file": "009_quick_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 8.99,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 10,
+   "label": "quick_dialog_name",
+   "file": "010_quick_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 9.44,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 11,
+   "label": "quick_dialog_ready",
+   "file": "011_quick_dialog_ready.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 9.9,
+   "boxes": {
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "quick": [
+     724,
+     419.5,
+     216,
+     82
+    ],
+    "editable": [
+     500,
+     419.5,
+     216,
+     82
+    ]
+   }
+  },
+  {
+   "i": 12,
+   "label": "quick_session_empty",
+   "file": "012_quick_session_empty.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 11.48,
+   "boxes": {
+    "composer": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 13,
+   "label": "quick_brief",
+   "file": "013_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 11.7,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 14,
+   "label": "quick_brief",
+   "file": "014_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 11.86,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 15,
+   "label": "quick_brief",
+   "file": "015_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 12.04,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 16,
+   "label": "quick_brief",
+   "file": "016_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 12.21,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 17,
+   "label": "quick_brief",
+   "file": "017_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 12.38,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 18,
+   "label": "quick_brief",
+   "file": "018_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 12.54,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 19,
+   "label": "quick_brief",
+   "file": "019_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 12.69,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 20,
+   "label": "quick_brief",
+   "file": "020_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 12.87,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 21,
+   "label": "quick_brief",
+   "file": "021_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 13.02,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 22,
+   "label": "quick_brief",
+   "file": "022_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 13.19,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 23,
+   "label": "quick_brief",
+   "file": "023_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 13.36,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 24,
+   "label": "quick_brief",
+   "file": "024_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 13.52,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 25,
+   "label": "quick_brief",
+   "file": "025_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 13.69,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 26,
+   "label": "quick_brief",
+   "file": "026_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 13.85,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 27,
+   "label": "quick_brief",
+   "file": "027_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 14.02,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 28,
+   "label": "quick_brief",
+   "file": "028_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 14.19,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 29,
+   "label": "quick_brief",
+   "file": "029_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 14.36,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 30,
+   "label": "quick_brief",
+   "file": "030_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 14.52,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 31,
+   "label": "quick_brief",
+   "file": "031_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 14.68,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 32,
+   "label": "quick_brief",
+   "file": "032_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 14.84,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 33,
+   "label": "quick_brief",
+   "file": "033_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 15.0,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 34,
+   "label": "quick_brief",
+   "file": "034_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 15.16,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 35,
+   "label": "quick_brief",
+   "file": "035_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 15.33,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 36,
+   "label": "quick_brief",
+   "file": "036_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 15.48,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 37,
+   "label": "quick_brief",
+   "file": "037_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 15.64,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 38,
+   "label": "quick_brief",
+   "file": "038_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 15.81,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 39,
+   "label": "quick_brief",
+   "file": "039_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 15.96,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 40,
+   "label": "quick_brief",
+   "file": "040_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 16.13,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 41,
+   "label": "quick_brief",
+   "file": "041_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 16.3,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 42,
+   "label": "quick_brief",
+   "file": "042_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 16.48,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 43,
+   "label": "quick_brief",
+   "file": "043_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 16.66,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 44,
+   "label": "quick_brief",
+   "file": "044_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 16.85,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 45,
+   "label": "quick_brief",
+   "file": "045_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 17.04,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 46,
+   "label": "quick_brief",
+   "file": "046_quick_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 17.21,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 47,
+   "label": "quick_sending",
+   "file": "047_quick_sending.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 17.61,
+   "boxes": {
+    "composer": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 48,
+   "label": "quick_plan",
+   "file": "048_quick_plan.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 19.05,
+   "boxes": {
+    "generate": [
+     12,
+     686,
+     375,
+     32
+    ],
+    "plan": [
+     81,
+     338.1,
+     90.5,
+     18
+    ]
+   }
+  },
+  {
+   "i": 49,
+   "label": "quick_generating_1",
+   "file": "049_quick_generating_1.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 19.54,
+   "boxes": {
+    "status": [
+     839.7,
+     453,
+     160.5,
+     22
+    ]
+   }
+  },
+  {
+   "i": 50,
+   "label": "quick_generating_2",
+   "file": "050_quick_generating_2.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 20.76,
+   "boxes": {
+    "status": [
+     839.7,
+     453,
+     160.5,
+     22
+    ]
+   }
+  },
+  {
+   "i": 51,
+   "label": "quick_results",
+   "file": "051_quick_results.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 23.12,
+   "boxes": {
+    "accept": [
+     1242.7,
+     104,
+     177.3,
+     28
+    ],
+    "cand0": [
+     420,
+     152,
+     202,
+     114.5
+    ],
+    "cand1": [
+     634,
+     152,
+     202,
+     114.5
+    ],
+    "full": [
+     420,
+     310.5,
+     790.4,
+     445.5
+    ]
+   }
+  },
+  {
+   "i": 52,
+   "label": "quick_cand1",
+   "file": "052_quick_cand1.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 23.84,
+   "boxes": {
+    "accept": [
+     1242.7,
+     104,
+     177.3,
+     28
+    ],
+    "cand0": [
+     420,
+     152,
+     202,
+     114.5
+    ],
+    "cand1": [
+     634,
+     152,
+     202,
+     114.5
+    ],
+    "full": [
+     420,
+     310.5,
+     790.4,
+     445.5
+    ]
+   }
+  },
+  {
+   "i": 53,
+   "label": "quick_cand0",
+   "file": "053_quick_cand0.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 24.54,
+   "boxes": {
+    "accept": [
+     1242.7,
+     104,
+     177.3,
+     28
+    ],
+    "cand0": [
+     420,
+     152,
+     202,
+     114.5
+    ],
+    "cand1": [
+     634,
+     152,
+     202,
+     114.5
+    ],
+    "full": [
+     420,
+     310.5,
+     790.4,
+     445.5
+    ]
+   }
+  },
+  {
+   "i": 54,
+   "label": "quick_click_text",
+   "file": "054_quick_click_text.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 25.01,
+   "boxes": {
+    "full": [
+     420,
+     310.5,
+     790.4,
+     445.5
+    ],
+    "accept": [
+     1242.7,
+     104,
+     177.3,
+     28
+    ]
+   }
+  },
+  {
+   "i": 55,
+   "label": "quick_accepted",
+   "file": "055_quick_accepted.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 26.61,
+   "boxes": {
+    "accepted": [
+     1324.8,
+     104,
+     95.2,
+     28
+    ],
+    "full": [
+     420,
+     310.5,
+     790.4,
+     445.5
+    ]
+   }
+  },
+  {
+   "i": 56,
+   "label": "quick_postgen_scroll",
+   "file": "056_quick_postgen_scroll.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=311",
+   "t": 27.39,
+   "boxes": {
+    "full": [
+     420,
+     197.5,
+     790.4,
+     445.5
+    ]
+   }
+  },
+  {
+   "i": 57,
+   "label": "landing_with_quick",
+   "file": "057_landing_with_quick.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 29.32,
+   "boxes": {
+    "new_btn": [
+     1290.0,
+     46.5,
+     121.0,
+     32
+    ]
+   }
+  },
+  {
+   "i": 58,
+   "label": "editable_dialog_open",
+   "file": "058_editable_dialog_open.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 30.21,
+   "boxes": {
+    "dialog": [
+     480,
+     256.5,
+     480,
+     333
+    ],
+    "thumb": [
+     724,
+     358.5,
+     216,
+     82
+    ],
+    "image": [
+     500,
+     358.5,
+     216,
+     82
+    ]
+   }
+  },
+  {
+   "i": 59,
+   "label": "editable_dialog_thumb",
+   "file": "059_editable_dialog_thumb.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 31.19,
+   "boxes": {
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ],
+    "quick": [
+     724,
+     419.5,
+     216,
+     82
+    ],
+    "editable": [
+     500,
+     419.5,
+     216,
+     82
+    ],
+    "workflow": [
+     500,
+     419.5,
+     440,
+     82
+    ]
+   }
+  },
+  {
+   "i": 60,
+   "label": "editable_dialog_mode",
+   "file": "060_editable_dialog_mode.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 31.55,
+   "boxes": {
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ],
+    "quick": [
+     724,
+     419.5,
+     216,
+     82
+    ],
+    "editable": [
+     500,
+     419.5,
+     216,
+     82
+    ]
+   }
+  },
+  {
+   "i": 61,
+   "label": "editable_dialog_name",
+   "file": "061_editable_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 32.14,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 62,
+   "label": "editable_dialog_name",
+   "file": "062_editable_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 32.57,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 63,
+   "label": "editable_dialog_name",
+   "file": "063_editable_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 33.05,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 64,
+   "label": "editable_dialog_name",
+   "file": "064_editable_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 33.59,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 65,
+   "label": "editable_dialog_name",
+   "file": "065_editable_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 34.15,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 66,
+   "label": "editable_dialog_name",
+   "file": "066_editable_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 34.61,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 67,
+   "label": "editable_dialog_name",
+   "file": "067_editable_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 35.09,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 68,
+   "label": "editable_dialog_name",
+   "file": "068_editable_dialog_name.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 35.57,
+   "boxes": {
+    "field": [
+     500,
+     541.5,
+     440,
+     32
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ]
+   }
+  },
+  {
+   "i": 69,
+   "label": "editable_dialog_ready",
+   "file": "069_editable_dialog_ready.jpg",
+   "url": "http://localhost:5199/ai-image",
+   "t": 36.06,
+   "boxes": {
+    "dialog": [
+     480,
+     195.5,
+     480,
+     455
+    ],
+    "create": [
+     852.1,
+     606.5,
+     87.9,
+     32
+    ],
+    "quick": [
+     724,
+     419.5,
+     216,
+     82
+    ],
+    "editable": [
+     500,
+     419.5,
+     216,
+     82
+    ]
+   }
+  },
+  {
+   "i": 70,
+   "label": "editable_session_empty",
+   "file": "070_editable_session_empty.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 37.21,
+   "boxes": {
+    "composer": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 71,
+   "label": "editable_brief",
+   "file": "071_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 37.42,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 72,
+   "label": "editable_brief",
+   "file": "072_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 37.59,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 73,
+   "label": "editable_brief",
+   "file": "073_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 37.77,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 74,
+   "label": "editable_brief",
+   "file": "074_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 37.93,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 75,
+   "label": "editable_brief",
+   "file": "075_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 38.08,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 76,
+   "label": "editable_brief",
+   "file": "076_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 38.22,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 77,
+   "label": "editable_brief",
+   "file": "077_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 38.37,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 78,
+   "label": "editable_brief",
+   "file": "078_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 38.56,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 79,
+   "label": "editable_brief",
+   "file": "079_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 38.73,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 80,
+   "label": "editable_brief",
+   "file": "080_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 38.89,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 81,
+   "label": "editable_brief",
+   "file": "081_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 39.03,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 82,
+   "label": "editable_brief",
+   "file": "082_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 39.18,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 83,
+   "label": "editable_brief",
+   "file": "083_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 39.35,
+   "boxes": {
+    "field": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 84,
+   "label": "editable_brief",
+   "file": "084_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 39.52,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 85,
+   "label": "editable_brief",
+   "file": "085_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 39.69,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 86,
+   "label": "editable_brief",
+   "file": "086_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 39.87,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 87,
+   "label": "editable_brief",
+   "file": "087_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 40.04,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 88,
+   "label": "editable_brief",
+   "file": "088_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 40.2,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 89,
+   "label": "editable_brief",
+   "file": "089_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 40.36,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 90,
+   "label": "editable_brief",
+   "file": "090_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 40.51,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 91,
+   "label": "editable_brief",
+   "file": "091_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 40.65,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 92,
+   "label": "editable_brief",
+   "file": "092_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 40.81,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 93,
+   "label": "editable_brief",
+   "file": "093_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 40.97,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 94,
+   "label": "editable_brief",
+   "file": "094_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 41.12,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 95,
+   "label": "editable_brief",
+   "file": "095_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 41.29,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 96,
+   "label": "editable_brief",
+   "file": "096_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 41.44,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 97,
+   "label": "editable_brief",
+   "file": "097_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 41.59,
+   "boxes": {
+    "field": [
+     13,
+     709,
+     373,
+     54
+    ]
+   }
+  },
+  {
+   "i": 98,
+   "label": "editable_brief",
+   "file": "098_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 41.74,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 99,
+   "label": "editable_brief",
+   "file": "099_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 41.9,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 100,
+   "label": "editable_brief",
+   "file": "100_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 42.05,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 101,
+   "label": "editable_brief",
+   "file": "101_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 42.19,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 102,
+   "label": "editable_brief",
+   "file": "102_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 42.35,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 103,
+   "label": "editable_brief",
+   "file": "103_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 42.52,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 104,
+   "label": "editable_brief",
+   "file": "104_editable_brief.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 42.67,
+   "boxes": {
+    "field": [
+     13,
+     689,
+     373,
+     74
+    ]
+   }
+  },
+  {
+   "i": 105,
+   "label": "editable_sending",
+   "file": "105_editable_sending.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 43.04,
+   "boxes": {
+    "composer": [
+     13,
+     727,
+     373,
+     36
+    ]
+   }
+  },
+  {
+   "i": 106,
+   "label": "editable_plan",
+   "file": "106_editable_plan.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 44.46,
+   "boxes": {
+    "generate": [
+     12,
+     686,
+     375,
+     32
+    ],
+    "plan": [
+     81,
+     338.1,
+     90.5,
+     18
+    ]
+   }
+  },
+  {
+   "i": 107,
+   "label": "editable_generating_1",
+   "file": "107_editable_generating_1.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 44.96,
+   "boxes": {
+    "status": [
+     839.7,
+     453,
+     160.5,
+     22
+    ]
+   }
+  },
+  {
+   "i": 108,
+   "label": "editable_generating_2",
+   "file": "108_editable_generating_2.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 46.17,
+   "boxes": {
+    "status": [
+     839.7,
+     453,
+     160.5,
+     22
+    ]
+   }
+  },
+  {
+   "i": 109,
+   "label": "editable_results",
+   "file": "109_editable_results.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 48.79,
+   "boxes": {
+    "accept": [
+     1289.6,
+     104,
+     130.4,
+     28
+    ],
+    "plate": [
+     420,
+     340,
+     490,
+     276.5
+    ],
+    "feed": [
+     421,
+     177,
+     200,
+     113
+    ],
+    "layers": [
+     930,
+     316,
+     490,
+     16
+    ]
+   }
+  },
+  {
+   "i": 110,
+   "label": "editable_accepted",
+   "file": "110_editable_accepted.jpg",
+   "url": "http://localhost:5199/ai-image/thumbnail?session=312",
+   "t": 51.02,
+   "boxes": {
+    "open_editor": [
+     1156.7,
+     104,
+     162.1,
+     28
+    ]
+   }
+  },
+  {
+   "i": 111,
+   "label": "editor_open",
+   "file": "111_editor_open.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 54.63,
+   "boxes": {
+    "hook_row": [
+     1219,
+     545.4,
+     213,
+     32
+    ],
+    "layers": [
+     1173,
+     449.9,
+     197,
+     18
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "export": [
+     1283.7,
+     43.5,
+     116.3,
+     28
+    ]
+   }
+  },
+  {
+   "i": 112,
+   "label": "editor_hook_selected",
+   "file": "112_editor_hook_selected.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 55.56,
+   "boxes": {
+    "hook_row": [
+     1219,
+     590.4,
+     115,
+     32
+    ],
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 113,
+   "label": "editor_hook_selectall",
+   "file": "113_editor_hook_selectall.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 55.96,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 114,
+   "label": "editor_hook_cleared",
+   "file": "114_editor_hook_cleared.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 56.3,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 115,
+   "label": "editor_hook_type",
+   "file": "115_editor_hook_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 56.55,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 116,
+   "label": "editor_hook_type",
+   "file": "116_editor_hook_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 56.73,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 117,
+   "label": "editor_hook_type",
+   "file": "117_editor_hook_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 56.93,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 118,
+   "label": "editor_hook_type",
+   "file": "118_editor_hook_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 57.12,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 119,
+   "label": "editor_hook_type",
+   "file": "119_editor_hook_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 57.31,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 120,
+   "label": "editor_hook_type",
+   "file": "120_editor_hook_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 57.5,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 121,
+   "label": "editor_hook_type",
+   "file": "121_editor_hook_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 57.69,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 122,
+   "label": "editor_hook_type",
+   "file": "122_editor_hook_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 57.94,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 123,
+   "label": "editor_hook_type",
+   "file": "123_editor_hook_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 58.17,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 124,
+   "label": "editor_hook_type",
+   "file": "124_editor_hook_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 58.4,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 125,
+   "label": "editor_hook_rewritten",
+   "file": "125_editor_hook_rewritten.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 59.06,
+   "boxes": {
+    "content": [
+     1173,
+     188,
+     215,
+     64
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 126,
+   "label": "editor_drag_start",
+   "file": "126_editor_drag_start.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 59.43,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "cursor": [
+     707.6,
+     393.0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "i": 127,
+   "label": "editor_drag",
+   "file": "127_editor_drag.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 59.65,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "cursor": [
+     704.4,
+     389.58,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "i": 128,
+   "label": "editor_drag",
+   "file": "128_editor_drag.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 59.85,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "cursor": [
+     701.2,
+     386.16,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "i": 129,
+   "label": "editor_drag",
+   "file": "129_editor_drag.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 60.03,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "cursor": [
+     698.0,
+     382.74,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "i": 130,
+   "label": "editor_drag",
+   "file": "130_editor_drag.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 60.22,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "cursor": [
+     694.8000000000001,
+     379.32,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "i": 131,
+   "label": "editor_drag",
+   "file": "131_editor_drag.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 60.43,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "cursor": [
+     691.6,
+     375.9,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "i": 132,
+   "label": "editor_drag",
+   "file": "132_editor_drag.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 60.6,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "cursor": [
+     688.4,
+     372.48,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "i": 133,
+   "label": "editor_drag",
+   "file": "133_editor_drag.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 60.82,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "cursor": [
+     685.2,
+     369.06,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "i": 134,
+   "label": "editor_drag",
+   "file": "134_editor_drag.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 61.0,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "cursor": [
+     682.0,
+     365.64,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "i": 135,
+   "label": "editor_drag",
+   "file": "135_editor_drag.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 61.19,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "cursor": [
+     678.8000000000001,
+     362.22,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "i": 136,
+   "label": "editor_drag",
+   "file": "136_editor_drag.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 61.39,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "cursor": [
+     675.6,
+     358.8,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "i": 137,
+   "label": "editor_dragged",
+   "file": "137_editor_dragged.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 62.05,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "cursor": [
+     675.6,
+     358.8,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "i": 138,
+   "label": "editor_color_field",
+   "file": "138_editor_color_field.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 62.52,
+   "boxes": {
+    "color": [
+     1266,
+     286,
+     20,
+     20
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 139,
+   "label": "editor_color_open",
+   "file": "139_editor_color_open.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 63.17,
+   "boxes": {
+    "hex": [
+     1042,
+     350,
+     232,
+     28
+    ],
+    "color": [
+     1266,
+     286,
+     20,
+     20
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 140,
+   "label": "editor_color_type",
+   "file": "140_editor_color_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 63.47,
+   "boxes": {
+    "hex": [
+     1042,
+     350,
+     232,
+     28
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 141,
+   "label": "editor_color_type",
+   "file": "141_editor_color_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 63.67,
+   "boxes": {
+    "hex": [
+     1042,
+     350,
+     232,
+     28
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 142,
+   "label": "editor_color_type",
+   "file": "142_editor_color_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 63.88,
+   "boxes": {
+    "hex": [
+     1042,
+     350,
+     232,
+     28
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 143,
+   "label": "editor_color_type",
+   "file": "143_editor_color_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 64.1,
+   "boxes": {
+    "hex": [
+     1042,
+     350,
+     232,
+     28
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 144,
+   "label": "editor_color_type",
+   "file": "144_editor_color_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 64.3,
+   "boxes": {
+    "hex": [
+     1042,
+     350,
+     232,
+     28
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 145,
+   "label": "editor_color_type",
+   "file": "145_editor_color_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 64.55,
+   "boxes": {
+    "hex": [
+     1042,
+     350,
+     232,
+     28
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 146,
+   "label": "editor_color_type",
+   "file": "146_editor_color_type.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 64.79,
+   "boxes": {
+    "hex": [
+     1042,
+     350,
+     232,
+     28
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 147,
+   "label": "editor_color_set",
+   "file": "147_editor_color_set.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 65.43,
+   "boxes": {
+    "hex": [
+     1042,
+     350,
+     232,
+     28
+    ],
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ]
+   }
+  },
+  {
+   "i": 148,
+   "label": "editor_styled",
+   "file": "148_editor_styled.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 66.19,
+   "boxes": {
+    "canvas": [
+     282,
+     285,
+     640,
+     360
+    ],
+    "export": [
+     1283.7,
+     43.5,
+     116.3,
+     28
+    ]
+   }
+  },
+  {
+   "i": 149,
+   "label": "export_dialog",
+   "file": "149_export_dialog.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 67.14,
+   "boxes": {
+    "dialog": [
+     480,
+     257.5,
+     480,
+     331
+    ],
+    "save": [
+     791.7,
+     544.5,
+     148.3,
+     32
+    ]
+   }
+  },
+  {
+   "i": 150,
+   "label": "export_progress",
+   "file": "150_export_progress.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 67.79,
+   "boxes": {
+    "dialog": [
+     480,
+     289.5,
+     480,
+     267
+    ]
+   }
+  },
+  {
+   "i": 151,
+   "label": "export_done",
+   "file": "151_export_done.jpg",
+   "url": "http://localhost:5199/design-studio/edit?projectId=58",
+   "t": 68.66,
+   "boxes": {
+    "dialog": [
+     480,
+     289.5,
+     480,
+     267
+    ]
+   }
+  }
+ ]
+}

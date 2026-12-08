@@ -1,0 +1,3 @@
+Clippster's Editable thumbnails: it generates a text-free background plate from your video, and the hook arrives as a live text layer in the Image Editor. Change "SUB 10?" to "9:58!" with a keystroke, not a re-roll.
+
+(Demo uses real Clippster UI with a sample plate; generation time is compressed.)

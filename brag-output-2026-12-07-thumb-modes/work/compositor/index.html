@@ -1,0 +1,219 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: InterV; src: url(fonts/InterVariable.woff2) format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: Mont; src: url(fonts/Montserrat-Black.ttf); font-weight: 900; }
+  @font-face { font-family: Mont; src: url(fonts/Montserrat-Bold.ttf); font-weight: 700; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #07080b; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background:
+      radial-gradient(1200px 700px at 50% 38%, rgba(56,189,248,0.10), transparent 70%),
+      radial-gradient(900px 600px at 85% 100%, rgba(56,189,248,0.05), transparent 70%),
+      #07080b;
+    font-family: InterV, Inter, sans-serif; color: #eef0f4; }
+  #grain { position: absolute; inset: 0; opacity: .05; pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,.6) 1px, transparent 1px); background-size: 3px 3px; }
+  #win { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; transform-origin: 0 0;
+    border-radius: 12px; overflow: hidden; background: #0a0c10;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.07), 0 40px 120px rgba(0,0,0,0.65), 0 0 90px rgba(56,189,248,0.07); }
+  #win img { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; }
+  #cursor { position: absolute; left: 0; top: 0; width: 30px; height: 30px; pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
+  .ripple { position: absolute; border: 2.5px solid #38bdf8; border-radius: 50%; pointer-events: none; }
+  .ov { position: absolute; will-change: transform, opacity; }
+  .scrim { left: 0; right: 0; top: 0; height: 360px; background: linear-gradient(180deg, rgba(7,8,11,.94) 0%, rgba(7,8,11,.86) 45%, rgba(7,8,11,0) 100%); }
+  .headline { left: 0; right: 0; top: 96px; text-align: center; font-weight: 650; font-size: 64px; letter-spacing: -1.2px;
+    text-shadow: 0 4px 30px rgba(0,0,0,.85), 0 1px 2px rgba(0,0,0,.9); }
+  .headline em { font-style: normal; color: #7dd3fc; }
+  .caption { left: 50%; bottom: 64px; padding: 16px 30px; border-radius: 999px; font-weight: 600; font-size: 38px; letter-spacing: -.4px;
+    background: rgba(8,10,14,.86); border: 1px solid rgba(255,255,255,.10); box-shadow: 0 12px 40px rgba(0,0,0,.5); white-space: nowrap; }
+  .caption b { color: #7dd3fc; font-weight: 700; }
+  .step { left: 64px; bottom: 64px; padding: 14px 26px 14px 22px; border-radius: 14px; font-weight: 650; font-size: 40px;
+    background: #38bdf8; color: #04131c; box-shadow: 0 12px 40px rgba(56,189,248,.25); display: flex; gap: 14px; align-items: center; }
+  .step i { font-style: normal; font-size: 22px; font-weight: 700; opacity: .7; letter-spacing: 1px; }
+  .tag { left: 48px; top: 40px; padding: 10px 18px; border-radius: 10px; font-weight: 600; font-size: 24px;
+    background: rgba(8,10,14,.82); border: 1px solid rgba(56,189,248,.35); color: #bae6fd; }
+  .pill { left: 50%; bottom: 64px; padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 24px;
+    background: rgba(8,10,14,.85); border: 1px solid rgba(255,255,255,.14); color: #e5e7eb; display:flex; gap:10px; align-items:center; }
+  .pill span.ff { color: #7dd3fc; font-size: 20px; letter-spacing: -2px; }
+  .disclose { right: 48px; bottom: 40px; padding: 8px 14px; border-radius: 8px; font-weight: 550; font-size: 21px;
+    background: rgba(8,10,14,.82); border: 1px solid rgba(255,255,255,.10); color: #c9ced8; }
+  #end { position: absolute; inset: 0; display: none; }
+  .card { position: absolute; top: 250px; width: 800px; }
+  .card .frame { width: 800px; height: 450px; border-radius: 14px; overflow: hidden; position: relative;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.6); }
+  .card .frame img { width: 100%; height: 100%; display: block; }
+  .card .lab { margin-top: 30px; font-size: 44px; font-weight: 650; letter-spacing: -.6px; text-align: center; }
+  .card .lab b { color: #7dd3fc; font-weight: 700; }
+  .badge { position: absolute; left: 16px; top: 16px; padding: 7px 12px; border-radius: 8px; font-size: 20px; font-weight: 650;
+    background: rgba(8,10,14,.8); color: #e5e7eb; border: 1px solid rgba(255,255,255,.14); }
+  .layers { position: absolute; right: 16px; top: 16px; padding: 10px 12px; border-radius: 10px; font-size: 18px; font-weight: 600;
+    background: rgba(14,16,21,.9); border: 1px solid rgba(255,255,255,.12); color: #e5e7eb; line-height: 1.75; }
+  .layers .t { color: #a78bfa; margin-right: 8px; font-weight: 700; }
+  .layers .p { color: #38bdf8; margin-right: 8px; }
+  #brand { position: absolute; left: 0; right: 0; top: 120px; display: flex; justify-content: center; align-items: center; gap: 14px; }
+  #brand img.mark { width: 48px; height: 48px; }
+  #brand img.word { height: 40px; }
+  #foot { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; font-size: 22px; color: #8b93a3; font-weight: 500; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="win"><img id="imA" /><img id="imB" /></div>
+  <div id="fx"></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M5 2.5 L5 19.5 L9.3 15.4 L12.2 21.8 L15 20.6 L12.2 14.3 L18.2 14.3 Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
+  <div id="texts"></div>
+  <div id="end">
+    <div id="brand"><img class="mark" src="assets/logo-titlebar.svg" /><img class="word" src="assets/logo.svg" style="filter: brightness(0) invert(1)" /></div>
+    <div class="card" id="cardL" style="left: 120px">
+      <div class="frame"><img src="assets/quick-a.png" /><div class="badge">Mount Cinder — Quick</div></div>
+      <div class="lab"><b>Quick:</b> finished image</div>
+    </div>
+    <div class="card" id="cardR" style="left: 1000px">
+      <div class="frame"><img src="assets/exported_edited.png" /><div class="badge">Mount Cinder — Editable</div></div>
+      <div class="lab"><b>Editable:</b> live text layers</div>
+    </div>
+    <div id="foot">Two separate projects · same brief · sample artwork staged for this demo</div>
+  </div>
+  <div id="grain"></div>
+</div>
+<script>
+const W = 1920, H = 1080, BASE = (1920 / 1440) * 0.9;
+let F = null;
+const imgCache = {};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = {
+  io: (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  o: (x) => 1 - Math.pow(1 - x, 3),
+  lin: (x) => x,
+  cut: (x) => 1,
+};
+function track(keys, t, fields) {
+  if (t <= keys[0].t) return pick(keys[0], fields);
+  for (let i = 0; i < keys.length - 1; i++) {
+    const a = keys[i], b = keys[i + 1];
+    if (t >= a.t && t < b.t) {
+      if (b.ease === 'cut') return pick(a, fields);
+      const x = (ease[b.ease] || ease.io)((t - a.t) / (b.t - a.t));
+      const o = {}; for (const f of fields) o[f] = a[f] + (b[f] - a[f]) * x; return o;
+    }
+  }
+  return pick(keys[keys.length - 1], fields);
+}
+function pick(k, fields) { const o = {}; for (const f of fields) o[f] = k[f]; return o; }
+function camAt(t) {
+  const c = track(F.cam, t, ['cx', 'cy', 'z']);
+  const S = BASE * c.z;
+  let cx = c.cx, cy = c.cy;
+  const M = 110; // allow a little backdrop past the window edge in close-ups
+  if (1440 * S >= W - 2 * M) cx = clamp(cx, (W / 2 - M) / S, 1440 - (W / 2 - M) / S);
+  if (810 * S >= H - 2 * M) cy = clamp(cy, (H / 2 - M) / S, 810 - (H / 2 - M) / S);
+  return { S, tx: W / 2 - cx * S, ty: H / 2 - cy * S };
+}
+function sm(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+
+function render(t) {
+  const end = F.texts.find((x) => x.kind === 'endcard');
+  // ---- app window
+  const cam = camAt(t);
+  const win = document.getElementById('win');
+  let winOp = 1, winExtra = 1;
+  if (t >= end.t0) { const k = sm((t - end.t0) / 0.25); winOp = 1 - k; winExtra = 1 + 0.06 * k; }
+  win.style.opacity = winOp;
+  win.style.transform = `translate(${W/2 + (cam.tx - W/2) * winExtra}px, ${H/2 + (cam.ty - H/2) * winExtra}px) scale(${cam.S * winExtra})`;
+  // images: current + previous for crossfade
+  let ci = -1;
+  for (let i = 0; i < F.images.length; i++) if (F.images[i].t <= t + 1e-6) ci = i;
+  const A = document.getElementById('imA'), B = document.getElementById('imB');
+  const cur = F.images[Math.max(ci, 0)];
+  const prev = ci > 0 ? F.images[ci - 1] : null;
+  const fa = cur.fade > 0 && prev ? clamp((t - cur.t) / cur.fade, 0, 1) : 1;
+  if (prev && fa < 1) { A.src = 'shots/' + prev.file; A.style.opacity = 1; B.src = 'shots/' + cur.file; B.style.opacity = fa; }
+  else { A.src = 'shots/' + cur.file; A.style.opacity = 1; B.style.opacity = 0; B.removeAttribute('src'); }
+  // ---- cursor
+  const cs = document.getElementById('cursor');
+  const hidden = F.cursorHide.some(([a, b]) => t >= a && t < b);
+  const p = track(F.cursor, t, ['x', 'y']);
+  let press = 0;
+  for (const c of F.clicks) {
+    const hold = c.hold || 0;
+    if (t >= c.t - 0.06 && t < c.t + hold + 0.1) press = 1;
+  }
+  const sx = W / 2 + (p.x * cam.S + cam.tx - W / 2) * winExtra, sy = H / 2 + (p.y * cam.S + cam.ty - H / 2) * winExtra;
+  cs.style.opacity = hidden ? 0 : 1;
+  cs.style.transform = `translate(${sx - 6}px, ${sy - 2}px) scale(${press ? 0.86 : 1})`;
+  // ripples
+  const fx = document.getElementById('fx'); fx.innerHTML = '';
+  if (!hidden) for (const c of F.clicks) {
+    const dt = t - c.t;
+    const cutBetween = F.cam.some((k) => k.ease === 'cut' && k.t > c.t && k.t <= t);
+    if (dt >= 0 && dt < 0.3 && !cutBetween) {
+      const x = c.x * cam.S + cam.tx, y = c.y * cam.S + cam.ty;
+      const r = 10 + 40 * ease.o(dt / 0.3);
+      const d = document.createElement('div'); d.className = 'ripple';
+      d.style.left = (x - r) + 'px'; d.style.top = (y - r) + 'px'; d.style.width = d.style.height = (2 * r) + 'px';
+      d.style.opacity = (1 - dt / 0.3) * 0.9; fx.appendChild(d);
+    }
+  }
+  // ---- texts
+  const tx = document.getElementById('texts'); tx.innerHTML = '';
+  for (const o of F.texts) {
+    if (o.kind === 'endcard') continue;
+    if (t < o.t0 || t >= o.t1) continue;
+    const fin = sm((t - o.t0) / 0.25), fout = sm((o.t1 - t) / 0.22);
+    const k = Math.min(fin, fout);
+    const d = document.createElement('div'); d.className = 'ov ' + o.kind;
+    if (o.kind === 'caption') {
+      d.innerHTML = o.text.replace(/^([^:]+:)/, '<b>$1</b>');
+      d.style.transform = `translate(-50%, ${(1 - k) * 18}px)`;
+    } else if (o.kind === 'headline') {
+      const sc = document.createElement('div'); sc.className = 'ov scrim'; sc.style.opacity = k; tx.appendChild(sc);
+      d.innerHTML = o.text.replace('room to make it yours', '<em>room to make it yours</em>');
+      d.style.transform = `translateY(${(1 - k) * 22}px)`;
+    } else if (o.kind === 'step') {
+      const n = { Rewrite: '01', Reposition: '02', Restyle: '03' }[o.text] || '';
+      d.innerHTML = `<i>${n}</i>${o.text}`;
+      d.style.transform = `translateX(${(1 - k) * -24}px)`;
+    } else if (o.kind === 'pill') {
+      d.innerHTML = `<span class="ff">▶▶</span>${o.text}`;
+      d.style.transform = `translate(-50%, ${(1 - k) * 18}px)`;
+    } else { d.textContent = o.text; }
+    d.style.opacity = k; tx.appendChild(d);
+  }
+  // ---- end card
+  const E = document.getElementById('end');
+  if (t >= end.t0) {
+    E.style.display = 'block';
+    const kb = sm((t - end.t0 - 0.28) / 0.35);
+    document.getElementById('brand').style.opacity = kb;
+    document.getElementById('brand').style.transform = `translateY(${(1 - kb) * -14}px)`;
+    const kl = sm((t - end.t0 - 0.3) / 0.4), kr = sm((t - end.t0 - 0.42) / 0.4);
+    const L = document.getElementById('cardL'), R = document.getElementById('cardR');
+    L.style.opacity = kl; L.style.transform = `translateY(${(1 - kl) * 40}px) scale(${0.96 + 0.04 * kl})`;
+    R.style.opacity = kr; R.style.transform = `translateY(${(1 - kr) * 40}px) scale(${0.96 + 0.04 * kr})`;
+    const kf = sm((t - end.t0 - 0.7) / 0.4);
+    document.getElementById('foot').style.opacity = kf;
+  } else E.style.display = 'none';
+}
+
+async function ready() {
+  await document.fonts.ready;
+  const imgs = [...document.querySelectorAll('img')].filter((i) => i.src);
+  await Promise.all(imgs.map((i) => (i.complete ? i.decode().catch(() => {}) : new Promise((r) => { i.onload = i.onerror = r; }))));
+}
+window.setup = async (film, files) => {
+  F = film;
+  // preload this scene's screenshots so every frame is a pure function of t
+  await Promise.all(files.map((f) => new Promise((r) => { const im = new Image(); im.onload = () => { im.decode().then(r, r); }; im.onerror = r; im.src = 'shots/' + f; imgCache[f] = im; })));
+  await ready();
+};
+window.frame = async (t) => {
+  render(t);
+  const imgs = [document.getElementById('imA'), document.getElementById('imB')].filter((i) => i.getAttribute('src'));
+  await Promise.all(imgs.map((i) => (i.complete ? i.decode().catch(() => {}) : new Promise((r) => { i.onload = i.onerror = r; }))));
+};
+</script>
+</body>
+</html>

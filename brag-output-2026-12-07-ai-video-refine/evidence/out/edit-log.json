@@ -1,0 +1,149 @@
+{
+  "textLane": [
+    {
+      "id": "scene-text:s1:headline",
+      "label": "Headline",
+      "value": "Every great climb begins with one small step toward the light"
+    },
+    {
+      "id": "scene-text:s1:kicker",
+      "label": "Kicker",
+      "value": "LANTERN TIDE · ANY%"
+    },
+    {
+      "id": "scene-text:s5:headline",
+      "label": "Time",
+      "value": "9:58.41"
+    },
+    {
+      "id": "scene-text:s5:subline",
+      "label": "Subline",
+      "value": "NEW PERSONAL BEST"
+    }
+  ],
+  "edit1": {
+    "selected": "scene-text:s1:headline",
+    "inspector": "ShotInspector copyField panel (label \"Headline\")",
+    "timingPanel": {
+      "id": "s1",
+      "start": 0,
+      "duration": 3,
+      "linked": true,
+      "shot": true
+    },
+    "before": "Every great climb begins with one small step toward the light",
+    "after": "Sub-10. Finally.",
+    "copyFieldAfter": {
+      "id": "scene-text:s1:headline",
+      "shotId": "s1",
+      "key": "headline",
+      "label": "Headline",
+      "value": "Sub-10. Finally."
+    },
+    "unchanged": true
+  },
+  "edit2": {
+    "selected": "s3",
+    "timingBefore": {
+      "id": "s3",
+      "start": 6.5,
+      "duration": 4.5,
+      "linked": false,
+      "shot": true
+    },
+    "timingAfter": {
+      "id": "s3",
+      "start": 6.5,
+      "duration": 3,
+      "linked": false,
+      "shot": true
+    },
+    "placedBefore": [
+      {
+        "id": "s1",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "id": "s2",
+        "start": 3,
+        "end": 6.5
+      },
+      {
+        "id": "s3",
+        "start": 6.5,
+        "end": 11
+      },
+      {
+        "id": "s4",
+        "start": 11,
+        "end": 14
+      },
+      {
+        "id": "s5",
+        "start": 14,
+        "end": 17
+      }
+    ],
+    "placedAfter": [
+      {
+        "id": "s1",
+        "start": 0,
+        "end": 3
+      },
+      {
+        "id": "s2",
+        "start": 3,
+        "end": 6.5
+      },
+      {
+        "id": "s3",
+        "start": 6.5,
+        "end": 9.5
+      },
+      {
+        "id": "s4",
+        "start": 9.5,
+        "end": 12.5
+      },
+      {
+        "id": "s5",
+        "start": 12.5,
+        "end": 15.5
+      }
+    ],
+    "totalBefore": 17,
+    "totalAfter": 15.5,
+    "sourceInUnchanged": true
+  },
+  "edit3": {
+    "selected": "transition:s5",
+    "timingPanel": null,
+    "before": "flash",
+    "after": "dissolve",
+    "timelineBlock": {
+      "start": 12.3,
+      "duration": 0.4
+    }
+  },
+  "validate_before": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
+  },
+  "validate_doc1": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
+  },
+  "validate_doc2": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
+  },
+  "validate_doc3": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
+  }
+}

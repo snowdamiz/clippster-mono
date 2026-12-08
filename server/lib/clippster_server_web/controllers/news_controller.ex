@@ -2,7 +2,6 @@ defmodule ClippsterServerWeb.NewsController do
   use ClippsterServerWeb, :controller
 
   alias ClippsterServer.News
-  alias ClippsterServer.News.NewsPoller
 
   require Logger
 
@@ -48,56 +47,14 @@ defmodule ClippsterServerWeb.NewsController do
     end
   end
 
-  @doc """
-  POST /api/news/search
-
-  Searches for news articles by keyword.
-
-  Body params:
-    - query: Search query (required)
-    - limit: Number of articles (default: 10)
-    - store: Whether to store results (default: false)
-  """
-  def search(conn, %{"query" => query} = params) do
-    limit = parse_limit(params["limit"])
-    store = params["store"] == "true"
-
-    case News.search_and_store_news(query, limit: limit, store: store) do
-      {:ok, articles, _stored_count} ->
-        render(conn, :index, articles: articles)
-
-      {:error, :api_key_not_configured} ->
-        conn
-        |> put_status(:service_unavailable)
-        |> json(%{error: "News API not configured"})
-
-      {:error, reason} ->
-        Logger.error("News search failed: #{inspect(reason)}")
-
-        conn
-        |> put_status(:internal_server_error)
-        |> json(%{error: "Failed to search news"})
-    end
+  @doc "Searches cached server articles only; never calls TheNewsAPI."
+  def search(conn, %{"query" => query} = params) when is_binary(query) do
+    articles = News.search_news(query, limit: parse_limit(params["limit"]))
+    render(conn, :index, articles: articles)
   end
 
   def search(conn, _params) do
-    conn
-    |> put_status(:bad_request)
-    |> json(%{error: "Query parameter is required"})
-  end
-
-  @doc """
-  POST /api/news/fetch
-
-  Manually triggers a news fetch (admin only).
-  """
-  def fetch(conn, _params) do
-    # Note: In production, you'd want to add admin authentication here
-    NewsPoller.fetch_now()
-
-    conn
-    |> put_status(:accepted)
-    |> json(%{message: "News fetch triggered"})
+    conn |> put_status(:bad_request) |> json(%{error: "A text query is required"})
   end
 
   @doc """

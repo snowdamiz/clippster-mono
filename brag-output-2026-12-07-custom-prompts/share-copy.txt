@@ -1,0 +1,1 @@
+Tell Clippster what you're looking for. Write a detection prompt in plain words, like "practical advice, self-contained, no clips under 20 seconds", save it, then pick it by name when you detect clips in a VOD. The four built-in detectors stay read-only, and your prompts sit right next to them.

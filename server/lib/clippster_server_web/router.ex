@@ -383,6 +383,7 @@ defmodule ClippsterServerWeb.Router do
     post("/clips/detect-chunked", ClipsController, :detect_chunked)
     post("/clips/detect-realtime", ClipsController, :detect_realtime)
     post("/clips/transcribe", ClipsController, :transcribe)
+    post("/clips/translate-captions", CaptionTranslationController, :create)
 
     # Real-time detection credit deduction
     post("/credits/deduct", ClipsController, :deduct_realtime_credits)
@@ -396,7 +397,6 @@ defmodule ClippsterServerWeb.Router do
     get("/news/ai-context", NewsController, :ai_context)
     get("/news/:uuid", NewsController, :show)
     post("/news/search", NewsController, :search)
-    post("/news/fetch", NewsController, :fetch)
 
     # AI video editor (reference-matched editing on Hyperframes)
     get("/ai/video/policy", AIVideoController, :policy)

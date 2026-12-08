@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL, SUPPORT_URL } from '@/lib/support'
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import { Shield, Eye, Database, Lock, UserCheck, Mail, Globe } from 'lucide-react'
@@ -66,7 +67,7 @@ While we strive to protect your personal information, no method of transmission 
 • Opt-out: Unsubscribe from marketing communications at any time
 • Account Deletion: Delete your account and associated data
 
-To exercise these rights, contact us at privacy@clippster.app`,
+To exercise these rights, contact us at ${SUPPORT_EMAIL}`,
   },
   {
     icon: Globe,
@@ -86,7 +87,7 @@ For users in the European Economic Area (EEA), we comply with GDPR requirements 
     title: 'Contact Us',
     content: `If you have any questions about this Privacy Policy or our data practices, please contact OpenWorth Technologies Inc.:
 
-Email: privacy@clippster.app
+Email: ${SUPPORT_EMAIL}
 
 We will respond to your inquiry within 30 days.
 
@@ -144,7 +145,9 @@ export function PrivacyPage() {
                     <h2 className="text-xl font-semibold text-white pt-1.5">{section.title}</h2>
                   </div>
                   <div className="text-zinc-400 text-sm leading-relaxed whitespace-pre-line pl-14">
-                    {section.content}
+                    {section.content.split(SUPPORT_EMAIL).map((part, index) => index === 0 ? part : (
+                      <span key={index}><a href={SUPPORT_URL}>{SUPPORT_EMAIL}</a>{part}</span>
+                    ))}
                   </div>
                 </div>
               </section>

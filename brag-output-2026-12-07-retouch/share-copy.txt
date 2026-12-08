@@ -1,0 +1,1 @@
+Lint, shadow, backdrop. One studio shot cleaned up in Clippster's Image Editor: Magic Eraser for the backdrop, Background Eraser for the shadow, and Clone Stamp inside a lasso for the lint. Then a headline goes on and it exports as a thumbnail. Every edit in the clip is a real stroke in the app.

@@ -196,6 +196,8 @@ export async function getChunkMetadataForProcessing(rawVideoId: string): Promise
     // But if we just finished transcribing them, they should be there.
   }
 
+  const languages = new Set(chunks.map(({ language }) => language).filter(Boolean));
+
   return {
     hasChunkedTranscript: true,
     chunks: chunks.map((chunk) => ({
@@ -206,6 +208,6 @@ export async function getChunkMetadataForProcessing(rawVideoId: string): Promise
       raw_json: chunk.raw_json,
     })),
     totalDuration: chunkedTranscript.total_duration,
-    language: chunkedTranscript.language,
+    language: languages.size > 1 ? "mul" : [...languages][0] ?? chunkedTranscript.language,
   };
 }

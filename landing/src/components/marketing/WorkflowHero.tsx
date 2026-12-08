@@ -4,7 +4,7 @@ import {DownloadLink} from './DownloadLink'
 const steps=['Bring in videos, VODs, and live sources','Find and review your clips','Make the edit your own','Build, export, and publish']
 const details=['Local files, downloaded VODs, or live recordings. Your source footage stays at the start of the workflow.','Let AI create clips automatically while a stream is live, or create clips from recorded footage. Review the clips or choose a range manually.','Edit the source directly or refine a clip. Trim, frame, add sound and captions; create covers in Image Studio.','Build a clip or export your edit. Keep the file, publish now, or schedule to connected social accounts.']
 export function WorkflowHero(){
- const [step,setStep]=useState(0),[paused,setPaused]=useState(false),[reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+ const [step,setStep]=useState(0),[paused,setPaused]=useState(false),[reduced,setReduced]=useState(()=>typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
  const svg=useRef<SVGSVGElement>(null)
  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const change=()=>setReduced(media.matches);media.addEventListener('change',change);return()=>media.removeEventListener('change',change)},[])
  useEffect(()=>{if(paused||reduced)return;const timer=window.setInterval(()=>{if(!document.hidden)setStep(s=>(s+1)%4)},5000);return()=>window.clearInterval(timer)},[paused,reduced])

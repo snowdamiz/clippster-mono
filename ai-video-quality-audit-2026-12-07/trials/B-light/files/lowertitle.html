@@ -1,0 +1,27 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"text","type":"string","label":"Words on screen","default":"SEASON 3"},{"id":"accent","type":"string","label":"Accent","default":"#19e3ff"}]'>
+<head><meta charset="UTF-8" /></head>
+<body><template>
+<style>
+#root{position:absolute;inset:0}
+#lowertitle-box{position:absolute;left:110px;bottom:110px;display:flex;align-items:center;gap:22px}
+#lowertitle-bar{width:10px;height:120px;border-radius:5px}
+#lowertitle-text{font:400 130px/1 "Bebas Neue",sans-serif;color:#fff;letter-spacing:.03em;text-shadow:0 4px 24px rgba(0,0,0,.6);white-space:nowrap}
+</style>
+<div id="root" data-composition-id="lowertitle" data-width="1920" data-height="1080">
+<div id="lowertitle-box"><div id="lowertitle-bar"></div><div id="lowertitle-text"></div></div>
+</div>
+<script>
+(function(){
+const { text, accent } = window.__hyperframes.getVariables();
+const el = document.getElementById("lowertitle-text"); el.textContent = text;
+document.getElementById("lowertitle-bar").style.background = accent;
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#lowertitle-bar", { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "power3.out" }, 0);
+tl.fromTo(el, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0.1);
+tl.to("#lowertitle-box", { x: 16, duration: 1.4, ease: "none" }, 0.55);
+tl.to("#lowertitle-box", { opacity: 0, duration: 0.25, ease: "power2.in" }, 1.95);
+window.__timelines["lowertitle"] = tl;
+})();
+</script>
+</template></body></html>

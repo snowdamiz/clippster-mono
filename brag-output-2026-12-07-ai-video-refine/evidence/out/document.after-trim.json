@@ -1,0 +1,104 @@
+{
+  "title": "Lantern Tide — sub-10 recap",
+  "format": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "music": {
+    "mediaId": "m2",
+    "start": 0,
+    "volume": 0.6
+  },
+  "clipAudio": 0.8,
+  "shots": [
+    {
+      "id": "s1",
+      "mediaId": null,
+      "scene": {
+        "composition": "compositions/title-card.html",
+        "label": "Title card",
+        "variables": {
+          "headline": "Sub-10. Finally.",
+          "kicker": "LANTERN TIDE · ANY%",
+          "accent": "#FF6B00"
+        }
+      },
+      "sourceIn": 0,
+      "duration": 3,
+      "speed": 1,
+      "move": "none",
+      "transitionIn": "cut",
+      "refShot": null,
+      "description": "Title over the storm",
+      "alternates": []
+    },
+    {
+      "id": "s2",
+      "mediaId": "m1",
+      "scene": null,
+      "sourceIn": 12,
+      "duration": 3.5,
+      "speed": 1,
+      "move": "push-in",
+      "transitionIn": "cut",
+      "refShot": null,
+      "description": "Storm stairs climb",
+      "alternates": []
+    },
+    {
+      "id": "s3",
+      "mediaId": "m1",
+      "scene": null,
+      "sourceIn": 140,
+      "duration": 3,
+      "speed": 1,
+      "move": "pan-right",
+      "transitionIn": "cut",
+      "refShot": null,
+      "description": "Gallery ledge near-fall",
+      "alternates": [
+        {
+          "mediaId": "m1",
+          "sourceIn": 151,
+          "description": "Second ledge slip, closer"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "mediaId": "m1",
+      "scene": null,
+      "sourceIn": 208,
+      "duration": 3,
+      "speed": 1,
+      "move": "punch",
+      "transitionIn": "flash",
+      "refShot": null,
+      "description": "Final jump to the lantern",
+      "alternates": []
+    },
+    {
+      "id": "s5",
+      "mediaId": null,
+      "scene": {
+        "composition": "compositions/end-card.html",
+        "label": "End card",
+        "variables": {
+          "headline": "9:58.41",
+          "subline": "NEW PERSONAL BEST",
+          "accent": "#FFD23F"
+        }
+      },
+      "sourceIn": 0,
+      "duration": 3,
+      "speed": 1,
+      "move": "none",
+      "transitionIn": "flash",
+      "refShot": null,
+      "description": "Final time",
+      "alternates": []
+    }
+  ],
+  "overlays": []
+}

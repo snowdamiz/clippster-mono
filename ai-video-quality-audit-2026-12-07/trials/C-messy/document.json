@@ -1,0 +1,113 @@
+{
+ "title": "Final Lap",
+ "format": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30
+ },
+ "music": null,
+ "clipAudio": 1,
+ "shots": [
+  {
+   "id": "open",
+   "mediaId": null,
+   "scene": {
+    "composition": "compositions/title.html",
+    "variables": {
+     "text": "FINAL LAP",
+     "kicker": "LAP 3/3",
+     "accent": "#19e3ff"
+    },
+    "label": "Title"
+   },
+   "sourceIn": 0,
+   "duration": 2,
+   "speed": 1,
+   "move": "none",
+   "transitionIn": "cut",
+   "refShot": null,
+   "description": "Neon title",
+   "alternates": []
+  },
+  {
+   "id": "race1",
+   "mediaId": "m1",
+   "scene": null,
+   "sourceIn": 38.4,
+   "duration": 3,
+   "speed": 1,
+   "move": "push-in",
+   "transitionIn": "flash",
+   "refShot": null,
+   "description": "Chasing the leader",
+   "alternates": []
+  },
+  {
+   "id": "race2",
+   "mediaId": "m1",
+   "scene": null,
+   "sourceIn": 42.6,
+   "duration": 2.5,
+   "speed": 1,
+   "move": "punch",
+   "transitionIn": "cut",
+   "refShot": null,
+   "description": "Takes the lead",
+   "alternates": []
+  },
+  {
+   "id": "boss",
+   "mediaId": "m1",
+   "scene": null,
+   "sourceIn": 98.6,
+   "duration": 4.5,
+   "speed": 1,
+   "move": "shake",
+   "transitionIn": "flash",
+   "refShot": null,
+   "description": "Boss fight",
+   "alternates": [
+    {
+     "mediaId": "m1",
+     "sourceIn": 101.5,
+     "description": "Boss nearly defeated"
+    }
+   ]
+  },
+  {
+   "id": "race3",
+   "mediaId": "m1",
+   "scene": null,
+   "sourceIn": 44.6,
+   "duration": 1.5,
+   "speed": 1,
+   "move": "push-in",
+   "transitionIn": "flash",
+   "refShot": null,
+   "description": "Lead locked in",
+   "alternates": []
+  },
+  {
+   "id": "end",
+   "mediaId": null,
+   "scene": {
+    "composition": "compositions/title.html",
+    "variables": {
+     "text": "1ST PLACE",
+     "kicker": "FINAL LAP",
+     "accent": "#ff2e88"
+    },
+    "label": "End title"
+   },
+   "sourceIn": 0,
+   "duration": 2.5,
+   "speed": 1,
+   "move": "none",
+   "transitionIn": "dip",
+   "refShot": null,
+   "description": "1st place title",
+   "alternates": []
+  }
+ ],
+ "overlays": []
+}

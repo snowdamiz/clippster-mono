@@ -1,0 +1,114 @@
+{
+  "fired": [
+    {
+      "t": 1.75,
+      "name": "click New project",
+      "at": 1.7666666666666666
+    },
+    {
+      "t": 3.3,
+      "name": "click Create",
+      "at": 3.3
+    },
+    {
+      "t": 3.55,
+      "name": "api createImageSession",
+      "at": 3.566666666666667
+    },
+    {
+      "t": 4,
+      "name": "cut → session page",
+      "at": 4
+    },
+    {
+      "t": 6.25,
+      "name": "click Send (brief)",
+      "at": 6.266666666666667
+    },
+    {
+      "t": 7.1,
+      "name": "api sendImageMessage → ready_to_generate",
+      "at": 7.1
+    },
+    {
+      "t": 8.75,
+      "name": "click Create image",
+      "at": 8.766666666666667
+    },
+    {
+      "t": 10,
+      "name": "api prepareImagePrompt",
+      "at": 10
+    },
+    {
+      "t": 11.55,
+      "name": "api generateImage → 3 candidates",
+      "at": 11.566666666666666
+    },
+    {
+      "t": 16.35,
+      "name": "click Send (revision)",
+      "at": 16.366666666666667
+    },
+    {
+      "t": 17.15,
+      "name": "api sendImageMessage → ready_to_edit",
+      "at": 17.166666666666668
+    },
+    {
+      "t": 17.85,
+      "name": "click Apply changes",
+      "at": 17.866666666666667
+    },
+    {
+      "t": 18.6,
+      "name": "api prepareImageRevision",
+      "at": 18.6
+    },
+    {
+      "t": 19.4,
+      "name": "api reviseImage → revision candidate",
+      "at": 19.4
+    },
+    {
+      "t": 21.55,
+      "name": "open Export menu",
+      "at": 21.566666666666666
+    },
+    {
+      "t": 22,
+      "name": "hover Save locally",
+      "at": 22
+    },
+    {
+      "t": 22.25,
+      "name": "click Save locally",
+      "at": 22.266666666666666
+    }
+  ],
+  "api": [
+    "createImageSession",
+    "createImageSession",
+    "getImageSession",
+    "msg:Stream promo: a geom",
+    "sendImageMessage",
+    "getImageSession",
+    "prepareImagePrompt",
+    "generateImage",
+    "msg:Make the background ",
+    "sendImageMessage",
+    "prepareImageRevision",
+    "reviseImage"
+  ],
+  "exports": [
+    "saveImageLocally"
+  ],
+  "pushes": [
+    {
+      "path": "/ai-image/session",
+      "query": {
+        "session": "1"
+      }
+    }
+  ]
+}

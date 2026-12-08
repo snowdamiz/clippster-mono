@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL, SUPPORT_URL } from '@/lib/support'
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import { FileText, Scale, AlertTriangle, CreditCard, Ban, RefreshCw, Gavel } from 'lucide-react'
@@ -104,7 +105,7 @@ Dispute Resolution: Any disputes arising from these Terms or your use of the Ser
 
 Class Action Waiver: You agree to resolve disputes individually and waive any right to participate in class action lawsuits.
 
-Contact: For legal inquiries, contact OpenWorth Technologies Inc. at legal@clippster.app
+Contact: For legal inquiries, contact OpenWorth Technologies Inc. at ${SUPPORT_EMAIL}
 
 These Terms of Service were last updated on October 17, 2026.`,
   },
@@ -160,7 +161,9 @@ export function TermsPage() {
                     <h2 className="text-xl font-semibold text-white pt-1.5">{section.title}</h2>
                   </div>
                   <div className="text-zinc-400 text-sm leading-relaxed whitespace-pre-line pl-14">
-                    {section.content}
+                    {section.content.split(SUPPORT_EMAIL).map((part, index) => index === 0 ? part : (
+                      <span key={index}><a href={SUPPORT_URL}>{SUPPORT_EMAIL}</a>{part}</span>
+                    ))}
                   </div>
                 </div>
               </section>

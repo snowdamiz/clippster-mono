@@ -47,11 +47,19 @@ pub fn create_fontconfig_file(fonts_dir: &std::path::Path) -> Result<(), String>
     // Convert Windows path to Unix-style path for fontconfig
     let fonts_dir_str = fonts_dir.to_string_lossy().replace("\\", "/");
 
+    let system_font_dirs = if cfg!(target_os = "windows") {
+        r#"<dir>WINDOWSFONTDIR</dir><dir prefix="xdg">Microsoft/Windows/Fonts</dir>"#
+    } else if cfg!(target_os = "macos") {
+        "<dir>/System/Library/Fonts</dir><dir>/Library/Fonts</dir><dir>~/Library/Fonts</dir>"
+    } else {
+        "<dir>/usr/share/fonts</dir><dir>/usr/local/share/fonts</dir>"
+    };
     let fontconfig_content = format!(
         r#"<?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
 <fontconfig>
     <dir>{}</dir>
+    {system_font_dirs}
     <cachedir>{}/font-cache</cachedir>
 </fontconfig>
 "#,

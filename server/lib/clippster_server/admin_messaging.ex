@@ -76,7 +76,14 @@ defmodule ClippsterServer.AdminMessaging do
     audience =
       case input(attrs, "audience") do
         value
-        when value in ["waitlist", "all_users", "individual", "never_subscribed", "win_back"] ->
+        when value in [
+               "waitlist",
+               "all_users",
+               "individual",
+               "custom",
+               "never_subscribed",
+               "win_back"
+             ] ->
           value
 
         _ ->
@@ -127,7 +134,7 @@ defmodule ClippsterServer.AdminMessaging do
                {:error, reason} -> Repo.rollback(reason)
              end
            end) do
-      if offer do
+      if offer || audience == "custom" do
         {:ok, campaign, %{sent_count: 0, failed_count: 0, queued: true}}
       else
         stats = deliver_recipients(records, campaign, subject, body, preheader)
@@ -146,8 +153,8 @@ defmodule ClippsterServer.AdminMessaging do
   def retry_failed_recipients(campaign_id) do
     with {:ok, campaign_id} <- parse_campaign_id(campaign_id),
          %EmailCampaign{} = campaign <- Repo.get(EmailCampaign, campaign_id) do
-      if campaign.offer,
-        do: queue_offer_retry(campaign),
+      if campaign.offer || campaign.audience == "custom",
+        do: queue_campaign_retry(campaign),
         else: retry_failed_recipients_for_campaign(campaign)
     else
       _ -> {:error, "Campaign not found"}
@@ -163,7 +170,7 @@ defmodule ClippsterServer.AdminMessaging do
     end
   end
 
-  defp queue_offer_retry(campaign) do
+  defp queue_campaign_retry(campaign) do
     case Repo.transaction(fn ->
            campaign =
              Repo.one!(from c in EmailCampaign, where: c.id == ^campaign.id, lock: "FOR UPDATE")
@@ -186,11 +193,11 @@ defmodule ClippsterServer.AdminMessaging do
     end
   end
 
-  def process_queued_offers do
+  def process_queued_campaigns do
     ids =
       Repo.all(
         from c in EmailCampaign,
-          where: c.status == "sending" and not is_nil(c.offer),
+          where: c.status == "sending" and (not is_nil(c.offer) or c.audience == "custom"),
           order_by: c.id,
           select: c.id
       )
@@ -203,7 +210,7 @@ defmodule ClippsterServer.AdminMessaging do
 
           if locked? do
             try do
-              process_queued_offer(id)
+              process_queued_campaign(id)
             after
               Repo.query!("SELECT pg_advisory_unlock($1::bigint)", [-id])
             end
@@ -214,7 +221,7 @@ defmodule ClippsterServer.AdminMessaging do
     end)
   end
 
-  defp process_queued_offer(id) do
+  defp process_queued_campaign(id) do
     case Repo.get(EmailCampaign, id) do
       %EmailCampaign{status: "sending"} = campaign ->
         recipients =
@@ -317,7 +324,8 @@ defmodule ClippsterServer.AdminMessaging do
           {:error, "Invalid recipient selection"}
       end
     else
-      resolve_recipients(audience, input(attrs, "target_email"))
+      key = if audience == "custom", do: "recipient_emails", else: "target_email"
+      resolve_recipients(audience, input(attrs, key))
     end
   end
 
@@ -344,6 +352,23 @@ defmodule ClippsterServer.AdminMessaging do
       )
 
     {:ok, normalize_recipient_emails(emails)}
+  end
+
+  defp resolve_recipients("custom", pasted_emails) do
+    emails = String.split(pasted_emails, ~r/[\s,;]+/, trim: true)
+    invalid = Enum.reject(emails, &EmailAddress.valid?(normalize_email(&1)))
+
+    cond do
+      emails == [] ->
+        {:error, "Paste at least one email address"}
+
+      invalid != [] ->
+        {:error,
+         "Invalid email addresses (#{length(invalid)}): #{Enum.join(Enum.take(invalid, 5), ", ")}"}
+
+      true ->
+        {:ok, normalize_recipient_emails(emails)}
+    end
   end
 
   defp resolve_recipients("individual", target_email) do
@@ -486,14 +511,16 @@ defmodule ClippsterServer.AdminMessaging do
     end
   end
 
-  defp recipient_body(_recipient, %{offer: nil}, body), do: {:ok, body}
-
   defp recipient_body(recipient, campaign, body) do
     if Repo.exists?(from s in EmailSuppression, where: s.email == ^recipient.email) do
       {:error, "Recipient unsubscribed or is suppressed"}
     else
-      with {:ok, code} <- SubscriptionOffers.issue(campaign, recipient) do
-        {:ok, SubscriptionOffers.render(body, campaign.offer, code)}
+      if campaign.offer do
+        with {:ok, code} <- SubscriptionOffers.issue(campaign, recipient) do
+          {:ok, SubscriptionOffers.render(body, campaign.offer, code)}
+        end
+      else
+        {:ok, body}
       end
     end
   end

@@ -1,0 +1,122 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:M;src:url(Montserrat-Black.ttf);font-weight:900}
+@font-face{font-family:M;src:url(Montserrat-BlackItalic.ttf);font-weight:900;font-style:italic}
+@font-face{font-family:M;src:url(Montserrat-ExtraBold.ttf);font-weight:800}
+html,body{margin:0;background:#000}
+svg{display:block}
+</style></head>
+<body><div id="root"></div>
+<script>
+// FIXTURE ARTWORK for the Clippster brag video. Hand-built SVG, NOT output of the image model.
+const q = new URLSearchParams(location.search);
+const bg = q.get('bg') || 'night';      // night | sunset
+const layout = q.get('layout') || 'a';  // a | b | c  (three create-variants)
+const W = 1536, H = 864;
+
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+
+function fox(){
+  const P=(pts,f)=>`<polygon points="${pts}" fill="${f}"/>`;
+  return `
+  <g>
+    ${P('-230,330 -110,150 0,190 110,150 230,330','#2a2346')}
+    ${P('-110,150 0,190 0,330 -150,330','#342b57')}
+    ${P('-40,200 0,190 40,200 0,330','#211b3a')}
+    ${P('-150,-60 -120,-235 -38,-112','#e8642c')}
+    ${P('-128,-84 -114,-196 -66,-112','#3b1d2e')}
+    ${P('150,-60 120,-235 38,-112','#d4541f')}
+    ${P('128,-84 114,-196 66,-112','#311827')}
+    ${P('-40,-112 40,-112 0,-30','#f6853f')}
+    ${P('-150,-60 -40,-112 0,-30','#ec6a2e')}
+    ${P('150,-60 40,-112 0,-30','#d65a22')}
+    ${P('-150,-60 0,-30 -62,40','#f07a3a')}
+    ${P('150,-60 0,-30 62,40','#cf5420')}
+    ${P('-150,-60 -62,40 -182,14','#f39255')}
+    ${P('150,-60 62,40 182,14','#c24c1c')}
+    ${P('-182,14 -62,40 0,128 -92,110','#f6f1ea')}
+    ${P('182,14 62,40 0,128 92,110','#e2d9cf')}
+    ${P('-182,14 -92,110 -120,120','#e9e1d8')}
+    ${P('182,14 92,110 120,120','#cfc5ba')}
+    ${P('0,-30 -62,40 0,86','#ef7234')}
+    ${P('0,-30 62,40 0,86','#d85d24')}
+    ${P('-62,40 0,86 0,128','#fbf7f2')}
+    ${P('62,40 0,86 0,128','#e8e0d6')}
+    ${P('-20,104 20,104 0,128','#1d1220')}
+    ${P('-96,-22 -38,-12 -66,8','#1d1220')}
+    ${P('96,-22 38,-12 66,8','#1d1220')}
+    <circle cx="-58" cy="-11" r="5" fill="#fff"/><circle cx="58" cy="-11" r="5" fill="#fff"/>
+    <path d="M -168 -40 Q 0 -215 168 -40" stroke="#1c2130" stroke-width="20" fill="none" stroke-linecap="round"/>
+    <path d="M -168 -40 Q 0 -215 168 -40" stroke="#2dd4bf" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/>
+    <rect x="-212" y="-72" width="58" height="104" rx="24" fill="#1c2130"/>
+    <rect x="-204" y="-58" width="10" height="76" rx="5" fill="#2dd4bf"/>
+    <rect x="154" y="-72" width="58" height="104" rx="24" fill="#1c2130"/>
+    <rect x="194" y="-58" width="10" height="76" rx="5" fill="#2dd4bf"/>
+    <path d="M 178 26 Q 168 120 70 118" stroke="#1c2130" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <circle cx="64" cy="118" r="14" fill="#1c2130"/><circle cx="64" cy="118" r="5" fill="#2dd4bf"/>
+  </g>`;
+}
+
+function nightBg(seed){
+  const r=rng(seed); let stars='';
+  for(let i=0;i<140;i++){const x=r()*W,y=r()*H*0.62,s=r()*2.2+0.4;stars+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(2)}" fill="#fff" opacity="${(0.35+r()*0.6).toFixed(2)}"/>`}
+  return `
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070b24"/><stop offset=".55" stop-color="#1b1852"/><stop offset="1" stop-color="#43307a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff8a3d" stop-opacity=".35"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#sky)"/>
+  ${stars}
+  <g transform="translate(${layout==='b'?300:1290},150)"><circle r="62" fill="#fdf3d0"/><circle cx="26" cy="-14" r="56" fill="#141546"/></g>
+  <polygon points="0,640 180,470 330,560 520,400 720,560 900,430 1110,580 1290,450 1536,600 1536,864 0,864" fill="#272d66"/>
+  <polygon points="0,720 220,600 420,700 640,560 860,700 1060,610 1300,720 1536,640 1536,864 0,864" fill="#151a40"/>`;
+}
+
+function sunsetBg(){
+  const sx = layout==='b'?360:1160;
+  let stripes=''; for(let i=0;i<6;i++){stripes+=`<rect x="${sx-240}" y="${540+i*24}" width="480" height="${4+i*2.4}" fill="#ff9f6a"/>`}
+  return `
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff5f6d"/><stop offset=".45" stop-color="#ff8a6a"/><stop offset=".8" stop-color="#ffb653"/><stop offset="1" stop-color="#ffd36e"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset="1" stop-color="#ffc44d"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2b0" stop-opacity=".45"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></radialGradient>
+    <clipPath id="sunclip"><circle cx="${sx}" cy="540" r="200"/></clipPath>
+  </defs>
+  <rect width="${W}" height="${H}" fill="url(#sky)"/>
+  <rect x="0" y="120" width="${W}" height="10" fill="#fff" opacity=".18" rx="5"/>
+  <rect x="200" y="190" width="900" height="8" fill="#fff" opacity=".14" rx="4"/>
+  <circle cx="${sx}" cy="540" r="200" fill="url(#sun)"/>
+  <g clip-path="url(#sunclip)">${stripes}</g>
+  <polygon points="0,640 180,470 330,560 520,400 720,560 900,430 1110,580 1290,450 1536,600 1536,864 0,864" fill="#c4466c"/>
+  <polygon points="0,720 220,600 420,700 640,560 860,700 1060,610 1300,720 1536,640 1536,864 0,864" fill="#7a2c5c"/>`;
+}
+
+function title(x,y,anchor,scale=1){
+  const a=anchor;
+  return `<g transform="translate(${x},${y}) scale(${scale})" font-family="M">
+    <text x="0" y="0" text-anchor="${a}" font-weight="800" font-size="46" letter-spacing="14" fill="#ffd29a" stroke="#1a1030" stroke-width="8" paint-order="stroke">FRIDAY</text>
+    <text x="0" y="128" text-anchor="${a}" font-weight="900" font-style="italic" font-size="108" fill="#fff" stroke="#1a1030" stroke-width="14" paint-order="stroke" letter-spacing="-2">SPEEDRUNS</text>
+    <g transform="translate(${a==='start'?0:a==='end'?-300:-150},168)">
+      <rect width="300" height="64" rx="32" fill="#ef4444" stroke="#1a1030" stroke-width="6"/>
+      <circle cx="40" cy="32" r="10" fill="#fff"/>
+      <text x="64" y="44" font-weight="900" font-size="34" fill="#fff" letter-spacing="2">LIVE 8 PM</text>
+    </g>
+  </g>`;
+}
+
+let foxX=390, foxY=470, foxS=1.22, tx=1460, ty=270, ta='end', ts=1;
+if(layout==='b'){foxX=1140; tx=90; ta='start';}
+if(layout==='c'){foxX=470; foxY=520; foxS=1.45; tx=1470; ty=560; ta='end'; ts=0.85;}
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  ${bg==='sunset'?sunsetBg():nightBg(layout==='c'?77:layout==='b'?31:11)}
+  <ellipse cx="${foxX}" cy="${foxY}" rx="420" ry="360" fill="url(#glow)"/>
+  <g transform="translate(${foxX},${foxY}) scale(${foxS})">${fox()}</g>
+  ${title(tx,ty,ta,ts)}
+</svg>`;
+document.getElementById('root').innerHTML=svg;
+</script></body></html>

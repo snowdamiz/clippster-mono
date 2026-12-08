@@ -1,0 +1,11 @@
+import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import '../src/style.css';
+import './mocks/fixtures';
+import Film from './Film.vue';
+import { setupPortals } from './portals';
+import './timeline';
+setupPortals();
+const app = createApp(Film);
+app.use(createPinia());
+app.mount('#app');

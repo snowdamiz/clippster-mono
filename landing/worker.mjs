@@ -11,6 +11,7 @@ import {
 } from './site.mjs'
 
 let indexHtml
+let marketingPages
 
 function respond(status, body, headers = {}) {
   return new Response(body, { status, headers: { ...SECURITY_HEADERS, ...headers } })
@@ -73,7 +74,7 @@ async function handle(request, env) {
     })
   }
 
-  if (pathname !== '/') {
+  if (pathname !== '/' && pathname !== '/marketing-pages.json') {
     const asset = await env.ASSETS.fetch(new URL(pathname, url.origin), { method: request.method })
     if (asset.ok) {
       const headers = new Headers(asset.headers)
@@ -87,7 +88,11 @@ async function handle(request, env) {
     }
   }
 
-  const rendered = await renderPage(pathname, await getIndexHtml(env, url.origin))
+  if (!marketingPages) {
+    const asset = await env.ASSETS.fetch(new URL('/marketing-pages.json', url.origin))
+    if (asset.ok && asset.headers.get('Content-Type')?.includes('json')) marketingPages = await asset.json()
+  }
+  const rendered = await renderPage(pathname, await getIndexHtml(env, url.origin), marketingPages)
   return respond(rendered.status, rendered.html, {
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'no-cache, no-store, must-revalidate',

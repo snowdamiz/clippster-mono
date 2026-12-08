@@ -25,7 +25,7 @@ defmodule ClippsterServer.AdminMessaging.EmailCampaign do
     timestamps(type: :utc_datetime)
   end
 
-  @valid_audiences ~w(waitlist all_users individual never_subscribed win_back)
+  @valid_audiences ~w(waitlist all_users individual custom never_subscribed win_back)
   @valid_statuses ~w(draft sending sent partial_failed failed)
 
   def changeset(campaign, attrs) do

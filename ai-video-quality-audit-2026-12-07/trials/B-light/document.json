@@ -1,0 +1,103 @@
+{
+ "title": "Night Circuit Highlights",
+ "format": {
+  "width": 1920,
+  "height": 1080,
+  "fps": 30
+ },
+ "music": null,
+ "clipAudio": 1,
+ "shots": [
+  {
+   "id": "race1",
+   "mediaId": "m1",
+   "scene": null,
+   "sourceIn": 0.3,
+   "duration": 3.5,
+   "speed": 1,
+   "move": "push-in",
+   "transitionIn": "cut",
+   "refShot": null,
+   "description": "Chasing the leader through the neon city",
+   "alternates": [
+    {
+     "mediaId": "m1",
+     "sourceIn": 4.2,
+     "description": "Taking the lead"
+    }
+   ]
+  },
+  {
+   "id": "race2",
+   "mediaId": "m1",
+   "scene": null,
+   "sourceIn": 4.3,
+   "duration": 2.5,
+   "speed": 1,
+   "move": "punch",
+   "transitionIn": "flash",
+   "refShot": null,
+   "description": "Takes the lead, speed climbs",
+   "alternates": []
+  },
+  {
+   "id": "boss",
+   "mediaId": "m2",
+   "scene": null,
+   "sourceIn": 3.6,
+   "duration": 3.5,
+   "speed": 1,
+   "move": "shake",
+   "transitionIn": "cut",
+   "refShot": null,
+   "description": "Boss fight, explosions",
+   "alternates": [
+    {
+     "mediaId": "m2",
+     "sourceIn": 0.4,
+     "description": "Bullet spiral"
+    }
+   ]
+  },
+  {
+   "id": "finish",
+   "mediaId": "m3",
+   "scene": null,
+   "sourceIn": 1.6,
+   "duration": 3.5,
+   "speed": 1,
+   "move": "push-in",
+   "transitionIn": "dissolve",
+   "refShot": null,
+   "description": "Photo finish, 1st place",
+   "alternates": []
+  },
+  {
+   "id": "art",
+   "mediaId": "m4",
+   "scene": null,
+   "sourceIn": 0,
+   "duration": 3,
+   "speed": 1,
+   "move": "pull-out",
+   "transitionIn": "dip",
+   "refShot": null,
+   "description": "Season 3 key art",
+   "alternates": []
+  }
+ ],
+ "overlays": [
+  {
+   "id": "t-open",
+   "lane": "text",
+   "start": 0.4,
+   "duration": 2.2,
+   "label": "nova_plays",
+   "composition": "compositions/lowertitle.html",
+   "variables": {
+    "text": "nova_plays",
+    "accent": "#ff2e88"
+   }
+  }
+ ]
+}

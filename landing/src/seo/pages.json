@@ -32,7 +32,7 @@
     "/": {
       "title": "Clippster | Desktop Clipping Studio for Streamers",
       "description": "Clippster is a desktop clipping studio: watch streams live, find highlights, edit on a timeline, and schedule clips to Instagram, TikTok, X, and YouTube.",
-      "noscript": "Clippster is a desktop clipping studio for streamers and clipper teams. Watch Kick, Twitch, X, YouTube, Rumble, and Pump.fun live, edit clips locally, add captions in 9 languages, and post to Instagram, TikTok, X, and YouTube.",
+      "noscript": "Clippster is a desktop clipping studio for streamers and clipper teams. Watch Kick, Twitch, X, YouTube, Rumble, and Pump.fun live, edit clips locally, add captions, and post to Instagram, TikTok, X, and YouTube.",
       "type": "home",
       "primaryKeyword": "clippster clipping studio",
       "parent": null,
@@ -613,8 +613,8 @@
     },
     "/guides/auto-captions-for-clips": {
       "title": "Auto Captions for Clips | Clippster Guide",
-      "description": "Add auto-captions to stream clips in Clippster. Verified support covers 9 languages in the desktop editor UI.",
-      "noscript": "Generate timed captions for clips in Clippster. The desktop editor verifies 9 caption languages. Style and burn in before export.",
+      "description": "Add auto-captions to stream clips in Clippster. Style and edit timed captions in the desktop editor.",
+      "noscript": "Generate timed captions for clips in Clippster. Style and review the captions in the desktop editor before exporting.",
       "type": "guide",
       "primaryKeyword": "auto captions for clips",
       "parent": "/video-editor",
@@ -623,8 +623,8 @@
       "schema": ["Article", "FAQ", "BreadcrumbList"],
       "faqs": [
         {
-          "q": "How many caption languages does Clippster support?",
-          "a": "Nine verified languages in the desktop editor UI. Older inflated language-count claims are not used."
+          "q": "Can I edit automatically generated captions?",
+          "a": "Yes. Review the text, adjust timing, and choose a style before exporting."
         }
       ],
       "reviewedAt": "2026-09-05"
@@ -722,7 +722,7 @@
     "/methodology": {
       "title": "SEO & Product Claim Methodology | Clippster",
       "description": "How Clippster documents product capabilities for marketing and SEO: verified code paths, honest limitations, and review dates—no inflated language counts.",
-      "noscript": "Clippster methodology for public claims: capabilities must match shipped desktop, mobile, and API code. Unsupported accuracy percentages and inflated caption-language counts are excluded.",
+      "noscript": "Clippster methodology for public claims: capabilities must match shipped desktop, mobile, and API code. See how we verify capabilities and performance claims.",
       "type": "authority",
       "primaryKeyword": "clippster product claim methodology",
       "parent": null,
@@ -732,7 +732,7 @@
       "faqs": [
         {
           "q": "How does Clippster verify marketing claims?",
-          "a": "Claims are checked against shipped client, mobile, and server code. Unverified model-accuracy percentages and inflated caption-language counts are not used."
+          "a": "Claims are checked against shipped client, mobile, and server code. Performance figures require a documented measurement method."
         }
       ],
       "reviewedAt": "2026-09-05"
@@ -848,7 +848,7 @@
     "/privacy": {
       "title": "Privacy Policy | Clippster",
       "description": "Read how Clippster collects, uses, and protects account, payment, and video data.",
-      "noscript": "Clippster privacy policy covering account data, uploaded video, payments, and contact at privacy@clippster.app.",
+      "noscript": "Clippster privacy policy covering account data, uploaded video, payments, and contact at support@clippster.app.",
       "type": "legal",
       "primaryKeyword": "clippster privacy policy",
       "parent": null,

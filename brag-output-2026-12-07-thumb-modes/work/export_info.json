@@ -1,0 +1,48 @@
+{
+ "stale_workaround": {
+  "id": "e76c0a03-221e-4d40-9ea7-fa35290c5f3c",
+  "localTracks": [
+   1
+  ],
+  "backendTracks": [
+   3
+  ]
+ },
+ "saved": [
+  "C:/Users/creator/Desktop/Mount_Cinder_Editable.png"
+ ],
+ "ipc": [
+  {
+   "cmd": "plugin:fs|write_file",
+   "t": 1796683098026,
+   "detail": {
+    "path": "C:/Users/creator/AppData/Roaming/app.clippster/image-library/ai_thumb_1796683098000_Mount_Cinder_Quick.png",
+    "bytes": 577432
+   }
+  },
+  {
+   "cmd": "plugin:fs|write_file",
+   "t": 1796683122397,
+   "detail": {
+    "path": "C:/Users/creator/AppData/Roaming/app.clippster/image-library/ai_editable_1796683122380.png",
+    "bytes": 465915
+   }
+  },
+  {
+   "cmd": "plugin:fs|write_file",
+   "t": 1796683139604,
+   "detail": {
+    "path": "C:/Users/creator/Desktop/Mount_Cinder_Editable.png",
+    "bytes": 613867
+   }
+  },
+  {
+   "cmd": "plugin:fs|write_file",
+   "t": 1796683139625,
+   "detail": {
+    "path": "C:/Users/creator/AppData/Roaming/app.clippster/image-library/Mount_Cinder_Editable_1796683139604.png",
+    "bytes": 613867
+   }
+  }
+ ]
+}

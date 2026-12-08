@@ -1,0 +1,44 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"text","type":"string","label":"Date and time","default":"Friday · 7 PM"},{"id":"kicker","type":"string","label":"Small line","default":"Season 3 premiere"},{"id":"cta","type":"string","label":"Live badge","default":"Live on nova_plays"},{"id":"art","type":"string","label":"Key art","default":""}]'>
+<head><meta charset="UTF-8" /></head>
+<body><template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden}
+#endcard-bg{position:absolute;inset:0;background:radial-gradient(circle at 72% 50%,#3b0d52 0%,#160632 50%,#07021a 100%)}
+#endcard-frame{position:absolute;left:1000px;top:250px;width:800px;height:450px;border-radius:24px;overflow:hidden;box-shadow:0 0 0 4px #19e3ff,0 0 80px rgba(255,46,136,.55)}
+#endcard-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#endcard-copy{position:absolute;left:140px;top:340px;width:820px}
+#endcard-kicker{font:700 38px/1 "Montserrat",sans-serif;color:#19e3ff;letter-spacing:.28em;text-transform:uppercase}
+#endcard-text{margin-top:22px;font:400 150px/.95 "Bebas Neue",sans-serif;color:#fff;white-space:nowrap}
+#endcard-badge{display:inline-flex;align-items:center;margin-top:30px;padding:16px 30px;border-radius:999px;background:#ff2e88;font:800 38px/1 "Montserrat",sans-serif;color:#fff}
+#endcard-dot{width:16px;height:16px;border-radius:50%;background:#fff;margin-right:14px}
+</style>
+<div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
+<div id="endcard-bg"></div>
+<div id="endcard-frame"><img id="endcard-art" alt="" /></div>
+<div id="endcard-copy">
+<div id="endcard-kicker"></div>
+<div id="endcard-text"></div>
+<div id="endcard-badge"><div id="endcard-dot"></div><span id="endcard-cta"></span></div>
+</div>
+</div>
+<script>
+(function(){
+const v = window.__hyperframes.getVariables();
+const img = document.getElementById("endcard-art");
+if (v.art) img.src = v.art; else document.getElementById("endcard-frame").style.opacity = "0";
+document.getElementById("endcard-kicker").textContent = v.kicker;
+document.getElementById("endcard-text").textContent = v.text;
+document.getElementById("endcard-cta").textContent = v.cta;
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#endcard-frame", { x: 700, rotation: 6, opacity: 0 }, { x: 0, rotation: -2, opacity: 1, duration: 0.6, ease: "power4.out" }, 0.05);
+tl.fromTo("#endcard-art", { scale: 1.15 }, { scale: 1, duration: 3.5, ease: "none" }, 0);
+tl.fromTo("#endcard-kicker", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.3);
+tl.fromTo("#endcard-text", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 0.45);
+tl.fromTo("#endcard-badge", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 0.8);
+tl.fromTo("#endcard-dot", { opacity: 1 }, { opacity: 0.25, duration: 0.35, ease: "sine.inOut", yoyo: true, repeat: 6 }, 1.2);
+tl.to("#endcard-copy", { y: -10, duration: 2.6, ease: "sine.inOut" }, 0.9);
+window.__timelines["endcard"] = tl;
+})();
+</script>
+</template></body></html>

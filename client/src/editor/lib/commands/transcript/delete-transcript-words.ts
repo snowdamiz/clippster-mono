@@ -10,6 +10,7 @@ import type { TranscriptWord } from "../../../core/managers/transcript-manager";
 export class DeleteTranscriptWordsCommand extends Command {
 	private previousWords: TranscriptWord[] | null = null;
 	private rippleDeleteCommand: RippleDeleteTimeRangeCommand;
+	private deleteDuration: number;
 
 	constructor(
 		private startIndex: number,
@@ -25,6 +26,7 @@ export class DeleteTranscriptWordsCommand extends Command {
 			throw new Error("Invalid word indices for deletion");
 		}
 
+		this.deleteDuration = Math.max(0, endWord.end - startWord.start);
 		this.rippleDeleteCommand = new RippleDeleteTimeRangeCommand(
 			startWord.start,
 			endWord.end,
@@ -40,9 +42,18 @@ export class DeleteTranscriptWordsCommand extends Command {
 		// Execute timeline ripple delete
 		this.rippleDeleteCommand.execute();
 
-		// Update transcript state
+		// Update transcript state: drop the deleted words, then shift every later
+		// word left by the rippled duration so word times keep matching the timeline.
 		const newWords = [...this.previousWords];
 		newWords.splice(this.startIndex, this.endIndex - this.startIndex + 1);
+		for (let i = this.startIndex; i < newWords.length; i++) {
+			const w = newWords[i];
+			newWords[i] = {
+				...w,
+				start: Math.max(0, w.start - this.deleteDuration),
+				end: Math.max(0, w.end - this.deleteDuration),
+			};
+		}
 		editor.transcript.setWords(newWords);
 	}
 

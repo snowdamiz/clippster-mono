@@ -1,0 +1,42 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"text","type":"string","label":"First line","default":"New tracks."},{"id":"text2","type":"string","label":"Second line","default":"New bosses."}]'>
+<head><meta charset="UTF-8" /></head>
+<body><template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden}
+#split-bg{position:absolute;inset:0;background:#07021a}
+.split-band{position:absolute;left:-160px;width:2240px;height:500px;transform:rotate(-5deg)}
+#split-band-a{top:-10px;background:linear-gradient(90deg,#19e3ff,#4f7dff)}
+#split-band-b{top:560px;background:linear-gradient(90deg,#9b3dff,#ff2e88)}
+.split-line{position:absolute;left:120px;right:120px;text-align:center;font:400 240px/1 "Bebas Neue",sans-serif;white-space:nowrap}
+#split-a{top:120px;color:#07021a}
+#split-b{top:690px;color:#fff}
+#split-flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style>
+<div id="root" data-composition-id="split" data-width="1920" data-height="1080">
+<div id="split-bg"></div>
+<div id="split-band-a" class="split-band" data-layout-allow-overflow></div>
+<div id="split-band-b" class="split-band" data-layout-allow-overflow></div>
+<div id="split-a" class="split-line" data-layout-allow-overflow></div>
+<div id="split-b" class="split-line" data-layout-allow-overflow></div>
+<div id="split-flash"></div>
+</div>
+<script>
+(function(){
+const v = window.__hyperframes.getVariables();
+document.getElementById("split-a").textContent = v.text;
+document.getElementById("split-b").textContent = v.text2;
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#split-band-a", { x: -2400 }, { x: 0, duration: 0.32, ease: "expo.out" }, 0);
+tl.fromTo("#split-a", { x: -1600 }, { x: 0, duration: 0.38, ease: "expo.out" }, 0.06);
+tl.fromTo("#split-band-b", { x: 2400 }, { x: 0, duration: 0.32, ease: "expo.out" }, 0.5);
+tl.fromTo("#split-b", { x: 1600 }, { x: 0, duration: 0.38, ease: "expo.out" }, 0.56);
+tl.fromTo("#split-flash", { opacity: 0.6 }, { opacity: 0, duration: 0.2 }, 0.5);
+tl.to("#split-a", { x: 40, duration: 1.3, ease: "none" }, 0.45);
+tl.to("#split-b", { x: -40, duration: 0.9, ease: "none" }, 0.95);
+tl.to(["#split-band-a", "#split-a"], { x: 2400, duration: 0.22, ease: "power3.in" }, 1.78);
+tl.to(["#split-band-b", "#split-b"], { x: -2400, duration: 0.22, ease: "power3.in" }, 1.78);
+window.__timelines["split"] = tl;
+})();
+</script>
+</template></body></html>

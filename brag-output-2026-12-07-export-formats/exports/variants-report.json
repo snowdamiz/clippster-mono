@@ -1,0 +1,44 @@
+{
+ "9:16": {
+  "crop_px": [
+   1003,
+   0,
+   610,
+   1080
+  ],
+  "output_px": [
+   0,
+   0,
+   1080,
+   1920
+  ],
+  "canvas": [
+   1080,
+   1920
+  ],
+  "horizontal_vs_vertical_scale": 0.9959,
+  "file": "media/lantern-street-ep-4_9x16.mp4",
+  "filter": "color=c=black:s=1080x1920:d=12:r=30[base];[0:v]crop=610:1080:1003:0,scale=1080:1920:flags=lanczos[r0];[base][r0]overlay=0:0:shortest=1[o0]"
+ },
+ "1:1": {
+  "crop_px": [
+   763,
+   0,
+   1080,
+   1080
+  ],
+  "output_px": [
+   0,
+   0,
+   1080,
+   1080
+  ],
+  "canvas": [
+   1080,
+   1080
+  ],
+  "horizontal_vs_vertical_scale": 1.0,
+  "file": "media/lantern-street-ep-4_1x1.mp4",
+  "filter": "color=c=black:s=1080x1080:d=12:r=30[base];[0:v]crop=1080:1080:763:0,scale=1080:1080:flags=lanczos[r0];[base][r0]overlay=0:0:shortest=1[o0]"
+ }
+}
