@@ -90,6 +90,7 @@ struct TwitchRecorderExitPayload {
 
 static HTTP_CLIENT: Lazy<reqwest::Client> = Lazy::new(|| {
     reqwest::Client::builder()
+        .use_rustls_tls()
         .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
         .build()
         .expect("Failed to build reqwest client")
@@ -197,6 +198,7 @@ async fn request_twitch_live_status(channel_name: &str) -> Result<String, String
                 user(login: "{}") {{
                     id
                     login
+                    displayName
                     profileImageURL(width: 300)
                     description
                     stream {{
@@ -217,11 +219,11 @@ async fn request_twitch_live_status(channel_name: &str) -> Result<String, String
         .post(url)
         .header("Client-Id", TWITCH_CLIENT_ID)
         .header("Content-Type", "application/json")
-        .timeout(std::time::Duration::from_secs(2))
+        .timeout(std::time::Duration::from_secs(8))
         .json(&query)
         .send()
         .await
-        .map_err(|e| format!("Request failed: {}", e))?;
+        .map_err(|e| format!("Twitch request failed: {:?}", e))?;
 
     if !response.status().is_success() {
         return Err(format!("Twitch GQL error: {}", response.status()));
