@@ -34,7 +34,12 @@ export const useLiveStatusStore = defineStore('liveStatus', () => {
     const platform = parseLivestreamPlatform(rawPlatform);
     if (!platform) return false;
     if (!includeKick && platform === 'Kick') return null;
-    return (await fetchLiveStatus(platformId, platform)).isLive;
+    try {
+      return (await fetchLiveStatus(platformId, platform)).isLive;
+    } catch (error) {
+      console.warn('[LiveStatusStore] Status unavailable for', platformId, error);
+      return null;
+    }
   }
 
   // Fetch live count for all monitored streamers
@@ -59,7 +64,14 @@ export const useLiveStatusStore = defineStore('liveStatus', () => {
       const statusChecks = streamers.map(async (streamer) => {
         const isLive = await isLinkLive(streamer.mint_id, streamer.platform, includeKick);
         if (isLive === null) {
-          return streamer.is_currently_live === 1;
+          if (!includeKick && parseLivestreamPlatform(streamer.platform) === 'Kick') {
+            return Boolean(streamer.is_currently_live);
+          }
+          await updateMonitoredStreamer(streamer.id, {
+            is_currently_live: 0,
+            last_check_timestamp: null,
+          });
+          return false;
         }
 
         await updateMonitoredStreamer(streamer.id, {

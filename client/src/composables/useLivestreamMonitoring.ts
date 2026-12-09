@@ -2735,7 +2735,7 @@ export async function initGlobalLiveStatusPolling(): Promise<void> {
         streamers.map(async (record) => {
           const wasLive = Boolean(record.is_currently_live);
 
-          // Check live status with a 10s timeout per streamer
+          // Twitch retries up to three 8-second requests, plus retry delays.
           let status: LiveStatus;
           try {
             status = await Promise.race([
@@ -2744,7 +2744,10 @@ export async function initGlobalLiveStatusPolling(): Promise<void> {
                 (record.platform as SupportedLivestreamPlatform) || 'PumpFun'
               ),
               new Promise<LiveStatus>((_resolve, reject) =>
-                setTimeout(() => reject(new Error('Live status check timed out')), 10_000)
+                setTimeout(
+                  () => reject(new Error('Live status check timed out')),
+                  record.platform === 'Twitch' ? 30_000 : 10_000
+                )
               ),
             ]);
           } catch (error) {

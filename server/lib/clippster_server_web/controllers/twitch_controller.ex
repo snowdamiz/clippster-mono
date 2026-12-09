@@ -19,6 +19,7 @@ defmodule ClippsterServerWeb.TwitchController do
         user(login: "#{String.downcase(channel_name)}") {
           id
           login
+          displayName
           profileImageURL(width: 300)
           description
           stream {
@@ -53,7 +54,7 @@ defmodule ClippsterServerWeb.TwitchController do
             isLive: is_live,
             channelId: user["id"],
             channelName: user["login"],
-            displayName: user["login"],
+            displayName: user["displayName"] || user["login"],
             profileImageUrl: user["profileImageURL"],
             streamTitle: stream && stream["title"],
             viewerCount: stream && stream["viewersCount"],
