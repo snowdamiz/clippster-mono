@@ -58,7 +58,6 @@ export interface AuthContextType extends AuthState {
   authenticateWithGoogle: () => Promise<AuthResult>
 
   // Wallet
-  authenticateWithWallet: (publicKey: string, signMessage: (message: Uint8Array) => Promise<Uint8Array>) => Promise<AuthResult>
 
   // Session
   checkAuth: () => Promise<boolean>

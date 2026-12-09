@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Loader2, Mail, RefreshCw, Send, User, UserPlus, Users } from 'lucide-react'
+import { Loader2, Mail, RefreshCw, Send, UserPlus, Users } from 'lucide-react'
 import { PageLayout } from '@/components/dashboard/PageLayout'
 import { api } from '@/lib/api'
 import './AdminMessagingPage.css'
@@ -7,6 +7,7 @@ import { EmailTemplateEditor } from '@/components/admin/EmailTemplateEditor'
 import { DEFAULT_EMAIL, insertOffer, renderEmail } from '../../../../packages/email-composer/src/template'
 import { isOfferAudience, offerAudiences, offerDefaults, previewOffer, validOffer, type OfferPlanPrice, type OfferRecipient, type OfferReport, type OfferSettings } from '../../../../packages/email-composer/src/subscriptionOffer'
 import { mountOfferSettings, renderOfferReport, renderRecipientReview } from '../../../../packages/email-composer/src/offerSettings'
+import { mountAudiencePicker, selectedRecipients as filterRecipients } from '../../../../packages/email-composer/src/audiencePicker'
 import { styleEmailPreview } from '../../../../packages/email-composer/src/preview'
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -27,7 +28,7 @@ interface Campaign {
 
 interface FormState {
   audience: string
-  targetEmail: string
+  recipientEmails: string
   subject: string
   preheader: string
   body: string
@@ -50,14 +51,13 @@ interface RecipientPreview {
 const AUDIENCE_OPTIONS = [
   { value: 'all_users', label: 'All Users', desc: 'Every registered user', icon: Users },
   { value: 'waitlist', label: 'Waitlist', desc: 'Waitlist signups only', icon: UserPlus },
-  { value: 'individual', label: 'Individual', desc: 'Single email address', icon: User },
   ...offerAudiences.map(option => ({ ...option, icon: Users }))
 ]
 
 function defaultForm(): FormState {
   return {
     audience: 'waitlist',
-    targetEmail: '',
+    recipientEmails: '',
     subject: DEFAULT_EMAIL.subject,
     preheader: DEFAULT_EMAIL.preheader,
     body: DEFAULT_EMAIL.body,
@@ -94,8 +94,10 @@ export function AdminMessagingPage() {
   const [testing, setTesting] = useState(false)
   const [loadingPreview, setLoadingPreview] = useState(false)
   const [previewError, setPreviewError] = useState('')
-  const [selectedIds, setSelectedIds] = useState<number[] | null>(null)
+  const [selectedEmails, setSelectedEmails] = useState<string[] | null>(null)
   const [report, setReport] = useState<{ id: number; data?: OfferReport; error?: string }>()
+  const audienceHost = useRef<HTMLDivElement>(null)
+  const audiencePicker = useRef<ReturnType<typeof mountAudiencePicker>>(null)
   const offerHost = useRef<HTMLDivElement>(null)
   const offerEditor = useRef<ReturnType<typeof mountOfferSettings>>(null)
   const previewRequest = useRef(0)
@@ -110,10 +112,8 @@ export function AdminMessagingPage() {
   const offerBlock = offerActive ? previewOffer(form.offer) : undefined
   const offerRecipients = recipientPreview.recipients ?? []
   const offerSuppressed = recipientPreview.suppressed ?? []
-  const selectedRecipients = selectedIds === null
-    ? offerRecipients
-    : offerRecipients.filter(recipient => selectedIds.includes(recipient.user_id))
-  const deliverableCount = offerActive ? selectedRecipients.length : recipientPreview.recipient_count
+  const selectedRecipients = filterRecipients(offerRecipients, selectedEmails)
+  const deliverableCount = selectedRecipients.length
   const emailPreviewHtml = renderEmail(insertOffer(form.body, offerBlock), form.preheader, form.audience)
 
   const canSend =
@@ -122,19 +122,13 @@ export function AdminMessagingPage() {
     !previewError &&
     form.subject.trim() &&
     form.body.trim() &&
-    (form.audience !== 'individual' || form.targetEmail.trim()) &&
     (!offerActive || validOffer(form.offer)) &&
     deliverableCount > 0
 
   const canSendTest = contentValid && form.subject.trim() && form.body.trim() && form.testEmail.trim() &&
     (!offerActive || validOffer(form.offer))
 
-  const confirmRecipientText =
-    form.audience === 'all_users'
-      ? `${recipientPreview.recipient_count} registered users`
-      : form.audience === 'waitlist'
-        ? `${recipientPreview.recipient_count} waitlist members`
-        : offerActive ? `${deliverableCount} eligible users` : form.targetEmail
+  const confirmRecipientText = `${deliverableCount} recipients`
 
   // ── API ──────────────────────────────────────────────────────────────────
 
@@ -159,8 +153,7 @@ export function AdminMessagingPage() {
     setLoadingPreview(true)
     setPreviewError('')
     try {
-      const payload: Record<string, string> = { audience: form.audience }
-      if (form.audience === 'individual') payload.target_email = form.targetEmail
+      const payload = { audience: form.audience, recipient_emails: form.recipientEmails }
       const res = await api.post<RecipientPreview & { success: boolean; error?: string }>(
         '/admin/messaging/preview',
         payload
@@ -183,9 +176,11 @@ export function AdminMessagingPage() {
     } finally {
       if (request === previewRequest.current) setLoadingPreview(false)
     }
-  }, [form.audience, form.targetEmail])
+  }, [form.audience, form.recipientEmails])
 
   useEffect(() => {
+    previewRequest.current++
+    setLoadingPreview(true)
     const timeout = window.setTimeout(() => {
       fetchPreview()
     }, 250)
@@ -202,7 +197,7 @@ export function AdminMessagingPage() {
     if (audience === form.audience) return
     previewRequest.current++
     setLoadingPreview(true)
-    setSelectedIds(null)
+    setSelectedEmails(null)
     setRecipientPreview({ requested_count: 0, recipient_count: 0, suppressed_count: 0, sample: [] })
     setForm(prev => ({
       ...prev,
@@ -214,7 +209,7 @@ export function AdminMessagingPage() {
 
   useEffect(() => {
     if (!offerActive || !offerHost.current) return
-    const editor = mountOfferSettings(offerHost.current, offer => setForm(prev => ({ ...prev, offer })), setSelectedIds)
+    const editor = mountOfferSettings(offerHost.current, offer => setForm(prev => ({ ...prev, offer })))
     offerEditor.current = editor
     return () => {
       editor.destroy()
@@ -223,8 +218,18 @@ export function AdminMessagingPage() {
   }, [offerActive, form.audience])
 
   useEffect(() => {
-    offerEditor.current?.update({ offer: form.offer, recipients: offerRecipients, selectedIds, plans: recipientPreview.plans ?? [] })
-  }, [form.offer, offerRecipients, selectedIds, recipientPreview.plans])
+    offerEditor.current?.update({ offer: form.offer, plans: recipientPreview.plans ?? [] })
+  }, [form.offer, offerRecipients, selectedEmails, recipientPreview.plans])
+
+  useEffect(() => {
+    if (!audienceHost.current) return
+    const picker = mountAudiencePicker(audienceHost.current, setSelectedEmails, emails => setForm(prev => ({ ...prev, recipientEmails: emails })))
+    audiencePicker.current = picker
+    return () => { picker.destroy(); audiencePicker.current = null }
+  }, [])
+  useEffect(() => {
+    audiencePicker.current?.update({ recipients: offerRecipients, selected: selectedEmails, emails: form.recipientEmails, winback: form.audience === 'win_back' })
+  }, [offerRecipients, selectedEmails, form.recipientEmails, form.audience])
 
   async function openOfferReport(id: number) {
     setReport({ id })
@@ -249,13 +254,14 @@ export function AdminMessagingPage() {
         body: form.body,
         audience: form.audience
       }
-      if (form.audience === 'individual') payload.target_email = form.targetEmail
+      payload.recipient_emails = form.recipientEmails
+      payload.selected_emails = selectedEmails
       if (offerActive) {
         payload.offer = form.offer
-        payload.recipient_ids = selectedRecipients.map(user => user.user_id)
       }
       const res = await api.post<{ success: boolean; error?: string; message?: string }>('/admin/messaging/send', payload)
       if (res.success === false) throw new Error(res.error || 'Failed to send campaign')
+      setSelectedEmails(null)
       setForm(defaultForm())
       if (offerActive && res.message) window.alert(res.message)
       setContentValid(true)
@@ -378,21 +384,8 @@ export function AdminMessagingPage() {
                 </div>
               </div>
 
-              <div className="admin-msg__subject-col">
-                {form.audience === 'individual' && (
-                  <div className="admin-msg__field">
-                    <label className="admin-msg__label">Recipient Email</label>
-                    <input
-                      className="admin-msg__input"
-                      type="email"
-                      placeholder="user@example.com"
-                      value={form.targetEmail}
-                      onChange={(e) => setField('targetEmail', e.target.value)}
-                    />
-                  </div>
-                )}
-              </div>
             </div>
+            <div ref={audienceHost} />
 
             {offerActive && <div ref={offerHost} key={form.audience} />}
             <EmailTemplateEditor
@@ -560,7 +553,7 @@ export function AdminMessagingPage() {
               {offerActive && <div dangerouslySetInnerHTML={{ __html: renderRecipientReview(selectedRecipients, offerSuppressed) }} />}
               <iframe
                 title="Final email preview"
-                sandbox="allow-same-origin"
+                sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                 srcDoc={emailPreviewHtml}
                 onLoad={(event) => styleEmailPreview(event.currentTarget)}
                 className="admin-msg__final-preview"

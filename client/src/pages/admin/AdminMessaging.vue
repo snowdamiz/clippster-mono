@@ -50,26 +50,8 @@
               </span>
             </div>
           </Field>
-          <Field v-if="form.audience === 'custom'" label="Email addresses" for="msg-recipients">
-            <Textarea
-              id="msg-recipients"
-              v-model="form.recipientEmails"
-              :rows="7"
-              placeholder="alex@example.com&#10;sam@example.com"
-              aria-describedby="msg-recipients-help"
-              spellcheck="false"
-            />
-            <p id="msg-recipients-help" class="mt-2 text-xs text-fg-muted">
-              Paste your entire list, including 500+ addresses. Separate emails with new lines, commas,
-              semicolons, or spaces. Duplicates are removed and unsubscribed addresses are skipped.
-              Correct any invalid addresses before sending.
-            </p>
-          </Field>
+          <div ref="audienceHost" />
           <div v-if="offerActive" :key="form.audience" ref="offerHost" />
-
-          <Field v-if="form.audience === 'individual'" label="Recipient email" for="msg-target">
-            <Input id="msg-target" v-model="form.targetEmail" type="email" placeholder="user@example.com" />
-          </Field>
 
           <EmailTemplateEditor
             v-model="form.body"
@@ -182,7 +164,7 @@
       <div v-if="offerActive" v-html="recipientReviewHtml" />
       <iframe
         title="Final email preview"
-        sandbox="allow-same-origin"
+        sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         :srcdoc="emailPreviewHtml"
         @load="onEmailPreviewLoad"
         class="h-[65vh] w-full rounded-lg border border-line"
@@ -206,13 +188,12 @@
 <script setup lang="ts">
   import { ref, computed, onMounted, watch } from 'vue';
   import { formatDate as formatDay, formatTime as formatClock } from '@/utils/dateTimeUtils';
-  import { Mail, Send, Users, User, UserPlus, RefreshCw, History, RotateCcw } from 'lucide-vue-next';
+  import { Mail, Send, Users, UserPlus, RefreshCw, History, RotateCcw } from 'lucide-vue-next';
   import PageLayout from '@/components/PageLayout.vue';
   import { Badge } from '@/components/ui/badge';
   import type { BadgeVariants } from '@/components/ui/badge';
   import { Button } from '@/components/ui/button';
   import { Field } from '@/components/ui/field';
-  import { Textarea } from '@/components/ui/textarea';
   import { Input } from '@/components/ui/input';
   import { Modal } from '@/components/ui/modal';
   import { SegmentedControl, type SegmentedOption } from '@/components/ui/segmented-control';
@@ -221,6 +202,7 @@
   import { DEFAULT_EMAIL, insertOffer, renderEmail } from '../../../../packages/email-composer/src/template';
   import { isOfferAudience, offerAudiences, offerDefaults, previewOffer, validOffer, type OfferPlanPrice, type OfferRecipient, type OfferReport } from '../../../../packages/email-composer/src/subscriptionOffer';
   import { mountOfferSettings, renderOfferReport, renderRecipientReview } from '../../../../packages/email-composer/src/offerSettings';
+  import { mountAudiencePicker, selectedRecipients as filterRecipients } from '../../../../packages/email-composer/src/audiencePicker';
   import { styleEmailPreview } from '../../../../packages/email-composer/src/preview';
   import { SectionCard } from '@/components/ui/section-card';
   import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
@@ -233,7 +215,6 @@
   function defaultForm() {
     return {
       audience: 'waitlist',
-      targetEmail: '',
       recipientEmails: '',
       subject: DEFAULT_EMAIL.subject,
       preheader: DEFAULT_EMAIL.preheader,
@@ -257,13 +238,11 @@
   const offerRecipients = ref<OfferRecipient[]>([]);
   const offerSuppressed = ref<OfferRecipient[]>([]);
   const offerPlans = ref<OfferPlanPrice[]>([]);
-  const selectedIds = ref<number[] | null>(null);
+  const selectedEmails = ref<string[] | null>(null);
   const offerActive = computed(() => isOfferAudience(form.value.audience));
   const offerBlock = computed(() => offerActive.value ? previewOffer(form.value.offer) : undefined);
-  const selectedRecipients = computed(() => selectedIds.value === null
-    ? offerRecipients.value
-    : offerRecipients.value.filter(recipient => selectedIds.value?.includes(recipient.user_id)));
-  const deliverableCount = computed(() => offerActive.value ? selectedRecipients.value.length : recipientPreview.value.recipient_count);
+  const selectedRecipients = computed(() => filterRecipients(offerRecipients.value, selectedEmails.value));
+  const deliverableCount = computed(() => selectedRecipients.value.length);
   const recipientReviewHtml = computed(() => renderRecipientReview(selectedRecipients.value, offerSuppressed.value));
   const offerHost = ref<HTMLElement>();
   const showOfferReport = ref(false);
@@ -275,8 +254,6 @@
   const audienceOptions = [
     { value: 'all_users', label: 'All users', desc: 'Every registered user', icon: Users },
     { value: 'waitlist', label: 'Waitlist', desc: 'Waitlist signups only', icon: UserPlus },
-    { value: 'custom', label: 'Paste emails', desc: 'Pasted email list', icon: Users },
-    { value: 'individual', label: 'Individual', desc: 'Single email address', icon: User },
     ...offerAudiences.map(option => ({ ...option, icon: Users })),
   ];
 
@@ -313,7 +290,6 @@
       !form.value.body.trim()
     )
       return false;
-    if (form.value.audience === 'individual' && !form.value.targetEmail.trim()) return false;
     if (offerActive.value && !validOffer(form.value.offer)) return false;
     if (deliverableCount.value <= 0) return false;
     return true;
@@ -324,13 +300,7 @@
       && (!offerActive.value || validOffer(form.value.offer))
   );
 
-  const confirmRecipientText = computed(() => {
-    if (form.value.audience === 'all_users') return `${recipientPreview.value.recipient_count} registered users`;
-    if (form.value.audience === 'waitlist') return `${recipientPreview.value.recipient_count} waitlist members`;
-    if (offerActive.value) return `${deliverableCount.value} eligible users`;
-    if (form.value.audience === 'custom') return `${deliverableCount.value} addresses from your pasted list`;
-    return form.value.targetEmail;
-  });
+  const confirmRecipientText = computed(() => `${deliverableCount.value} recipients`);
 
   const emailPreviewHtml = computed(() => renderEmail(insertOffer(form.value.body, offerBlock.value), form.value.preheader, form.value.audience));
 
@@ -370,13 +340,13 @@
         body: form.value.body,
         audience: form.value.audience,
       };
-      Object.assign(payload, recipientPayload());
+      Object.assign(payload, recipientPayload(), { selected_emails: selectedEmails.value });
       if (offerActive.value) {
         payload.offer = form.value.offer;
-        payload.recipient_ids = selectedRecipients.value.map(user => user.user_id);
       }
       const res = await api.post('/admin/messaging/send', payload);
       success(res.data.message ?? 'Campaign sent successfully');
+      selectedEmails.value = null;
       form.value = defaultForm();
       contentValid.value = true;
       await fetchHistory();
@@ -431,9 +401,7 @@
   }
 
   function recipientPayload(): Record<string, string> {
-    if (form.value.audience === 'individual') return { target_email: form.value.targetEmail };
-    if (form.value.audience === 'custom') return { recipient_emails: form.value.recipientEmails };
-    return {};
+    return { recipient_emails: form.value.recipientEmails };
   }
 
   async function fetchPreview() {
@@ -481,7 +449,7 @@
   watch(
     () => form.value.audience,
     (audience, previous) => {
-      selectedIds.value = null;
+      selectedEmails.value = null;
       offerRecipients.value = [];
       offerSuppressed.value = [];
       offerPlans.value = [];
@@ -491,18 +459,26 @@
     }
   );
 
+  const audienceHost = ref<HTMLElement>();
+  watch(audienceHost, (host, _, cleanup) => {
+    if (!host) return;
+    const picker = mountAudiencePicker(host, emails => { selectedEmails.value = emails; }, emails => { form.value.recipientEmails = emails; });
+    const stop = watch(() => ({ recipients: offerRecipients.value, selected: selectedEmails.value, emails: form.value.recipientEmails, winback: form.value.audience === 'win_back' }), props => picker.update(props), { immediate: true });
+    cleanup(() => { stop(); picker.destroy(); });
+  });
+
   watch(offerHost, (host, _, cleanup) => {
     if (!host) return;
-    const settings = mountOfferSettings(host, offer => { form.value.offer = offer; }, ids => { selectedIds.value = ids; });
+    const settings = mountOfferSettings(host, offer => { form.value.offer = offer; });
     const stop = watch(
-      () => ({ offer: form.value.offer, recipients: offerRecipients.value, selectedIds: selectedIds.value, plans: offerPlans.value }),
+      () => ({ offer: form.value.offer, plans: offerPlans.value }),
       props => settings.update(props), { immediate: true }
     );
     cleanup(() => { stop(); settings.destroy(); });
   });
 
   watch(
-    () => [form.value.audience, form.value.targetEmail, form.value.recipientEmails],
+    () => [form.value.audience, form.value.recipientEmails],
     (_, __, cleanup) => {
       ++previewRequest;
       loadingPreview.value = true;

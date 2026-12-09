@@ -226,16 +226,8 @@ We’ll email you when your beta access is ready, along with everything you need
     )
   end
 
-  defp marketing_reason("waitlist", app_name) do
-    "You're receiving this email because you signed up for #{app_name} updates."
-  end
-
-  defp marketing_reason("individual", app_name) do
-    "You're receiving this email because the #{app_name} team sent it to you directly."
-  end
-
   defp marketing_reason(_, app_name) do
-    "You're receiving this email because you have an account with #{app_name}."
+    "You're receiving this email because the #{app_name} team sent it to you directly."
   end
 
   defp marketing_unsubscribe_url(email) do

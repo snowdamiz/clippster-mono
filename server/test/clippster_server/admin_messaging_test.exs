@@ -62,6 +62,64 @@ defmodule ClippsterServer.AdminMessagingTest do
   end
 
   describe "pasted email lists" do
+    test "large mixed campaigns are queued instead of holding the send request open" do
+      admin = insert_admin!()
+      emails = Enum.map_join(1..3000, "\n", &"queued#{&1}@example.com")
+
+      assert {:ok, campaign, %{queued: true}} =
+               AdminMessaging.send_campaign(
+                 %{
+                   "audience" => "all_users",
+                   "selected_emails" => [],
+                   "recipient_emails" => emails,
+                   "subject" => "An update",
+                   "body" => "<p>Hello</p>"
+                 },
+                 admin.id
+               )
+
+      assert campaign.recipient_count == 3000
+      assert_no_email_sent()
+    end
+
+    test "every audience accepts 3,000 pasted addresses and rejects more" do
+      emails = Enum.map_join(1..3000, ",", &"new#{&1}@example.com")
+
+      for audience <- ["all_users", "waitlist", "never_subscribed", "win_back"] do
+        assert {:ok, %{recipient_count: 3000}} =
+                 AdminMessaging.preview_campaign(%{
+                   "audience" => audience,
+                   "selected_emails" => [],
+                   "recipient_emails" => emails
+                 })
+
+        assert {:error, "Paste up to 3,000 unique email addresses"} =
+                 AdminMessaging.preview_campaign(%{
+                   "audience" => audience,
+                   "recipient_emails" => emails <> ",extra@example.com"
+                 })
+      end
+    end
+
+    test "selected users combine with pasted addresses without duplicating emails" do
+      insert_waitlist!("one@example.com")
+      insert_waitlist!("two@example.com")
+
+      assert {:ok, preview} =
+               AdminMessaging.preview_campaign(%{
+                 "audience" => "waitlist",
+                 "selected_emails" => ["one@example.com"],
+                 "recipient_emails" => "one@example.com;external@example.com"
+               })
+
+      assert preview.recipient_count == 2
+
+      assert Enum.sort(Enum.map(preview.recipients, & &1.email)) == [
+               "external@example.com",
+               "one@example.com"
+             ]
+    end
+
     test "previews 600 addresses, deduplicates, and excludes suppressed addresses" do
       emails = Enum.map_join(1..600, "\n", &"person#{&1}@example.com")
       {:ok, _} = AdminMessaging.suppress_email("person2@example.com")

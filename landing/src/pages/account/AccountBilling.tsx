@@ -1,4 +1,6 @@
+import { SubscriptionConfirmation } from '@/components/account/SubscriptionConfirmation'
 import { useEffect, useMemo, useState } from 'react'
+import { clearOffer, rememberOffer, offerBillingPath } from '@/lib/subscriptionOffer'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertCircle, Check, Loader2, Zap } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
@@ -49,6 +51,8 @@ export function AccountBilling() {
   const gateMode = isNewUserFlow || needsPlanSelection(user)
   const currentTier = user?.subscription?.tier || null
   const hasActiveSubscription = subscriptionCoversAccess(user?.subscription)
+  const paymentReturn = searchParams.get('payment')
+  useEffect(() => { rememberOffer(offerCode ?? null) }, [offerCode])
   const availableMinutes = user?.credits?.minutes_remaining ?? user?.credits?.hours_remaining
 
   useEffect(() => {
@@ -141,6 +145,8 @@ export function AccountBilling() {
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
+      {paymentReturn === 'success' ? <SubscriptionConfirmation /> : <>
+      {paymentReturn === 'cancel' && <div className="mb-6 rounded-xl border border-zinc-700 p-4 text-zinc-300">Checkout canceled. Your account and offer are saved. <button className="text-cyan-400 underline" onClick={() => navigate(offerBillingPath() ?? '/account/billing')}>Return to your offer</button></div>}
       {gateMode && (
         <div className="mb-6 flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
           <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
@@ -177,7 +183,7 @@ export function AccountBilling() {
             <><strong>{activeOffer.percent}% off {activeOffer.months === 1 ? 'your first month' : `your first ${activeOffer.months} months`}</strong>
             <p className="mt-1 mb-0">Choose an eligible monthly plan below. Regular pricing resumes after the offer.</p></>
           ) : offerError || 'Checking your offer…'}
-          <button type="button" onClick={() => navigate('/account/billing', { replace: true })} className="mt-2 block text-xs underline">View plans without this offer</button>
+          <button type="button" onClick={() => { clearOffer(); navigate('/account/billing', { replace: true }) }} className="mt-2 block text-xs underline">View plans without this offer</button>
         </div>
       ) : <div className="flex items-center gap-1 p-1 rounded-lg bg-zinc-900 border border-zinc-800 w-fit mb-6">
         <button
@@ -277,6 +283,7 @@ export function AccountBilling() {
           <p className="sm:col-span-2 lg:col-span-3 text-xs text-zinc-500">1 credit = 1 processing minute. AI Video Creator usage is separate. Paid minutes roll over; downgrading to Basic resets your balance.</p>
         </div>
       )}
+      </>}
     </div>
   )
 }

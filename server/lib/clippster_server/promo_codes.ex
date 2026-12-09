@@ -63,11 +63,14 @@ defmodule ClippsterServer.PromoCodes do
           select: c.audience
       )
 
-    SubscriptionOffers.audience?(audience) and SubscriptionOffers.eligible?(audience, user_id)
+    SubscriptionOffers.audience?(audience) and
+      SubscriptionOffers.recipient_eligible?(audience, user_id)
   end
 
   def subscription_offer(code, user_id) when is_binary(code) do
     normalized = code |> String.trim() |> String.upcase()
+
+    if is_nil(get_active_code(normalized)), do: SubscriptionOffers.claim(normalized, user_id)
 
     with %PromoCode{campaign_recipient_id: id, allowed_tiers: [tier | _]} when not is_nil(id) <-
            get_active_code(normalized),

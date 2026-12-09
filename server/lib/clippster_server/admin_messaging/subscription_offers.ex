@@ -74,12 +74,50 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
 
     query
     |> order_by([u], asc: u.id)
-    |> select([u], %{user_id: u.id, email: u.email, name: u.name})
+    |> select([u], %{
+      user_id: u.id,
+      email: u.email,
+      name: u.name,
+      previous_plan: u.subscription_tier,
+      ended_at: u.subscription_end_date,
+      subscription_status: u.subscription_status
+    })
     |> Repo.all()
+    |> with_subscription_history(audience)
     |> Enum.map(&%{&1 | email: EmailAddress.normalize(&1.email)})
     |> Enum.filter(&EmailAddress.valid?(&1.email))
     |> Enum.uniq_by(& &1.email)
   end
+
+  defp with_subscription_history(users, "win_back") do
+    ids = Enum.map(users, & &1.user_id)
+
+    history =
+      Repo.all(
+        from s in Subscription,
+          where: s.user_id in ^ids and s.payment_method in ["stripe", "crypto", "promo_bundle"],
+          distinct: s.user_id,
+          order_by: [asc: s.user_id, desc_nulls_last: s.end_date, desc: s.id]
+      )
+      |> Map.new(&{&1.user_id, &1})
+
+    Enum.map(users, fn user ->
+      case history[user.user_id] do
+        nil ->
+          user
+
+        sub ->
+          %{
+            user
+            | previous_plan: sub.subscription_tier,
+              ended_at: sub.end_date,
+              subscription_status: sub.status
+          }
+      end
+    end)
+  end
+
+  defp with_subscription_history(users, _), do: users
 
   defp audience_query(audience) do
     now = DateTime.utc_now()
@@ -90,8 +128,19 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
         where: not is_nil(u.email),
         where:
           is_nil(u.subscription_status) or u.subscription_status in ["none", "expired"] or
-            (u.subscription_status == "cancelled" and
-               not is_nil(u.subscription_end_date) and u.subscription_end_date <= ^now)
+            u.subscription_status == "cancelled" or u.subscription_end_date <= ^now
+
+    active =
+      from s in Subscription,
+        where:
+          s.user_id == parent_as(:user).id and s.status in ["active", "cancelled"] and
+            s.end_date > ^now,
+        select: 1
+
+    query =
+      query
+      |> where([u], is_nil(u.subscription_end_date) or u.subscription_end_date <= ^now)
+      |> where([_], not exists(subquery(active)))
 
     paid =
       from s in Subscription,
@@ -111,13 +160,13 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
         |> where([_], not exists(subquery(paid)))
 
       "win_back" ->
-        cancelled = where(paid, [s], s.status == "cancelled" or not is_nil(s.cancelled_at))
+        ended = where(paid, [s], s.end_date <= ^now)
 
         where(
           query,
           [u],
-          exists(subquery(cancelled)) or
-            (u.subscription_status == "cancelled" and
+          exists(subquery(ended)) or
+            (u.subscription_status in ["cancelled", "expired"] and
                u.subscription_renewal_method in ["stripe", "crypto", "promo_bundle"])
         )
     end
@@ -125,6 +174,11 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
 
   def eligible?(audience, user_id) do
     audience |> audience_query() |> where([u], u.id == ^user_id) |> Repo.exists?()
+  end
+
+  def recipient_eligible?(audience, user_id) do
+    eligible?(audience, user_id) or
+      (audience == "win_back" and eligible?("never_subscribed", user_id))
   end
 
   def code(%{"prefix" => prefix}) do
@@ -145,7 +199,7 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
             email: r.email,
             status: r.status,
             sent_at: r.sent_at,
-            code: p.code,
+            code: coalesce(p.code, r.offer_code),
             redeemed_at: d.redeemed_at,
             error: r.error
           }
@@ -155,7 +209,50 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
   end
 
   def issue(%EmailCampaign{} = campaign, %EmailCampaignRecipient{} = recipient) do
-    with true <- not is_nil(recipient.user_id) and eligible?(campaign.audience, recipient.user_id),
+    if is_nil(recipient.user_id) do
+      with {:ok, _} <- deadline(campaign.offer["redeem_by"]), do: {:ok, recipient.offer_code}
+    else
+      issue_for_user(campaign, recipient)
+    end
+  end
+
+  # Claim only after authentication verifies ownership of the email. Stripe codes remain
+  # customer-bound; a forwarded link cannot be attached to a different account.
+  def claim(code, user_id) do
+    case Repo.transaction(fn ->
+           recipient =
+             Repo.one(
+               from r in EmailCampaignRecipient, where: r.offer_code == ^code, lock: "FOR UPDATE"
+             )
+
+           user = Repo.get(User, user_id)
+
+           with %EmailCampaignRecipient{status: "sent"} <- recipient,
+                %User{email_verified: true} <- user,
+                true <- recipient.user_id in [nil, user_id],
+                true <- EmailAddress.normalize(user.email) == recipient.email,
+                %EmailCampaign{} = campaign <- Repo.get(EmailCampaign, recipient.campaign_id),
+                true <- recipient_eligible?(campaign.audience, user_id),
+                {:ok, _} <- deadline(campaign.offer["redeem_by"]) do
+             recipient = recipient |> Ecto.Changeset.change(user_id: user_id) |> Repo.update!()
+
+             case issue_for_user(campaign, recipient) do
+               {:ok, _} -> :ok
+               _ -> Repo.rollback(:offer_not_available)
+             end
+           else
+             _ -> Repo.rollback(:offer_not_available)
+           end
+         end) do
+      {:ok, :ok} -> :ok
+      _ -> {:error, :offer_not_available}
+    end
+  end
+
+  defp issue_for_user(campaign, recipient) do
+    with true <-
+           not is_nil(recipient.user_id) and
+             recipient_eligible?(campaign.audience, recipient.user_id),
          {:ok, _} <- deadline(campaign.offer["redeem_by"]),
          %User{} = user <- Repo.get(User, recipient.user_id),
          true <- EmailAddress.normalize(user.email) == recipient.email do
@@ -268,8 +365,8 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
         if(offer["redeem_by"], do: " · Redeem by #{offer["redeem_by"]} (UTC)", else: ""),
       "URL" =>
         if(test?,
-          do: "#sample-offer",
-          else: "https://clippster.app/account/billing?promo=#{URI.encode_www_form(code)}"
+          do: "https://clippster.app/signup?offer_preview=1",
+          else: "https://clippster.app/signup?promo=#{URI.encode_www_form(code)}"
         ),
       "BUTTON" => offer["button"]
     }
@@ -278,6 +375,13 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
       Regex.replace(~r/__(DISCOUNT|PLANS|CODE|DEADLINE|URL|BUTTON)__/, @layout, fn _, slot ->
         slots |> Map.fetch!(slot) |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()
       end)
+
+    block =
+      if test?,
+        do:
+          block <>
+            "<p>Test offer only. This button opens signup without a redeemable discount. Sent campaigns use a unique discount link for each recipient.</p>",
+        else: block
 
     case String.split(body, ~s(<p class="email-signoff"), parts: 2) do
       [message, signoff] -> message <> block <> ~s(<p class="email-signoff") <> signoff

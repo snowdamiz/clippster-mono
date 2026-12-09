@@ -51,16 +51,12 @@ defmodule ClippsterServer.AdminMessaging do
         sample: deliverable |> Enum.take(3) |> Enum.map(&recipient_email/1)
       }
 
-      if SubscriptionOffers.audience?(audience) do
-        {:ok,
-         Map.merge(preview, %{
-           recipients: deliverable,
-           suppressed: suppressed,
-           plans: SubscriptionOffers.monthly_plans()
-         })}
-      else
-        {:ok, preview}
-      end
+      {:ok,
+       Map.merge(preview, %{
+         recipients: deliverable,
+         suppressed: suppressed,
+         plans: SubscriptionOffers.monthly_plans()
+       })}
     end
   end
 
@@ -134,7 +130,7 @@ defmodule ClippsterServer.AdminMessaging do
                {:error, reason} -> Repo.rollback(reason)
              end
            end) do
-      if offer || audience == "custom" do
+      if offer || audience == "custom" || length(deliverable) > 100 do
         {:ok, campaign, %{sent_count: 0, failed_count: 0, queued: true}}
       else
         stats = deliver_recipients(records, campaign, subject, body, preheader)
@@ -153,7 +149,7 @@ defmodule ClippsterServer.AdminMessaging do
   def retry_failed_recipients(campaign_id) do
     with {:ok, campaign_id} <- parse_campaign_id(campaign_id),
          %EmailCampaign{} = campaign <- Repo.get(EmailCampaign, campaign_id) do
-      if campaign.offer || campaign.audience == "custom",
+      if campaign.offer || campaign.audience == "custom" || campaign.recipient_count > 100,
         do: queue_campaign_retry(campaign),
         else: retry_failed_recipients_for_campaign(campaign)
     else
@@ -197,7 +193,9 @@ defmodule ClippsterServer.AdminMessaging do
     ids =
       Repo.all(
         from c in EmailCampaign,
-          where: c.status == "sending" and (not is_nil(c.offer) or c.audience == "custom"),
+          where:
+            c.status == "sending" and
+              (not is_nil(c.offer) or c.audience == "custom" or c.recipient_count > 100),
           order_by: c.id,
           select: c.id
       )
@@ -310,6 +308,58 @@ defmodule ClippsterServer.AdminMessaging do
   defp validate_deliverable_recipients(_deliverable, _suppressed), do: :ok
 
   defp resolve_campaign_recipients(audience, attrs) do
+    with {:ok, base} <- audience_recipients(audience, attrs),
+         {:ok, additional} <- pasted_recipients(input(attrs, "recipient_emails")),
+         :ok <- validate_selection(attrs["selected_emails"]) do
+      selected =
+        if is_list(attrs["selected_emails"]), do: MapSet.new(attrs["selected_emails"]), else: nil
+
+      base =
+        if selected,
+          do: Enum.filter(base, &MapSet.member?(selected, recipient_email(&1))),
+          else: base
+
+      users =
+        Repo.all(from u in User, where: u.email in ^additional)
+        |> Map.new(&{EmailAddress.normalize(&1.email), &1})
+
+      additional =
+        Enum.map(additional, fn email ->
+          user = users[email]
+          %{email: email, name: user && user.name, user_id: user && user.id, source: "additional"}
+        end)
+
+      pasted = MapSet.new(Enum.map(additional, & &1.email))
+
+      recipients =
+        Enum.map(base, fn row ->
+          row = if is_binary(row), do: %{email: row, user_id: nil, name: nil}, else: row
+          Map.put(row, :pasted, MapSet.member?(pasted, row.email))
+        end)
+
+      {:ok, Enum.uniq_by(recipients ++ additional, &recipient_email/1)}
+    end
+  end
+
+  defp validate_selection(nil), do: :ok
+
+  defp validate_selection(emails) when is_list(emails) do
+    if Enum.all?(emails, &is_binary/1), do: :ok, else: {:error, "Invalid recipient selection"}
+  end
+
+  defp validate_selection(_), do: {:error, "Invalid recipient selection"}
+
+  defp pasted_recipients(""), do: {:ok, []}
+
+  defp pasted_recipients(text) do
+    with {:ok, emails} <- resolve_recipients("custom", text) do
+      if length(emails) <= 3000,
+        do: {:ok, emails},
+        else: {:error, "Paste up to 3,000 unique email addresses"}
+    end
+  end
+
+  defp audience_recipients(audience, attrs) do
     if SubscriptionOffers.audience?(audience) do
       case Map.get(attrs, "recipient_ids") do
         nil ->
@@ -337,10 +387,10 @@ defmodule ClippsterServer.AdminMessaging do
       Repo.all(
         from w in WaitlistEntry,
           where: not is_nil(w.email),
-          select: w.email
+          select: %{email: w.email, name: nil, user_id: nil}
       )
 
-    {:ok, normalize_recipient_emails(emails)}
+    {:ok, normalize_recipient_rows(emails)}
   end
 
   defp resolve_recipients("all_users", _target_email) do
@@ -348,10 +398,10 @@ defmodule ClippsterServer.AdminMessaging do
       Repo.all(
         from u in User,
           where: not is_nil(u.email),
-          select: u.email
+          select: %{email: u.email, name: u.name, user_id: u.id}
       )
 
-    {:ok, normalize_recipient_emails(emails)}
+    {:ok, normalize_recipient_rows(emails)}
   end
 
   defp resolve_recipients("custom", pasted_emails) do
@@ -380,6 +430,13 @@ defmodule ClippsterServer.AdminMessaging do
 
   defp resolve_recipients(audience, _) do
     {:error, "Invalid audience: #{audience}"}
+  end
+
+  defp normalize_recipient_rows(rows) do
+    rows
+    |> Enum.map(&%{&1 | email: normalize_email(&1.email)})
+    |> Enum.filter(&EmailAddress.valid?(&1.email))
+    |> Enum.uniq_by(& &1.email)
   end
 
   defp partition_suppressed(recipients) do

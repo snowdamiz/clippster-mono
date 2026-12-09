@@ -28,7 +28,7 @@ export function mountEmailComposer(
   const abort = new AbortController()
   const { signal } = abort
   host.classList.add('email-composer')
-  host.innerHTML = `<div class="email-composer-toolbar"><div role="group" aria-label="Email mode"><button type="button" data-mode="edit" aria-pressed="true">Edit template</button><button type="button" data-mode="preview" aria-pressed="false">Preview email</button></div><div role="group" aria-label="Preview size"><button type="button" data-width="desktop" aria-pressed="true">Desktop</button><button type="button" data-width="mobile" aria-pressed="false">Mobile</button></div></div><div class="email-composer-workspace"><div class="email-composer-canvas"><p class="email-composer-hint">Click the text below to edit your email.</p><div class="email-composer-inbox" hidden></div><div class="email-composer-document"></div><iframe class="email-composer-preview" title="Email preview" sandbox="allow-same-origin" hidden></iframe></div><aside class="email-composer-options"><h3>Email options</h3><label class="email-composer-check"><input type="checkbox" data-option="button"> Include action button</label><label>Button destination<input type="url" data-option="url" aria-label="Button destination" placeholder="https://clippster.app"></label><p class="email-composer-error" role="status"></p><p>Logo, colors, Discord, and company footer carry across every email.</p><p>Use Send test below to check the email in your own inbox.</p></aside></div>`
+  host.innerHTML = `<div class="email-composer-toolbar"><div role="group" aria-label="Email mode"><button type="button" data-mode="edit" aria-pressed="true">Edit template</button><button type="button" data-mode="preview" aria-pressed="false">Preview email</button></div><div role="group" aria-label="Preview size"><button type="button" data-width="desktop" aria-pressed="true">Desktop</button><button type="button" data-width="mobile" aria-pressed="false">Mobile</button></div></div><div class="email-composer-workspace"><div class="email-composer-canvas"><p class="email-composer-hint">Click the text below to edit your email.</p><div class="email-composer-inbox" hidden></div><div class="email-composer-document"></div><iframe class="email-composer-preview" title="Email preview" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" hidden></iframe></div><aside class="email-composer-options"><h3>Email options</h3><label class="email-composer-check"><input type="checkbox" data-option="button"> Include action button</label><label>Button destination<input type="url" data-option="url" aria-label="Button destination" placeholder="https://clippster.app"></label><p class="email-composer-error" role="status"></p><p>Logo, colors, Discord, and company footer carry across every email.</p><p>Use Send test below to check the email in your own inbox.</p></aside></div>`
   const documentEl = host.querySelector<HTMLElement>('.email-composer-document')!
   const frame = host.querySelector<HTMLIFrameElement>('iframe')!
   const inbox = host.querySelector<HTMLElement>('.email-composer-inbox')!
@@ -37,13 +37,11 @@ export function mountEmailComposer(
   const workspace = host.querySelector<HTMLElement>('.email-composer-workspace')!
   const source = document.createElement('aside')
   source.className = 'email-composer-source'
-  source.innerHTML = `<h3>Paste your email</h3><label>Email copy<textarea data-copy rows="10" aria-label="Paste your email copy" placeholder="Subject: Your email subject&#10;&#10;Paste your email body here…"></textarea></label><p>Include a Subject: line if you have one. Paragraphs, bold text, and bullet lists carry into the template.</p><button type="button" data-fill>Fill template</button><p data-import-status role="status" aria-live="polite"></p><h3>Review extracted fields</h3><label>Subject<input data-metadata="subject"></label><label>Email headline<input data-content="heading"></label><label>Preheader · optional<input data-metadata="preheader" placeholder="Short inbox preview text…"></label><label>Button text<input data-content="button"></label>`
+  source.innerHTML = `<h3>Email content</h3><label>Subject<input data-metadata="subject"></label><label>Inbox preview · optional<input data-metadata="preheader" placeholder="Short inbox preview text…"></label><label>Email copy<textarea data-copy rows="10" aria-label="Email copy" placeholder="Paste or write your email body here…"></textarea></label><p>Changes update the email immediately. Paragraphs, bold text and bullet lists are preserved.</p><p data-import-status role="status" aria-live="polite"></p><label>Email headline<input data-content="heading"></label><label>Button text<input data-content="button"></label>`
   source.append(host.querySelector('.email-composer-options')!)
   workspace.prepend(source)
   const copyInput = source.querySelector<HTMLTextAreaElement>('[data-copy]')!
   const importStatus = source.querySelector<HTMLElement>('[data-import-status]')!
-  const fillButton = source.querySelector<HTMLButtonElement>('[data-fill]')!
-  fillButton.disabled = true
 
   function syncFields() {
     source.querySelectorAll<HTMLInputElement>('[data-metadata]').forEach(input => {
@@ -76,6 +74,7 @@ export function mountEmailComposer(
     }
     const button = doc.querySelector('[data-email-field="button"]')
     content.includeButton = !!button
+    copyInput.value = [content.message, content.signoff].filter(Boolean).join('\n\n')
     content.url = button?.getAttribute('data-email-url') ?? button?.getAttribute('href') ?? defaultContent.url
   }
   function drawEditor() {
@@ -128,8 +127,14 @@ export function mountEmailComposer(
     (event) => {
       const target = event.target as HTMLInputElement | HTMLTextAreaElement
       if (target === copyInput) {
-        fillButton.disabled = !copyInput.value.trim()
-        importStatus.textContent = 'Copy changed · Select Fill template to update.'
+        const imported = importEmailCopy(copyInput.value, props.subject)
+        content = { ...content, message: imported.content.message, signoff: '',
+          ...(imported.content.includeButton ? { button: imported.content.button, url: imported.content.url, includeButton: true } : {}) }
+        props = { ...props, subject: imported.subject ?? props.subject, preheader: imported.preheader ?? props.preheader }
+        drawEditor()
+        emit()
+        if (preview) drawPreview()
+        importStatus.textContent = 'Email updated.'
       } else if (target.dataset.metadata) {
         const key = target.dataset.metadata as keyof ComposerMetadata
         props = { ...props, [key]: target.value }
@@ -153,6 +158,7 @@ export function mountEmailComposer(
         emit()
       } else if (target === urlOption) {
         content.url = target.value
+        drawEditor()
         emit()
         if (preview) drawPreview()
       } else if (target === buttonOption) {
@@ -168,20 +174,13 @@ export function mountEmailComposer(
     'click',
     (event) => {
       const target = event.target as HTMLElement
-      if (target.closest('[data-fill]') && copyInput.value.trim()) {
-        const imported = importEmailCopy(copyInput.value, props.subject)
-        content = imported.content
-        props = {
-          ...props,
-          subject: imported.subject ?? props.subject,
-          preheader: imported.preheader ?? '',
-        }
-        drawEditor()
-        emit()
-        setPreview(true)
-        importStatus.textContent = 'Template filled · Review the extracted fields and email preview.'
+      const link = target.closest<HTMLAnchorElement>('.email-composer-document a')
+      if (link) {
+        event.preventDefault()
+        const href = link.getAttribute('href') ?? ''
+        if (validButtonUrl(href)) window.open(href, '_blank', 'noopener,noreferrer')
+        else importStatus.textContent = 'Sample offer: live emails contain a unique discount link to signup and checkout.'
       }
-      if (target.closest('.email-composer-document a')) event.preventDefault()
       const mode = target.closest<HTMLButtonElement>('[data-mode]')
       if (mode) setPreview(mode.dataset.mode === 'preview')
       const width = target.closest<HTMLButtonElement>('[data-width]')

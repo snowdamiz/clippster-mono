@@ -4,6 +4,8 @@ import { importEmailCopy } from '../../../../packages/email-composer/src/importC
 import { clipboardText, renderMessage } from '../../../../packages/email-composer/src/formatting';
 import { mountEmailComposer } from '../../../../packages/email-composer/src/composer';
 import { DEFAULT_EMAIL, renderBody } from '../../../../packages/email-composer/src/template';
+import { mountAudiencePicker, selectedRecipients } from '../../../../packages/email-composer/src/audiencePicker';
+import { styleEmailPreview } from '../../../../packages/email-composer/src/preview';
 
 const copy = `**Subject: Meet Clippster. Fewer apps. More content.**
 
@@ -38,6 +40,60 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('pasted email copy', () => {
+  it('opens safe preview links in a new tab and blocks script URLs', () => {
+    const { window: previewWindow } = parseHTML('<html><head></head><body><a href="https://clippster.app/signup?offer_preview=1">Get my discount</a></body></html>');
+    const open = vi.fn();
+    vi.stubGlobal('window', { open });
+    styleEmailPreview({ contentDocument: previewWindow.document, contentWindow: previewWindow } as unknown as HTMLIFrameElement);
+    previewWindow.document.querySelector('a')!.click();
+    expect(open).toHaveBeenCalledWith('https://clippster.app/signup?offer_preview=1', '_blank', 'noopener,noreferrer');
+    open.mockClear();
+    previewWindow.document.querySelector('a')!.setAttribute('href', 'javascript:alert(1)');
+    previewWindow.document.querySelector('a')!.click();
+    expect(open).not.toHaveBeenCalled();
+  });
+  it('updates the body immediately while preserving a separately edited subject and button', () => {
+    const host = document.createElement('div');
+    const changed = vi.fn();
+    const composer = mountEmailComposer(host, { ...DEFAULT_EMAIL, subject: 'Keep this subject', audience: 'all_users' }, changed);
+    const copy = host.querySelector<HTMLTextAreaElement>('[data-copy]')!;
+    copy.value = 'An update as you type.';
+    copy.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(changed.mock.lastCall![0]).toContain('An update as you type.');
+    expect(changed.mock.lastCall![2].subject).toBe('Keep this subject');
+    expect(changed.mock.lastCall![0]).toContain('Visit Clippster');
+    copy.value = '';
+    copy.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(changed.mock.lastCall![1]).toBe(false);
+    composer.destroy();
+  });
+
+  it('pages the recipient list, shows subscription history, and selects individuals', () => {
+    const host = document.createElement('div');
+    const selection = vi.fn();
+    const pasted = vi.fn();
+    const rows = Array.from({ length: 120 }, (_, id) => ({ user_id: id + 1, name: `User ${id}`, email: `user${id}@example.com`, previous_plan: 'creator', ended_at: '2026-11-01T00:00:00Z', subscription_status: 'expired' }));
+    const picker = mountAudiencePicker(host, selection, pasted);
+    picker.update({ recipients: rows, selected: null, emails: '', winback: true });
+    expect(host.querySelectorAll('[data-email]')).toHaveLength(50);
+    expect(host.textContent).toContain('creator');
+    host.querySelector<HTMLButtonElement>('[data-clear]')!.click();
+    expect(selection).toHaveBeenLastCalledWith([]);
+    picker.update({ recipients: rows, selected: [], emails: '', winback: true });
+    const checkbox = host.querySelector<HTMLInputElement>('[data-email]')!;
+    checkbox.checked = true;
+    checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(selection).toHaveBeenLastCalledWith(['user0@example.com']);
+    host.querySelector<HTMLButtonElement>('[data-next]')!.click();
+    expect(host.querySelector('[data-email]')!.getAttribute('data-email')).toBe('user50@example.com');
+    const emails = host.querySelector<HTMLTextAreaElement>('[data-emails]')!;
+    emails.value = Array.from({ length: 3000 }, (_, i) => `external${i}@example.com`).join('\n');
+    emails.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(host.querySelector('[data-email-status]')!.textContent).toContain('3,000 / 3,000');
+    expect(pasted).toHaveBeenLastCalledWith(emails.value);
+    expect(selectedRecipients([{ ...rows[0], pasted: true }, { ...rows[1], source: 'additional' }], [])).toHaveLength(2);
+    picker.destroy();
+  });
   it('extracts the provided subject and CTA while preserving all seven bullets', () => {
     const imported = importEmailCopy(copy, 'Old subject');
     expect(imported.subject).toBe('Meet Clippster. Fewer apps. More content.');
@@ -84,8 +140,8 @@ describe('pasted email copy', () => {
     const source = host.querySelector<HTMLTextAreaElement>('[data-copy]')!;
     source.value = copy;
     source.dispatchEvent(new Event('input', { bubbles: true }));
-    host.querySelector<HTMLButtonElement>('[data-fill]')!.click();
-    expect(host.dataset.preview).toBe('true');
+    expect(host.querySelector('[data-fill]')).toBeNull();
+    host.querySelector<HTMLButtonElement>('[data-mode="preview"]')!.click();
     const [body, valid, metadata] = onChange.mock.lastCall!;
     expect(valid).toBe(false);
     expect(metadata.subject).toBe('Meet Clippster. Fewer apps. More content.');

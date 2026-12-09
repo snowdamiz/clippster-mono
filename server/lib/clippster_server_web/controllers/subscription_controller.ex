@@ -492,11 +492,15 @@ defmodule ClippsterServerWeb.SubscriptionController do
 
     success_url =
       StripeReturn.success_url(conn, params)
-      |> StripeReturn.with_query(session_id: "{CHECKOUT_SESSION_ID}", type: "subscription")
+      |> StripeReturn.with_query(
+        session_id: "{CHECKOUT_SESSION_ID}",
+        type: "subscription",
+        account: "personal"
+      )
 
     cancel_url =
       StripeReturn.cancel_url(conn, params)
-      |> StripeReturn.with_query(type: "subscription")
+      |> StripeReturn.with_query(type: "subscription", account: "personal")
 
     {stripe_interval, unit_amount_cents, product_description, credits_to_grant} =
       if billing_interval == "yearly" do

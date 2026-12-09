@@ -1,3 +1,4 @@
+import { validButtonUrl } from './template'
 /** Apply the email's declarations through CSSOM when the app's CSP blocks inline HTML styles. */
 export function applyEmailStyles(root: ParentNode) {
   root.querySelectorAll<HTMLElement>('[style]').forEach((element) => {
@@ -20,6 +21,11 @@ export function styleEmailPreview(frame: HTMLIFrameElement) {
   }
 
   doc.addEventListener('click', (event) => {
-    if ((event.target as Element).closest('a')) event.preventDefault()
+    const link = (event.target as Element).closest('a')
+    if (!link) return
+    event.preventDefault()
+    const href = link.getAttribute('href') ?? ''
+    if (validButtonUrl(href)) window.open(href, '_blank', 'noopener,noreferrer')
+
   })
 }

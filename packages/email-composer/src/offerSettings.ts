@@ -1,19 +1,16 @@
 import { discountedMonthlyPrice } from '../../shared-types/src/pricingPresentation'
 import { escapeHtml } from './template'
-import { matchesRecipient, offerPlans, validOffer, type OfferPlanPrice, type OfferRecipient, type OfferReport, type OfferSettings } from './subscriptionOffer'
+import { offerPlans, validOffer, type OfferPlanPrice, type OfferRecipient, type OfferReport, type OfferSettings } from './subscriptionOffer'
 import './offerSettings.css'
 
 export interface OfferSettingsProps {
   offer: OfferSettings
-  recipients: OfferRecipient[]
-  selectedIds: number[] | null
   plans: OfferPlanPrice[]
 }
 
 export function mountOfferSettings(
   host: HTMLElement,
-  onOffer: (offer: OfferSettings) => void,
-  onSelection: (ids: number[] | null) => void
+  onOffer: (offer: OfferSettings) => void
 ) {
   const abort = new AbortController()
   const { signal } = abort
@@ -36,36 +33,14 @@ export function mountOfferSettings(
       <p role="status" data-offer-error hidden>Enter a valid discount, duration, plan, code prefix, button label, and optional future date.</p>
       <div data-checkout-estimates></div>
     </fieldset>
-    <fieldset>
-      <legend>Recipients</legend>
-      <label>Send to<select data-recipient-mode><option value="all">All eligible users</option><option value="selected">Selected users</option></select></label>
-      <div data-picker hidden>
-        <label>Search by name or email<input type="search" data-recipient-search></label>
-        <div class="subscription-offer-list" data-recipient-list></div>
-      </div>
-    </fieldset>`
+    `
 
-  const mode = host.querySelector<HTMLSelectElement>('[data-recipient-mode]')!
-  const search = host.querySelector<HTMLInputElement>('[data-recipient-search]')!
-  const picker = host.querySelector<HTMLElement>('[data-picker]')!
-  const list = host.querySelector<HTMLElement>('[data-recipient-list]')!
   const fields = host.querySelectorAll<HTMLInputElement>('[data-offer]')
   const tiers = host.querySelectorAll<HTMLInputElement>('[data-tier]')
   const error = host.querySelector<HTMLElement>('[data-offer-error]')!
   const estimates = host.querySelector<HTMLElement>('[data-checkout-estimates]')!
   let props: OfferSettingsProps | undefined
 
-  function drawRecipients() {
-    const recipients = props?.recipients.filter(recipient => matchesRecipient(recipient, search.value)) ?? []
-    const selected = new Set(props?.selectedIds)
-    list.innerHTML = recipients.length ? recipients.slice(0, 100).map(recipient => `
-      <label><input type="checkbox" data-recipient-id="${recipient.user_id}" ${selected.has(recipient.user_id) ? 'checked' : ''}>
-      <span>${escapeHtml(recipient.name ? `${recipient.name} · ${recipient.email}` : recipient.email)}</span></label>
-    `).join('') + (recipients.length > 100 ? '<p>Showing the first 100 matches. Narrow your search to see more.</p>' : '') : '<p>No eligible users match.</p>'
-  }
-
-  search.addEventListener('input', drawRecipients, { signal })
-  mode.addEventListener('change', () => onSelection(mode.value === 'all' ? null : []), { signal })
   host.addEventListener('input', event => {
     const input = event.target as HTMLInputElement
     if (!props) return
@@ -74,33 +49,23 @@ export function mountOfferSettings(
       onOffer({ ...props.offer, [key]: input.type === 'number' ? Number(input.value) : input.value })
     } else if (input.dataset.tier) {
       onOffer({ ...props.offer, tiers: Array.from(tiers).filter(tier => tier.checked).map(tier => tier.dataset.tier!) })
-    } else if (input.dataset.recipientId) {
-      const id = Number(input.dataset.recipientId)
-      const selected = new Set(props.selectedIds)
-      if (input.checked) selected.add(id)
-      else selected.delete(id)
-      onSelection([...selected])
     }
   }, { signal })
 
   return {
     update(next: OfferSettingsProps) {
-      const redraw = props?.recipients !== next.recipients || !props || (props.selectedIds === null) !== (next.selectedIds === null)
       props = next
       for (const input of fields) {
         const key = input.dataset.offer as Exclude<keyof OfferSettings, 'tiers'>
         if (document.activeElement !== input) input.value = String(next.offer[key])
       }
       for (const tier of tiers) tier.checked = next.offer.tiers.includes(tier.dataset.tier!)
-      mode.value = next.selectedIds === null ? 'all' : 'selected'
-      picker.hidden = next.selectedIds === null
       error.hidden = validOffer(next.offer)
       estimates.innerHTML = error.hidden ? next.plans.filter(plan => next.offer.tiers.includes(plan.id)).map(plan => {
         const name = offerPlans.find(option => option.id === plan.id)?.name ?? plan.id
         const period = next.offer.months === 1 ? 'the first month' : `${next.offer.months} months`
         return `<p><strong>${escapeHtml(name)}</strong> · $${discountedMonthlyPrice(plan.price_usd, next.offer.percent)}/month for ${period}, then $${plan.price_usd.toFixed(2)}/month before tax.</p>`
       }).join('') : ''
-      if (redraw) drawRecipients()
     },
     destroy() {
       abort.abort()

@@ -23,9 +23,14 @@ export interface OfferSettings {
 }
 
 export interface OfferRecipient {
-  user_id: number
+  user_id: number | null
   email: string
   name: string | null
+  source?: 'additional'
+  pasted?: boolean
+  previous_plan?: string | null
+  ended_at?: string | null
+  subscription_status?: string | null
 }
 
 export interface OfferPlanPrice {
@@ -60,7 +65,7 @@ export function offerDefaults(audience: string) {
       heading: returning ? 'We’d love to have you back.' : 'Ready to make your first clip?',
       message: returning
         ? 'Your Clippster subscription ended. If you’re ready to start clipping again, we’ve set aside an offer for you.'
-        : 'You created a Clippster account and haven’t started a paid plan yet. Here’s an offer to help you get started.',
+        : 'Your best moments deserve an audience. Here’s an offer to help you get started with Clippster.',
       includeButton: false
     })
   }
@@ -81,12 +86,8 @@ export function previewOffer(offer: OfferSettings) {
     PLANS: `${plans.join(', ')} monthly ${plans.length === 1 ? 'plan' : 'plans'}`,
     CODE: `${offer.prefix.toUpperCase()}-SAMPLE`,
     DEADLINE: offer.redeem_by ? ` · Redeem by ${offer.redeem_by} (UTC)` : '',
-    URL: '#sample-offer',
+    URL: 'https://clippster.app/signup?offer_preview=1',
     BUTTON: offer.button
   }
-  return offerLayout.replace(/__(DISCOUNT|PLANS|CODE|DEADLINE|URL|BUTTON)__/g, (_, slot) => escapeHtml(slots[slot]))
-}
-
-export function matchesRecipient(recipient: OfferRecipient, search: string) {
-  return `${recipient.name ?? ''} ${recipient.email}`.toLowerCase().includes(search.trim().toLowerCase())
+  return offerLayout.replace(/__(DISCOUNT|PLANS|CODE|DEADLINE|URL|BUTTON)__/g, (_, slot) => escapeHtml(slots[slot])) + '<p style="color:#b9c7d8;font-size:12px">Preview only. This button opens signup without a redeemable discount. Sent campaigns use a unique discount link for each recipient.</p>'
 }
