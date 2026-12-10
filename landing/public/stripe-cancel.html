@@ -178,6 +178,10 @@
   </div>
 
   <script>
+    if (new URLSearchParams(location.search).get('account') === 'personal' && new URLSearchParams(location.search).get('return_to') !== 'mobile') {
+      location.replace('/account/billing?payment=cancel');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       setTimeout(() => {

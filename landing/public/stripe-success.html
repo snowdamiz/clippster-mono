@@ -176,11 +176,16 @@
   </div>
 
   <script>
+    if (new URLSearchParams(location.search).get('account') === 'personal' && new URLSearchParams(location.search).get('return_to') !== 'mobile') {
+      location.replace('/account/billing?payment=success');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       const statusEl = document.getElementById('status');
       const params = new URLSearchParams(window.location.search);
       const sessionId = params.get('session_id');
       const returnTo = params.get('return_to');
+      if (params.get('account') === 'personal' && returnTo !== 'mobile') return;
 
       setTimeout(() => {
         statusEl.textContent = '✓ Payment confirmed. Redirecting...';

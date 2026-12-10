@@ -1,4 +1,5 @@
 import type { AuthUser } from '@/types/auth'
+import { offerBillingPath } from './subscriptionOffer'
 
 import { needsPlanSelection } from '../../../packages/shared-types/src/access'
 export { needsPlanSelection, bypassesPersonalPlanGate, subscriptionCoversAccess } from '../../../packages/shared-types/src/access'
@@ -17,6 +18,8 @@ export function hasOrganizationAccess(user: AuthUser | null | undefined): boolea
 /** Destination after successful auth on the landing site. */
 export function getPostAuthPath(user: AuthUser | null | undefined): string {
   if (!user) return '/account'
+  const offer = offerBillingPath()
+  if (offer) return offer
   if (needsPlanSelection(user)) {
     return '/account/billing?new_user=true'
   }

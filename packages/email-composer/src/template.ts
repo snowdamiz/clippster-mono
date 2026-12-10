@@ -62,12 +62,8 @@ export const DEFAULT_EMAIL = {
   body: renderBody(defaultContent)
 }
 
-export function emailReason(audience: string): string {
-  if (audience === 'waitlist')
-    return "You're receiving this email because you signed up for Clippster updates."
-  if (audience === 'individual')
-    return "You're receiving this email because the Clippster team sent it to you directly."
-  return "You're receiving this email because you have an account with Clippster."
+export function emailReason(_audience: string): string {
+  return "You're receiving this email because the Clippster team sent it to you directly."
 }
 
 export function renderEmail(body: string, preheader: string, audience: string): string {

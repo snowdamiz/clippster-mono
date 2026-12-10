@@ -13,6 +13,10 @@ export function StripeReturnPage({ kind }: { kind: 'success' | 'cancel' }) {
   const returnTo = params.get('return_to');
 
   useEffect(() => {
+    if (params.get('account') === 'personal' && returnTo !== 'mobile') {
+      window.location.replace(`/account/billing?payment=${kind}`);
+      return;
+    }
     const timer = window.setTimeout(() => {
       if (returnTo === 'mobile') {
         window.location.href = mobileDeepLink(kind, sessionId);
@@ -23,7 +27,7 @@ export function StripeReturnPage({ kind }: { kind: 'success' | 'cancel' }) {
         : '/organization/billing';
     }, 1200);
     return () => window.clearTimeout(timer);
-  }, [kind, returnTo, sessionId]);
+  }, [kind, returnTo, sessionId, params]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-neutral-950 px-6 text-center text-neutral-100">

@@ -1,5 +1,5 @@
 import type { UserSocialAccount } from '@clippster/api-client'
-import { getSocialPlatformLabel, isTokenExpired, isTokenExpiringSoon } from '@clippster/api-client'
+import { getSocialPlatformLabel, socialConnectionNeedsReconnect, isTokenExpiringSoon } from '@clippster/api-client'
 import { AppIcon } from '@/components/AppIcon'
 import { useState } from 'react'
 import { Image, Pressable, Text, View } from 'react-native'
@@ -17,7 +17,7 @@ interface SocialAccountCardProps {
 export function SocialAccountCard({ account, onDisconnect, onReconnect }: SocialAccountCardProps) {
   const [showDetails, setShowDetails] = useState(false)
   const platformConfig = DISTRIBUTION_PLATFORMS.find((p) => p.id === account.platform)
-  const expired = isTokenExpired(account.token_expires_at)
+  const expired = socialConnectionNeedsReconnect(account)
   const expiringSoon = isTokenExpiringSoon(account)
 
   return (
@@ -46,7 +46,7 @@ export function SocialAccountCard({ account, onDisconnect, onReconnect }: Social
             {account.display_name ? ` · ${account.display_name}` : ''}
           </Text>
           {expired ? (
-            <Text className="mt-0.5 text-xs text-destructive">Token expired — reconnect required</Text>
+            <Text className="mt-0.5 text-xs text-destructive">Connection needs reconnecting</Text>
           ) : expiringSoon ? (
             <Text className="mt-0.5 text-xs text-warning">Token expiring soon</Text>
           ) : account.is_active ? (
@@ -93,7 +93,7 @@ export function SocialAccountCard({ account, onDisconnect, onReconnect }: Social
             }
           >
             {expired
-              ? 'Expired · Reconnect required'
+              ? 'Reconnect required'
               : expiringSoon
                 ? 'Connection expires soon'
                 : account.is_active

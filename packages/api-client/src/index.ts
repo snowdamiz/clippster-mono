@@ -1,4 +1,5 @@
 export { createApiClient } from './createApiClient';
+export { isProviderManagedConnection, isSocialConnectionDisconnected, socialConnectionNeedsReconnect } from './socialConnectionHealth';
 export type { ApiClient, ApiClientConfig, ClientPlatform, RequestOptions } from './createApiClient';
 export { createAuthApi } from './authApi';
 export type { AuthApi } from './authApi';
@@ -25,7 +26,6 @@ export type {
 export {
   createUserSocialApi,
   isTokenExpiringSoon,
-  isTokenExpired,
   getSocialPlatformLabel,
   POST_FOR_ME_STATUS_POLL_INTERVAL_MS,
   POST_FOR_ME_STATUS_TIMEOUT_MS,

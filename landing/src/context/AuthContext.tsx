@@ -228,63 +228,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return new Promise<AuthResult>(() => {})
   }, [])
 
-  // Wallet auth
-  const authenticateWithWallet = useCallback(async (
-    publicKey: string,
-    signMessage: (message: Uint8Array) => Promise<Uint8Array>
-  ): Promise<AuthResult> => {
-    setLoading(true)
-    setError(null)
-    try {
-      // Request challenge
-      const clientId = localStorage.getItem('client_id') || crypto.randomUUID()
-      localStorage.setItem('client_id', clientId)
-
-      const challengeData = await apiFetch('/auth/challenge', {
-        method: 'POST',
-        body: JSON.stringify({ client_id: clientId }),
-      })
-
-      if (!challengeData.message || !challengeData.nonce) {
-        throw new Error('Failed to get authentication challenge')
-      }
-
-      // Sign message
-      const messageBytes = new TextEncoder().encode(challengeData.message)
-      const signatureBytes = await signMessage(messageBytes)
-
-      // Import bs58
-      const bs58 = await import('bs58')
-      const signature = bs58.default.encode(signatureBytes)
-
-      // Verify with server
-      const verifyData = await apiFetch('/auth/verify', {
-        method: 'POST',
-        body: JSON.stringify({
-          signature,
-          public_key: publicKey,
-          message: challengeData.message,
-          nonce: challengeData.nonce,
-        }),
-      })
-
-      if (verifyData.success && verifyData.token && verifyData.user) {
-        setAuthState(verifyData.user, verifyData.token, 'wallet')
-        localStorage.setItem('wallet_address', publicKey)
-        return { success: true, user: verifyData.user }
-      }
-
-      setError(verifyData.error || 'Wallet authentication failed')
-      return { success: false, error: verifyData.error }
-    } catch (err: any) {
-      const msg = err.message || 'Wallet authentication failed'
-      setError(msg)
-      return { success: false, error: msg }
-    } finally {
-      setLoading(false)
-    }
-  }, [setAuthState])
-
   // Session management
   const checkAuth = useCallback(async (): Promise<boolean> => {
     const storedToken = getStoredToken()
@@ -576,7 +519,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     forgotPassword,
     resetPassword,
     authenticateWithGoogle,
-    authenticateWithWallet,
     checkAuth,
     logout,
     refreshUserData,

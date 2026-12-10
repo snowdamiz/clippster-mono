@@ -105,7 +105,7 @@ defmodule ClippsterServer.SubscriptionOffersTest do
     assert customer == "cus_#{first.id}"
 
     assert_email_sent(fn email ->
-      assert email.html_body =~ "/account/billing?promo=#{first_row.code}"
+      assert email.html_body =~ "/signup?promo=#{first_row.code}"
       true
     end)
 
@@ -207,6 +207,59 @@ defmodule ClippsterServer.SubscriptionOffersTest do
              AdminMessaging.preview_campaign(campaign("never_subscribed", ids))
 
     assert never_id == never.id
+  end
+
+  test "a recipient without an account can claim only after verifying the emailed address" do
+    sender = google_user_fixture()
+
+    params =
+      campaign("never_subscribed", []) |> Map.put("recipient_emails", "new-person@example.com")
+
+    assert {:ok, campaign, %{queued: true}} = AdminMessaging.send_campaign(params, sender.id)
+    AdminMessaging.process_queued_campaigns()
+    recipient = Repo.get_by!(EmailCampaignRecipient, campaign_id: campaign.id)
+    assert recipient.status == "sent"
+    assert is_nil(recipient.user_id)
+    refute_received {:stripe_request, :post, "/v1/promotion_codes", _}
+
+    wrong_user = google_user_fixture()
+
+    assert {:error, :offer_not_available} =
+             PromoCodes.subscription_offer(recipient.offer_code, wrong_user.id)
+
+    user = email_user_fixture(email: recipient.email)
+    unverified = Repo.update!(Ecto.Changeset.change(user, email_verified: false))
+
+    assert {:error, :offer_not_available} =
+             PromoCodes.subscription_offer(recipient.offer_code, user.id)
+
+    Repo.update!(Ecto.Changeset.change(unverified, email_verified: true))
+    assert {:ok, offer} = PromoCodes.subscription_offer(recipient.offer_code, user.id)
+    assert offer.percent == 30
+    assert Repo.get!(EmailCampaignRecipient, recipient.id).user_id == user.id
+    assert_receive {:stripe_request, :post, "/v1/promotion_codes", %{"customer" => customer}}
+    assert customer == "cus_#{user.id}"
+    assert checkout(user, recipient.offer_code, "monthly").status == 200
+  end
+
+  test "win-back includes naturally expired paid subscriptions with plan and end date" do
+    user = google_user_fixture()
+    ended = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(-10, :day)
+
+    Repo.insert!(%Subscription{
+      user_id: user.id,
+      status: "expired",
+      subscription_tier: "creator",
+      payment_method: "crypto",
+      start_date: DateTime.add(ended, -30, :day),
+      end_date: ended
+    })
+
+    assert {:ok, %{recipients: [row]}} =
+             AdminMessaging.preview_campaign(campaign("win_back", [user.id]))
+
+    assert row.previous_plan == "creator"
+    assert row.ended_at == ended
   end
 
   defp campaign(audience, ids) do

@@ -1,5 +1,7 @@
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
+import { rememberOffer, savedOffer } from '@/lib/subscriptionOffer'
 import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Mail, Lock, Loader2, AlertCircle, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { getPostAuthPath } from '@/lib/accountRouting'
@@ -14,6 +16,7 @@ export function SignupPage() {
 
   const {
     registerWithEmail,
+    authenticateWithGoogle,
     isAuthenticated,
     user,
     loading,
@@ -21,6 +24,9 @@ export function SignupPage() {
     clearError,
   } = useAuth()
 
+  const [params] = useSearchParams()
+  useEffect(() => { rememberOffer(params.get('promo')) }, [params])
+  const hasOffer = !!(params.get('promo') || savedOffer())
   const navigate = useNavigate()
 
   const [wasAuthOnMount] = useState(() => isAuthenticated)
@@ -82,6 +88,9 @@ export function SignupPage() {
             </div>
           )}
 
+          {hasOffer && <p className="mb-6 rounded-lg border border-cyan-500/30 bg-cyan-500/10 p-3 text-sm text-cyan-200">Your subscription offer is saved. Use the same email that received the offer. It will be applied after you sign up.</p>}
+          <GoogleSignInButton loading={loading} onClick={() => { authenticateWithGoogle().then(result => { if (result.success && result.user) navigate(getPostAuthPath(result.user), { replace: true }) }) }} />
+          <div className="my-6 flex items-center gap-3 text-xs text-zinc-500"><span className="h-px flex-1 bg-zinc-800"/>or create an account with email<span className="h-px flex-1 bg-zinc-800"/></div>
           {/* Signup Form */}
           <form onSubmit={handleSignup} className="space-y-4">
             <div>

@@ -34,22 +34,12 @@ defmodule ClippsterServer.Social.PostForMeAccountHealth do
     }
   end
 
-  def account_token_expired?(%{token_expires_at: nil}), do: false
-
-  def account_token_expired?(%{token_expires_at: expires_at}) do
-    DateTime.compare(expires_at, DateTime.utc_now()) == :lt
-  end
-
+  # Post For Me owns access-token renewal. A past expiry is not a disconnect.
   def validate_publishable(account, platform_label) do
-    cond do
-      not Map.get(account, :is_active, true) ->
-        {:error, :token_expired, disconnected_message(platform_label)}
-
-      account_token_expired?(account) ->
-        {:error, :token_expired, token_expired_message(platform_label)}
-
-      true ->
-        :ok
+    if Map.get(account, :is_active, true) do
+      :ok
+    else
+      {:error, :token_expired, disconnected_message(platform_label)}
     end
   end
 
@@ -62,13 +52,18 @@ defmodule ClippsterServer.Social.PostForMeAccountHealth do
 
     Enum.any?(
       [
-        "expired",
-        "token",
-        "disconnected",
-        "unauthorized",
-        "auth",
-        "reconnect",
-        "not connected",
+        "access token expired",
+        "access token has expired",
+        "refresh token expired",
+        "refresh token has expired",
+        "invalid access token",
+        "invalid refresh token",
+        "invalid_grant",
+        "account is disconnected",
+        "account disconnected",
+        "account is not connected",
+        "reconnect your account",
+        "needs to be reconnected",
         "social_token_expired"
       ],
       &String.contains?(normalized, &1)

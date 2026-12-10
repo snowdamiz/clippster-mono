@@ -671,8 +671,7 @@ defmodule ClippsterServerWeb.UserPostsController do
 
         Logger.info("[UserPosts] PostForMe raw response: #{inspect(post.raw)}")
 
-        with :ok <- validate_post_for_me_account_token(post, account.provider_account_id),
-             :ok <-
+        with :ok <-
                verify_post_for_me_publish_result(
                  post.id,
                  account.provider_account_id,
@@ -692,53 +691,6 @@ defmodule ClippsterServerWeb.UserPostsController do
       {:error, reason} ->
         Logger.error("[UserPosts] PostForMe post creation failed: #{inspect(reason)}")
         {:error, reason}
-    end
-  end
-
-  defp token_expired_message(platform_label) do
-    PostForMeAccountHealth.token_expired_message(platform_label)
-  end
-
-  defp validate_post_for_me_account_token(post, provider_account_id) do
-    post.raw
-    |> Map.get("social_accounts", [])
-    |> Enum.find(fn account -> account["id"] == provider_account_id end)
-    |> case do
-      %{"access_token_expires_at" => expires_at} when is_binary(expires_at) ->
-        if post_for_me_token_expired?(expires_at) do
-          Logger.error(
-            "[UserPosts] PostForMe reports expired token for account #{provider_account_id} (expires #{expires_at})"
-          )
-
-          {:error, :token_expired,
-           token_expired_message(
-             post.raw
-             |> Map.get("social_accounts", [])
-             |> account_platform_label(provider_account_id)
-           )}
-        else
-          :ok
-        end
-
-      _ ->
-        :ok
-    end
-  end
-
-  defp account_platform_label(accounts, provider_account_id) do
-    accounts
-    |> Enum.find_value("social", fn account ->
-      if account["id"] == provider_account_id do
-        account["platform"] || "social"
-      end
-    end)
-    |> String.capitalize()
-  end
-
-  defp post_for_me_token_expired?(expires_at) do
-    case DateTime.from_iso8601(expires_at) do
-      {:ok, dt, _} -> DateTime.compare(dt, DateTime.utc_now()) == :lt
-      _ -> false
     end
   end
 
