@@ -1,8 +1,11 @@
+import { isSocialConnectionDisconnected, socialConnectionNeedsReconnect } from '@clippster/api-client';
+
 export type SocialPlatformId = 'instagram' | 'twitter' | 'x' | 'tiktok' | 'youtube';
 
 export interface SocialAccountWithToken {
   id: number;
   platform: SocialPlatformId | string;
+  provider?: string | null;
   username?: string | null;
   display_name?: string | null;
   token_expires_at?: string | null;
@@ -41,17 +44,7 @@ export function getSocialPlatformLabel(platform: string): string {
 }
 
 export function isSocialAccountDisconnected(account: SocialAccountWithToken): boolean {
-  if (account.provider_status === 'disconnected') return true;
-  return account.is_active === false;
-}
-
-export function isSocialTokenExpired(tokenExpiresAt?: string | null): boolean {
-  if (!tokenExpiresAt) return false;
-
-  const expiresAt = new Date(tokenExpiresAt).getTime();
-  if (Number.isNaN(expiresAt)) return false;
-
-  return expiresAt <= Date.now();
+  return isSocialConnectionDisconnected(account);
 }
 
 export function toSocialTokenAttention(
@@ -69,7 +62,7 @@ export function toSocialTokenAttention(
     };
   }
 
-  if (!account.token_expires_at || !isSocialTokenExpired(account.token_expires_at)) {
+  if (!account.token_expires_at || !socialConnectionNeedsReconnect(account)) {
     return null;
   }
 
@@ -123,6 +116,5 @@ export function isTokenExpiringSoonForAccount(_account: SocialAccountWithToken):
 }
 
 export function isTokenExpiredForAccount(account: SocialAccountWithToken): boolean {
-  if (isSocialAccountDisconnected(account)) return true;
-  return isSocialTokenExpired(account.token_expires_at);
+  return socialConnectionNeedsReconnect(account);
 }

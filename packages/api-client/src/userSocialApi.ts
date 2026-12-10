@@ -1,9 +1,12 @@
 import type { ApiClient } from './createApiClient';
 import type { SocialPlatform } from './schedulingApi';
+import { isProviderManagedConnection } from './socialConnectionHealth';
 
 export interface UserSocialAccount {
   id: number;
   platform: SocialPlatform | string;
+  provider?: string | null;
+  provider_status?: string | null;
   platform_user_id: string;
   username: string;
   display_name: string | null;
@@ -59,17 +62,11 @@ export const POST_FOR_ME_STATUS_POLL_INTERVAL_MS = 1500;
 export const POST_FOR_ME_STATUS_TIMEOUT_MS = 180_000;
 
 export function isTokenExpiringSoon(account: UserSocialAccount): boolean {
+  if (isProviderManagedConnection(account)) return false;
   if (!account.token_expires_at) return false;
   const expiresAt = new Date(account.token_expires_at);
   const daysUntilExpiry = (expiresAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24);
   return daysUntilExpiry < 7;
-}
-
-export function isTokenExpired(tokenExpiresAt?: string | null): boolean {
-  if (!tokenExpiresAt) return false;
-  const expiresAt = new Date(tokenExpiresAt).getTime();
-  if (Number.isNaN(expiresAt)) return false;
-  return expiresAt <= Date.now();
 }
 
 export function getSocialPlatformLabel(platform: string): string {
