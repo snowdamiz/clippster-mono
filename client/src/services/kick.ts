@@ -10,6 +10,7 @@ export interface KickClip {
   duration: number; // in seconds
   thumbnailUrl?: string;
   playlistUrl?: string;
+  pageUrl?: string;
   mp4Url?: string;
   clipType: 'COMPLETE' | 'HIGHLIGHT';
   startTime?: string;

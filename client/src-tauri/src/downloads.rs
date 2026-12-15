@@ -1591,6 +1591,12 @@ pub async fn download_kick_vod_segment(
 
         let video_path_str = video_path.to_string_lossy().to_string();
 
+        let video_url = if is_kick_vod_page(&video_url) {
+            resolve_kick_stream_url(&resolve_kick_ytdlp_binary()?, &video_url).await?
+        } else {
+            video_url
+        };
+
         // Try download with detected encoder first
         let download_result = run_segment_download_with_encoder(
             &app_clone,
@@ -1885,6 +1891,65 @@ pub async fn probe_kick_vod_duration(video_url: String) -> Result<f64, String> {
         .map_err(|_| format!("Invalid duration from yt-dlp: {duration_str:?}"))
 }
 
+fn is_kick_vod_page(url: &str) -> bool {
+    reqwest::Url::parse(url).is_ok_and(|url| {
+        url.scheme() == "https"
+            && matches!(url.host_str(), Some("kick.com" | "www.kick.com"))
+            && url.path().contains("/videos/")
+    })
+}
+
+async fn kick_page_manifest(url: &str) -> Result<String, String> {
+    static VIDEO_META: Lazy<regex::Regex> = Lazy::new(|| {
+        regex::Regex::new(r#"(?i)<meta\s+property="og:video(?::url)?"\s+content="([^"]+)""#).unwrap()
+    });
+    let response = reqwest::Client::new().get(url)
+        .timeout(std::time::Duration::from_secs(15))
+        .send().await.and_then(|response| response.error_for_status())
+        .map_err(|error| error.to_string())?;
+    let html = response.text().await.map_err(|error| error.to_string())?;
+    VIDEO_META.captures(&html)
+        .map(|captures| captures[1].replace("&amp;", "&"))
+        .filter(|value| reqwest::Url::parse(value).is_ok_and(|url| {
+            url.scheme() == "https" && url.path().ends_with(".m3u8")
+        }))
+        .ok_or_else(|| "Kick's VOD page did not supply a playback playlist".to_string())
+}
+
+async fn resolve_kick_stream_url(ytdlp_path: &str, url: &str) -> Result<String, String> {
+    if is_kick_vod_page(url) {
+        match kick_page_manifest(url).await {
+            Ok(manifest) => return Ok(manifest),
+            Err(error) => println!("[Kick] VOD page lookup failed: {error}. Trying yt-dlp."),
+        }
+    }
+    let url_output = no_window(
+        tokio::process::Command::new(ytdlp_path)
+            .arg("--get-url")
+            .arg("--no-download")
+            .arg("--no-warnings")
+            .arg("--impersonate").arg("chrome")
+            .arg("--").arg(url),
+    )
+    .output()
+    .await
+    .map_err(|e| format!("Failed to extract HLS URL: {}", e))?;
+
+    if !url_output.status.success() {
+        let stderr = String::from_utf8_lossy(&url_output.stderr);
+        return Err(format!("Failed to get stream URL: {}", stderr.chars().take(300).collect::<String>()));
+    }
+
+    // yt-dlp may print multiple lines (e.g. separate A/V). FFmpeg needs a single -i argument.
+    let stream_url = String::from_utf8_lossy(&url_output.stdout)
+        .lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty())
+        .ok_or_else(|| "yt-dlp returned empty URL".to_string())?
+        .to_string();
+    Ok(stream_url)
+}
+
 #[tauri::command]
 pub async fn download_kick_vod(
     app: tauri::AppHandle,
@@ -2003,56 +2068,16 @@ pub async fn download_kick_vod(
         println!("[Kick] Using yt-dlp: {}", ytdlp_path);
         println!("[Kick] Using ffmpeg: {}", ffmpeg_path);
 
-        // Get video duration first for progress reporting
-        println!("[Kick] Fetching video duration...");
-        let duration_output = no_window(
-            tokio::process::Command::new(&ytdlp_path)
-                .arg("--print")
-                .arg("duration")
-                .arg("--impersonate").arg("chrome")
-                .arg(&video_url),
-        )
-        .output()
-        .await
-        .map_err(|e| format!("Failed to fetch duration: {}", e))?;
-
-        let total_duration = if duration_output.status.success() {
-            let duration_str = String::from_utf8_lossy(&duration_output.stdout)
-                .trim()
-                .to_string();
-            duration_str.parse::<f64>().ok()
-        } else {
-            None
+        let hls_url = match resolve_kick_stream_url(&ytdlp_path, &video_url).await {
+            Ok(url) => url,
+            Err(primary_error) => match page_url.as_deref().filter(|url| *url != video_url.as_str()) {
+                Some(page) => resolve_kick_stream_url(&ytdlp_path, page).await
+                    .map_err(|error| format!("{primary_error}. Kick VOD page: {error}"))?,
+                None => return Err(primary_error),
+            },
         };
 
-        println!("[Kick] Total duration: {:?}", total_duration);
-
-        // Extract HLS playlist URL using yt-dlp (fast, <1 second)
-        println!("[Kick] Extracting HLS URL via yt-dlp...");
-        let url_output = no_window(
-            tokio::process::Command::new(&ytdlp_path)
-                .arg("--get-url")
-                .arg("--no-download")
-                .arg("--no-warnings")
-                .arg("--impersonate").arg("chrome")
-                .arg(&video_url),
-        )
-        .output()
-        .await
-        .map_err(|e| format!("Failed to extract HLS URL: {}", e))?;
-
-        if !url_output.status.success() {
-            let stderr = String::from_utf8_lossy(&url_output.stderr);
-            return Err(format!("Failed to get stream URL: {}", stderr.chars().take(300).collect::<String>()));
-        }
-
-        // yt-dlp may print multiple lines (e.g. separate A/V). FFmpeg needs a single -i argument.
-        let hls_url = String::from_utf8_lossy(&url_output.stdout)
-            .lines()
-            .map(str::trim)
-            .find(|l| !l.is_empty())
-            .ok_or_else(|| "yt-dlp returned empty URL".to_string())?
-            .to_string();
+        let total_duration = probe_kick_vod_duration(hls_url.clone()).await.ok();
 
         // Copy video, re-encode audio to AAC: most Kick issues are in the audio (TS) track; full
         // `libx264` is much slower. If this still truncates, we can add a `ReencodeVideo` fallback.

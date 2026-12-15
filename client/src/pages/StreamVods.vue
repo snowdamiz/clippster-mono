@@ -714,7 +714,9 @@
 
   async function downloadClipConfirmed() {
     if (!clipToDownload.value || !currentPlatformConfig.value) return;
-    if (detectedPlatform.value === 'tokend') {
+    const provider = platformStore.activePlatform;
+    const channelId = platformStore.currentSearchId;
+    if (provider === 'tokend') {
       const capabilities = await fetchTokendCapabilities().catch(() => null);
       if (!capabilities?.download) {
         showError('Tokend Download Unavailable', TOKEND_UNAVAILABLE_MESSAGES.download);
@@ -743,10 +745,10 @@
       // This works for both PumpFun (mint ID) and Kick (channel slug)
       let creatorWatermarkSettings: { watermarkId: string; watermarkSettings: string } | undefined;
       let localCreatorProfile: CreatorProfileWithLinks | null = null;
-      if (detectedPlatform.value && platformStore.currentSearchId) {
+      if (channelId) {
         console.log('[StreamVods] Looking up creator watermark for:', {
-          platform: detectedPlatform.value,
-          platformId: platformStore.currentSearchId,
+          platform: provider,
+          platformId: channelId,
         });
 
         try {
@@ -754,26 +756,26 @@
             await import('@/composables/useBrandingProfileSelection');
 
           const platformLabel =
-            detectedPlatform.value === 'kick'
+            provider === 'kick'
               ? 'Kick'
-              : detectedPlatform.value === 'twitch'
+              : provider === 'twitch'
                 ? 'Twitch'
-                : detectedPlatform.value === 'YouTube'
+                : provider === 'YouTube'
                   ? 'YouTube'
-                  : detectedPlatform.value === 'pumpfun'
+                  : provider === 'pumpfun'
                     ? 'PumpFun'
-                    : detectedPlatform.value === 'rumble'
+                    : provider === 'rumble'
                       ? 'Rumble'
-                      : detectedPlatform.value === 'twitter'
+                      : provider === 'twitter'
                         ? 'Twitter'
-                        : detectedPlatform.value;
+                        : provider;
 
           if (isOrgSuppliedAccount()) {
             const orgId = authStore.user?.created_by_organization_id;
             if (orgId != null) {
               const orgProfile = await resolveOrgBuildBranding(Number(orgId), '', {
                 platform: platformLabel,
-                platformId: platformStore.currentSearchId,
+                platformId: channelId,
               });
               if (orgProfile) {
                 creatorWatermarkSettings = profileToDownloadWatermarkSettings(orgProfile);
@@ -782,8 +784,8 @@
             }
           } else {
             localCreatorProfile = await getCreatorProfileByPlatformId(
-              detectedPlatform.value as any,
-              platformStore.currentSearchId
+              provider as any,
+              channelId
             );
             if (localCreatorProfile?.watermark_id && localCreatorProfile?.watermark_settings) {
               console.log('[StreamVods] Found local creator profile with watermark:', localCreatorProfile.name);
@@ -804,7 +806,7 @@
       await startDownload(
         clip.title,
         videoUrl,
-        platformStore.currentSearchId,
+        channelId,
         selectedTimeRange.value.startTime > 0 || selectedTimeRange.value.endTime < clip.duration!
           ? {
               startTime: selectedTimeRange.value.startTime,
@@ -814,20 +816,10 @@
         clip.clipId,
         clip.duration,
         {
+          pageUrl: clip.pageUrl,
           autoSegment: autoSegment.value,
           segmentDuration: autoSegmentDuration.value * 60,
-          provider:
-            detectedPlatform.value === 'kick'
-              ? 'kick'
-              : detectedPlatform.value === 'twitch'
-                ? 'twitch'
-                : detectedPlatform.value === 'YouTube'
-                  ? 'YouTube'
-                  : detectedPlatform.value === 'rumble'
-                    ? 'rumble'
-                    : detectedPlatform.value === 'twitter'
-                      ? 'twitter'
-                      : 'pumpfun',
+          provider,
           creatorWatermarkSettings,
           creatorProfileId: applyLayout ? localCreatorProfile!.id : undefined,
           applyCreatorClipLayout: applyLayout,

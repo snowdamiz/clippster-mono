@@ -39,7 +39,7 @@ fn no_window(cmd: &mut tokio::process::Command) -> &mut tokio::process::Command 
 /// and look for the `videostream__status--live` CSS class (same approach as the Kodi Rumble plugin).
 static RUMBLE_HTTP_CLIENT: Lazy<reqwest::Client> = Lazy::new(|| {
     reqwest::Client::builder()
-        .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+        .user_agent("Clippster")
         .timeout(std::time::Duration::from_secs(10))
         .build()
         .expect("Failed to build Rumble HTTP client")
@@ -237,32 +237,8 @@ pub async fn check_rumble_livestream(channel: String) -> Result<String, String> 
             };
             Ok(serde_json::to_string(&status).unwrap())
         }
-        Ok(resp) => {
-            println!("[Rumble] Channel page returned {} for {}", resp.status(), channel_name);
-            let status = RumbleLiveStatus {
-                is_live: false,
-                channel_name: Some(channel_name),
-                stream_title: None,
-                viewer_count: None,
-                thumbnail_url: None,
-                started_at: None,
-                profile_image_url: None,
-            };
-            Ok(serde_json::to_string(&status).unwrap())
-        }
-        Err(e) => {
-            println!("[Rumble] HTTP request failed for {}: {}", channel_name, e);
-            let status = RumbleLiveStatus {
-                is_live: false,
-                channel_name: Some(channel_name),
-                stream_title: None,
-                viewer_count: None,
-                thumbnail_url: None,
-                started_at: None,
-                profile_image_url: None,
-            };
-            Ok(serde_json::to_string(&status).unwrap())
-        }
+        Ok(resp) => Err(format!("Rumble channel page returned {}", resp.status())),
+        Err(error) => Err(format!("Rumble channel request failed: {error}")),
     }
 }
 

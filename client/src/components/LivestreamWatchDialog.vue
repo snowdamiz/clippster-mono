@@ -275,26 +275,29 @@
 
                     <!-- Right Controls -->
                     <div class="flex items-center gap-1">
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        class="mr-1"
-                        :disabled="
-                          viewer.state.value.totalRecordedDuration < 180 ||
-                          viewer.state.value.availableSegments.length === 0
-                        "
-                        :title="
-                          viewer.state.value.availableSegments.length === 0
-                            ? 'Waiting for segments to load...'
-                            : viewer.state.value.totalRecordedDuration < 180
-                              ? `DVR buffer building... ${formatTime(180 - viewer.state.value.totalRecordedDuration)} remaining`
-                              : 'Create clip (C)'
-                        "
-                        @click="openClipModal"
+                      <span
+                        class="group/clip relative mr-1 inline-flex"
+                        :tabindex="canOpenManualClip ? undefined : 0"
+                        :aria-describedby="clipTooltipId"
                       >
-                        <Scissors />
-                        Clip
-                      </Button>
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          :disabled="!canOpenManualClip"
+                          :aria-describedby="clipTooltipId"
+                          @click="openClipModal"
+                        >
+                          <Scissors />
+                          Clip
+                        </Button>
+                        <span
+                          :id="clipTooltipId"
+                          role="tooltip"
+                          class="pointer-events-none invisible absolute bottom-full right-0 z-10 mb-2 w-max rounded-md bg-[#262a33] px-2 py-1 text-xs font-medium text-fg shadow-md group-hover/clip:visible group-focus-within/clip:visible"
+                        >
+                          {{ clipTooltip }}
+                        </span>
+                      </span>
 
                       <button
                         v-if="isPipSupported"
@@ -366,7 +369,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, computed, watch, onMounted, onUnmounted, nextTick, type CSSProperties } from 'vue';
+  import { ref, computed, watch, onMounted, onUnmounted, nextTick, useId, type CSSProperties } from 'vue';
   import { formatTime as fmtTime } from '@/utils/dateTimeUtils';
   import {
     X,
@@ -440,6 +443,19 @@
 
   // Composable
   const viewer = useLivestreamViewer();
+  const manualClipWindow = 180;
+  const clipTooltipId = useId();
+  const manualClipSecondsRemaining = computed(() =>
+    Math.max(0, Math.ceil(manualClipWindow - viewer.state.value.totalRecordedDuration))
+  );
+  const canOpenManualClip = computed(() =>
+    manualClipSecondsRemaining.value === 0 && viewer.state.value.availableSegments.length > 0
+  );
+  const clipTooltip = computed(() => {
+    if (canOpenManualClip.value) return 'Create a manual clip';
+    if (manualClipSecondsRemaining.value === 0) return 'Waiting for recorded footage';
+    return `Manual clipping available in ${formatTime(manualClipSecondsRemaining.value)}`;
+  });
   const livestreamStore = useLivestreamStore();
 
   interface SegmentInfo {
@@ -712,16 +728,15 @@
 
   function openClipModal() {
     // Prevent opening if already open
-    if (showClipModal.value) return;
+    if (showClipModal.value || !canOpenManualClip.value) return;
 
     // Snapshot the frozen segments: take the 3 minutes ending at the current playhead position
     const allSegments = viewer.state.value.availableSegments;
     const playheadPosition = viewer.state.value.playbackPosition;
-    const maxClipWindow = 180; // 3 minutes
 
     // Use the playhead position as the end of the clip window (not the live edge)
     const windowEnd = playheadPosition;
-    const windowStart = Math.max(0, windowEnd - maxClipWindow);
+    const windowStart = Math.max(0, windowEnd - manualClipWindow);
     const windowDuration = windowEnd - windowStart;
 
     if (windowDuration > 0) {

@@ -279,22 +279,17 @@ async function fetchYouTubeLiveStatus(channel: string): Promise<LiveStatus> {
 }
 
 async function fetchRumbleLiveStatus(channel: string): Promise<LiveStatus> {
-  try {
-    const rumbleStatus: RumbleLiveStatus = await checkRumbleLivestream(channel);
-    return {
-      isLive: rumbleStatus.isLive,
-      streamId: rumbleStatus.channelName,
-      streamStartTimestamp: rumbleStatus.startedAt
-        ? new Date(rumbleStatus.startedAt).getTime()
-        : undefined,
-      numParticipants: rumbleStatus.viewerCount,
-      profileImageUrl: rumbleStatus.thumbnailUrl,
-      raw: rumbleStatus,
-    };
-  } catch (error) {
-    console.warn('[LiveMonitor] Failed to check Rumble live status', error);
-    return { isLive: false };
-  }
+  const rumbleStatus: RumbleLiveStatus = await checkRumbleLivestream(channel);
+  return {
+    isLive: rumbleStatus.isLive,
+    streamId: rumbleStatus.channelName,
+    streamStartTimestamp: rumbleStatus.startedAt
+      ? new Date(rumbleStatus.startedAt).getTime()
+      : undefined,
+    numParticipants: rumbleStatus.viewerCount,
+    profileImageUrl: rumbleStatus.thumbnailUrl,
+    raw: rumbleStatus,
+  };
 }
 
 async function fetchTwitterLiveStatus(urlOrUsername: string): Promise<LiveStatus> {
