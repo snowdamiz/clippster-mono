@@ -40,6 +40,37 @@ export interface DownloadResult {
   error?: string;
 }
 
+const vodDownloadCommands = {
+  pumpfun: { command: 'download_pumpfun_vod', url: 'videoUrl', source: 'mintId' },
+  kick: { command: 'download_kick_vod', url: 'videoUrl', source: 'channelSlug' },
+  twitch: { command: 'download_twitch_vod', url: 'videoUrl', source: 'channelName' },
+  YouTube: { command: 'download_youtube_vod', url: 'vodUrl', source: 'channelName' },
+  rumble: { command: 'download_rumble_vod', url: 'vodUrl', source: 'channelName' },
+  twitter: { command: 'download_twitter_vod', url: 'vodUrl', source: 'broadcastId' },
+} as const;
+
+async function invokeVodDownload(
+  download: ActiveDownload,
+  videoUrl: string,
+  range?: { startTime: number; endTime: number },
+  pageUrl?: string
+) {
+  const { id, title, mintId, provider } = download;
+  if (!provider || provider === 'tokend' || !Object.prototype.hasOwnProperty.call(vodDownloadCommands, provider)) {
+    throw new Error('No VOD downloader is available for this platform');
+  }
+
+  const { command, url, source } = vodDownloadCommands[provider];
+  return invoke(range ? `${command}_segment` : command, {
+    downloadId: id,
+    title,
+    [url]: videoUrl,
+    [source]: mintId,
+    ...(range ? { startTime: range.startTime, endTime: range.endTime } : {}),
+    ...(provider === 'kick' && !range ? { pageUrl } : {}),
+  });
+}
+
 export interface ActiveDownload {
   id: string;
   title: string;
@@ -77,6 +108,7 @@ const isInitialized = ref(false);
 // Download queue settings
 const MAX_CONCURRENT_DOWNLOADS = 1;
 const activeDownloadIds = reactive<Set<string>>(new Set());
+const cancellingDownloadIds = new Set<string>();
 
 // Persistence keys
 const ACTIVE_DOWNLOADS_KEY = 'clippster_active_downloads';
@@ -168,6 +200,20 @@ export function useDownloads() {
     }
   }
 
+  async function failDownload(id: string, error: unknown) {
+    const download = activeDownloads.get(id);
+    if (!download || download.result || cancellingDownloadIds.has(id)) return;
+    const message = String(error || 'Download failed');
+    download.result = { download_id: id, success: false, error: message };
+    activeDownloadIds.delete(id);
+    saveState();
+    console.error('[Downloads]', download.title, message);
+    useToast().error('Download Failed', message, undefined, 'downloads');
+    await refundFreeTierUsage();
+    await cleanupEmptyProjects(download);
+    processQueue();
+  }
+
   async function initialize() {
     if (isInitialized.value) {
       return;
@@ -207,28 +253,7 @@ export function useDownloads() {
 
     // Listen for download errors
     await listen<DownloadResult>('download-error', async (event) => {
-      console.log('[Downloads] Download error event received:', event.payload.download_id);
-      const download = activeDownloads.get(event.payload.download_id);
-      if (download) {
-        download.result = event.payload;
-        
-        // Refund free tier usage for failed download
-        await refundFreeTierUsage();
-        
-        // Cleanup empty projects created for this download
-        await cleanupEmptyProjects(download);
-        
-        // Show error toast
-        const { error: showError } = useToast();
-        showError('Download Failed', event.payload.error || 'Download failed', undefined, 'downloads');
-        
-        // Remove from active downloads tracking
-        activeDownloadIds.delete(event.payload.download_id);
-        saveState();
-        
-        // Process next in queue
-        processQueue();
-      }
+      await failDownload(event.payload.download_id, event.payload.error);
     });
 
     // Listen for download cancellations
@@ -256,6 +281,10 @@ export function useDownloads() {
     // Listen for download completion
     await listen<DownloadResult>('download-complete', async (event) => {
       if (isAudioOnlyDownloadEvent(event.payload.download_id)) {
+        return;
+      }
+      if (!event.payload.success || !event.payload.file_path) {
+        await failDownload(event.payload.download_id, event.payload.error || 'Download returned no video file');
         return;
       }
       console.log('[Downloads] Download complete event received:', event.payload.download_id);
@@ -515,13 +544,14 @@ export function useDownloads() {
     title: string,
     videoUrl: string,
     mintId: string,
-    segmentRange?: { startTime: number; endTime: number },
-    sourceClipId?: string,
-    totalDuration?: number,
+    segmentRange: { startTime: number; endTime: number } | undefined,
+    sourceClipId: string | undefined,
+    totalDuration: number | undefined,
     options: {
+      pageUrl?: string;
       autoSegment?: boolean;
       segmentDuration?: number;
-      provider?: 'pumpfun' | 'kick' | 'twitch' | 'YouTube' | 'rumble' | 'twitter' | 'tokend';
+      provider: 'pumpfun' | 'kick' | 'twitch' | 'YouTube' | 'rumble' | 'twitter' | 'tokend';
       // Watermark settings from creator profile (stored with project for automatic application)
       creatorWatermarkSettings?: {
         watermarkId: string;
@@ -530,9 +560,9 @@ export function useDownloads() {
       creatorProfileId?: string;
       /** When true, persist matched creator's clip_build_defaults into active_vod_preset_config. */
       applyCreatorClipLayout?: boolean;
-    } = {}
+    }
   ): Promise<string> {
-    const provider = options.provider || 'pumpfun';
+    const provider = options.provider;
     if (provider === 'tokend') {
       const authStore = useAuthStore();
       if (!canAccessTokend(authStore.user)) {
@@ -720,150 +750,8 @@ export function useDownloads() {
     activeDownloads.set(downloadId, download);
     saveState(); // Save new download
 
-    try {
-      if (provider === 'kick') {
-        if (isSegmentDownload) {
-          invoke('download_kick_vod_segment', {
-            downloadId,
-            title: finalTitle,
-            videoUrl,
-            channelSlug: mintId,
-            startTime: segmentRange.startTime,
-            endTime: segmentRange.endTime,
-          }).catch((_error) => {
-            activeDownloads.delete(downloadId);
-          });
-        } else {
-          invoke('download_kick_vod', {
-            downloadId,
-            title: finalTitle,
-            videoUrl,
-            channelSlug: mintId,
-          }).catch((_error) => {
-            activeDownloads.delete(downloadId);
-          });
-        }
-      } else if (provider === 'twitch') {
-        // Twitch VODs use yt-dlp based download
-        if (isSegmentDownload) {
-          invoke('download_twitch_vod_segment', {
-            downloadId,
-            title: finalTitle,
-            videoUrl,
-            channelName: mintId,
-            startTime: segmentRange.startTime,
-            endTime: segmentRange.endTime,
-          }).catch((_error) => {
-            activeDownloads.delete(downloadId);
-          });
-        } else {
-          invoke('download_twitch_vod', {
-            downloadId,
-            title: finalTitle,
-            videoUrl,
-            channelName: mintId,
-          }).catch((_error) => {
-            activeDownloads.delete(downloadId);
-          });
-        }
-      } else if (provider === 'YouTube') {
-        // YouTube VODs use yt-dlp based download
-        if (isSegmentDownload) {
-          invoke('download_youtube_vod_segment', {
-            downloadId,
-            title: finalTitle,
-            vodUrl: videoUrl,
-            channelName: mintId,
-            startTime: segmentRange.startTime,
-            endTime: segmentRange.endTime,
-          }).catch((_error) => {
-            activeDownloads.delete(downloadId);
-          });
-        } else {
-          invoke('download_youtube_vod', {
-            downloadId,
-            title: finalTitle,
-            vodUrl: videoUrl,
-            channelName: mintId,
-          }).catch((_error) => {
-            activeDownloads.delete(downloadId);
-          });
-        }
-      } else if (provider === 'rumble') {
-        // Rumble VODs use yt-dlp based download
-        if (isSegmentDownload) {
-          invoke('download_rumble_vod_segment', {
-            downloadId,
-            title: finalTitle,
-            vodUrl: videoUrl,
-            channelName: mintId,
-            startTime: segmentRange.startTime,
-            endTime: segmentRange.endTime,
-          }).catch((_error) => {
-            activeDownloads.delete(downloadId);
-          });
-        } else {
-          invoke('download_rumble_vod', {
-            downloadId,
-            title: finalTitle,
-            vodUrl: videoUrl,
-            channelName: mintId,
-          }).catch((_error) => {
-            activeDownloads.delete(downloadId);
-          });
-        }
-      } else if (provider === 'twitter') {
-        // Twitter broadcasts use yt-dlp based download
-        if (isSegmentDownload) {
-          invoke('download_twitter_vod_segment', {
-            downloadId,
-            title: finalTitle,
-            vodUrl: videoUrl,
-            broadcastId: mintId,
-            startTime: segmentRange.startTime,
-            endTime: segmentRange.endTime,
-          }).catch((_error) => {
-            activeDownloads.delete(downloadId);
-          });
-        } else {
-          invoke('download_twitter_vod', {
-            downloadId,
-            title: finalTitle,
-            vodUrl: videoUrl,
-            broadcastId: mintId,
-          }).catch((_error) => {
-            activeDownloads.delete(downloadId);
-          });
-        }
-      } else {
-        // PumpFun (default)
-        if (isSegmentDownload) {
-          invoke('download_pumpfun_vod_segment', {
-            downloadId,
-            title: finalTitle,
-            videoUrl,
-            mintId,
-            startTime: segmentRange.startTime,
-            endTime: segmentRange.endTime,
-          }).catch((_error) => {
-            activeDownloads.delete(downloadId);
-          });
-        } else {
-          invoke('download_pumpfun_vod', {
-            downloadId,
-            title: finalTitle,
-            videoUrl,
-            mintId,
-          }).catch((_error) => {
-            activeDownloads.delete(downloadId);
-          });
-        }
-      }
-    } catch (error) {
-      // Remove from active downloads if failed to start
-      activeDownloads.delete(downloadId);
-      throw error;
-    }
+    void invokeVodDownload(download, videoUrl, isSegmentDownload ? segmentRange : undefined, options.pageUrl)
+      .catch((error) => failDownload(downloadId, error));
 
     return downloadId;
   }
@@ -875,8 +763,8 @@ export function useDownloads() {
     mintId: string,
     sourceClipId: string,
     totalDuration: number,
-    maxSegmentDuration: number = 3600,
-    provider: 'pumpfun' | 'kick' | 'twitch' | 'YouTube' | 'rumble' | 'twitter' | 'tokend' = 'pumpfun',
+    maxSegmentDuration: number,
+    provider: 'pumpfun' | 'kick' | 'twitch' | 'YouTube' | 'rumble' | 'twitter' | 'tokend',
     creatorWatermarkSettings?: { watermarkId: string; watermarkSettings: string },
     creatorProfileId?: string,
     applyCreatorClipLayout?: boolean
@@ -974,45 +862,7 @@ export function useDownloads() {
         activeDownloads.set(downloadId, download);
         activeDownloadIds.add(downloadId);
 
-        // Start the download immediately
-        let startPromise;
-        if (provider === 'kick') {
-          startPromise = invoke('download_kick_vod_segment', {
-            downloadId,
-            title: segmentTitle,
-            videoUrl,
-            channelSlug: mintId,
-            startTime: segment.startTime,
-            endTime: segment.endTime,
-          });
-        } else if (provider === 'twitch') {
-          startPromise = invoke('download_twitch_vod_segment', {
-            downloadId,
-            title: segmentTitle,
-            videoUrl,
-            channelName: mintId,
-            startTime: segment.startTime,
-            endTime: segment.endTime,
-          });
-        } else {
-          startPromise = invoke('download_pumpfun_vod_segment', {
-            downloadId,
-            title: segmentTitle,
-            videoUrl,
-            mintId,
-            startTime: segment.startTime,
-            endTime: segment.endTime,
-          });
-        }
-
-        startPromise.catch((_error) => {
-          // Remove from active downloads if failed to start
-          activeDownloads.delete(downloadId);
-          activeDownloadIds.delete(downloadId);
-          saveState();
-          // Start next in queue
-          processQueue();
-        });
+        void invokeVodDownload(download, videoUrl, segment).catch((error) => failDownload(downloadId, error));
       } else {
         // Add to queue
         queuedDownloads.set(downloadId, download);
@@ -1089,47 +939,8 @@ export function useDownloads() {
       `[Downloads] Starting queued download: ${queuedDownload.title} (ID: ${nextQueuedId})`
     );
 
-    const provider = queuedDownload.provider || 'pumpfun';
-    let startPromise;
-    if (provider === 'kick') {
-      startPromise = invoke('download_kick_vod_segment', {
-        downloadId: nextQueuedId,
-        title: queuedDownload.title,
-        videoUrl: queuedDownload.videoUrl!,
-        channelSlug: queuedDownload.mintId,
-        startTime: segmentRange.startTime,
-        endTime: segmentRange.endTime,
-      });
-    } else if (provider === 'twitch') {
-      startPromise = invoke('download_twitch_vod_segment', {
-        downloadId: nextQueuedId,
-        title: queuedDownload.title,
-        videoUrl: queuedDownload.videoUrl!,
-        channelName: queuedDownload.mintId,
-        startTime: segmentRange.startTime,
-        endTime: segmentRange.endTime,
-      });
-    } else {
-      startPromise = invoke('download_pumpfun_vod_segment', {
-        downloadId: nextQueuedId,
-        title: queuedDownload.title,
-        videoUrl: queuedDownload.videoUrl!,
-        mintId: queuedDownload.mintId,
-        startTime: segmentRange.startTime,
-        endTime: segmentRange.endTime,
-      });
-    }
-
-    // Start the download
-    startPromise.catch((_error) => {
-      console.error(`[Downloads] Failed to start queued download ${nextQueuedId}:`, _error);
-      // Remove from active downloads if failed to start
-      activeDownloads.delete(nextQueuedId);
-      activeDownloadIds.delete(nextQueuedId);
-      saveState();
-      // Start next in queue
-      processQueue();
-    });
+    void invokeVodDownload(queuedDownload, queuedDownload.videoUrl!, segmentRange)
+      .catch((error) => failDownload(nextQueuedId, error));
   }
 
   function getDownload(downloadId: string): ActiveDownload | undefined {
@@ -1192,6 +1003,7 @@ export function useDownloads() {
 
       // Check if download is in active downloads
       if (activeDownloads.has(downloadId)) {
+        cancellingDownloadIds.add(downloadId);
         // Attempt to cancel the actual download process
         try {
           cancelled = await invoke('cancel_download', { downloadId });
@@ -1240,6 +1052,8 @@ export function useDownloads() {
     } catch (error) {
       console.error('[Downloads] Error canceling download:', error);
       return false;
+    } finally {
+      cancellingDownloadIds.delete(downloadId);
     }
   }
 

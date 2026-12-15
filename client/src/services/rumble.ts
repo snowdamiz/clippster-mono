@@ -1,3 +1,4 @@
+import api from './api';
 import { extractRumbleVideoId } from '@/lib/creatorPlatformIds';
 export { extractRumbleVideoId } from '@/lib/creatorPlatformIds';
 import { extractRumbleChannel } from '@/lib/creatorPlatformIds';
@@ -41,16 +42,12 @@ export interface RumbleVod {
  * Check if a Rumble channel is currently live
  */
 export async function checkRumbleLivestream(channel: string): Promise<RumbleLiveStatus> {
-  try {
-    const channelName = extractRumbleChannel(channel) || channel.trim();
-    const result = await invoke<string>('check_rumble_livestream', { channel: channelName });
-    return JSON.parse(result);
-  } catch (error: unknown) {
-    console.error('[Rumble] Failed to check live status:', error);
-    return {
-      isLive: false,
-    };
-  }
+  const channelName = extractRumbleChannel(channel) || channel.trim();
+  const result = await invoke<string>('check_rumble_livestream', { channel: channelName })
+    .catch((error: unknown) => {
+      throw error instanceof Error ? error : new Error(String(error));
+    });
+  return JSON.parse(result);
 }
 
 export interface RumbleChannelInfo {
@@ -76,9 +73,7 @@ export async function getRumbleChannelInfo(channel: string): Promise<RumbleChann
   // Fallback for browser/org flows. Server route expects bare channel segment.
   try {
     const routeChannel = channelName.replace(/^c\//i, '').replace(/^user\//i, '');
-    const response = await fetch(`/api/rumble/channels/${encodeURIComponent(routeChannel)}`);
-    if (!response.ok) return null;
-    const data = (await response.json()) as any;
+    const { data } = await api.get<RumbleChannelInfo>(`/rumble/channels/${encodeURIComponent(routeChannel)}`);
     return {
       channelName: data.channelName || channelName,
       displayName: data.displayName,
@@ -108,14 +103,11 @@ export async function getSingleRumbleVideo(videoUrl: string): Promise<RumbleVod[
  * Also supports direct video URLs
  */
 export async function getRumbleVods(channel: string, limit: number = 20): Promise<RumbleVod[]> {
-  try {
-    // Backend now handles video URL detection automatically
-    const result = await invoke<string>('get_rumble_vods', { channel: channel.trim(), limit });
-    return JSON.parse(result);
-  } catch (error: unknown) {
-    console.error('[Rumble] Failed to get VODs:', error);
-    return [];
-  }
+  const result = await invoke<string>('get_rumble_vods', { channel: channel.trim(), limit })
+    .catch((error: unknown) => {
+      throw error instanceof Error ? error : new Error(String(error));
+    });
+  return JSON.parse(result);
 }
 
 /**

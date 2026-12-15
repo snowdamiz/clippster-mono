@@ -9,7 +9,7 @@ import {
 import { getKickClips, extractChannelSlug, checkKickLivestream } from '@/services/kick';
 import { getTwitchVods, extractChannelName, checkTwitchLivestream, type TwitchVod } from '@/services/twitch';
 import { getYouTubeVods, extractYouTubeChannel, type YouTubeVod } from '@/services/youtube';
-import { getRumbleVods, extractRumbleChannel, checkRumbleLivestream, type RumbleVod } from '@/services/rumble';
+import { getRumbleVods, extractRumbleChannel, extractRumbleVideoId, checkRumbleLivestream, type RumbleVod } from '@/services/rumble';
 import {
   extractTwitterBroadcastId,
   extractTwitterSourceId,
@@ -29,6 +29,7 @@ export interface PlatformClip {
   duration?: number; // Optional - may not be available for all platforms (e.g., Twitter live broadcasts)
   thumbnailUrl?: string;
   playlistUrl?: string;
+  pageUrl?: string;
   mp4Url?: string;
   clipType: 'COMPLETE' | 'HIGHLIGHT';
   startTime?: string;
@@ -661,9 +662,6 @@ export const usePlatformStore = defineStore('platform', {
           }
 
           case 'rumble': {
-            // Import extractRumbleVideoId dynamically
-            const { extractRumbleVideoId } = await import('@/services/rumble');
-            
             // Check if it's a direct video URL
             const videoId = extractRumbleVideoId(trimmedInput);
             if (videoId) {
@@ -916,91 +914,22 @@ export const usePlatformStore = defineStore('platform', {
       actualTab?: 'streams' | 'videos';
     }> {
       try {
-        // Construct URL with /livestreams or /videos path based on tab
-        let urlToFetch = channelName;
-        
-        // If it's already a full URL, extract the base and reconstruct with the correct path
-        if (channelName.includes('rumble.com/')) {
-          // Strip query string before appending path, then remove any existing /livestreams or /videos suffix
-          const withoutQuery = channelName.split('?')[0];
-          const baseUrl = withoutQuery.split(/\/(livestreams|videos)/)[0];
-          urlToFetch = `${baseUrl}/${tab === 'streams' ? 'livestreams' : 'videos'}`;
-        } else {
-          // Construct URL from channel name
-          const channelPath = channelName.startsWith('c/') || channelName.startsWith('user/') 
-            ? channelName 
-            : `c/${channelName}`;
-          urlToFetch = `https://rumble.com/${channelPath}/${tab === 'streams' ? 'livestreams' : 'videos'}`;
+        const isVideo = Boolean(extractRumbleVideoId(channelName));
+        const channelPath = isVideo ? null : extractRumbleChannel(channelName);
+        if (!isVideo && !channelPath) {
+          throw new Error('Enter a Rumble channel URL or a direct video link.');
         }
-        
-        // Check cache first (5 minute TTL)
-        const cacheKey = `rumble_${tab}_${channelName}_${limit}`;
+        const url = channelPath
+          ? `https://rumble.com/${channelPath.includes('/') ? channelPath : `c/${channelPath}`}`
+          : channelName;
+        const cacheKey = `rumble_catalog_${url}_${limit}`;
         const cached = await cache.get<RumbleVod[]>('rawVideos', cacheKey);
-        if (cached && cached.length > 0) {
-          console.log('[Platform Store] Using cached Rumble', tab, '- found', cached.length, 'items');
-          // Apply the same filtering logic to cached data
-          let filteredVods = tab === 'streams' 
-            ? cached.filter(vod => vod.isLive)
-            : cached.filter(vod => !vod.isLive);
-          
-          const clips: PlatformClip[] = filteredVods.map((vod: RumbleVod) => {
-            const createdAt = this.parseRumbleDate(vod.uploadDate);
-            return {
-              clipId: vod.videoId,
-              title: vod.title || `Video ${vod.videoId}`,
-              duration: vod.duration || 0,
-              thumbnailUrl: vod.thumbnailUrl,
-              playlistUrl: vod.url,
-              mp4Url: vod.url,
-              clipType: 'COMPLETE' as const,
-              createdAt,
-              views: vod.viewCount ?? undefined,
-            };
-          });
-          return {
-            success: true,
-            clips,
-            hasMore: clips.length >= limit,
-            total: clips.length,
-            actualTab: tab,
-          };
-        }
-        
-        console.log('[Platform Store] Fetching Rumble', tab, 'from:', urlToFetch);
-        const vods = await getRumbleVods(urlToFetch, limit);
-        
-        // Filter VODs based on tab selection using was_live field
-        // Note: Rumble's /livestreams and /videos URLs return the same content,
-        // so we must filter client-side based on the was_live field from yt-dlp
-        let filteredVods = tab === 'streams' 
-          ? vods.filter(vod => vod.isLive)  // isLive = is_live || was_live from backend
-          : vods.filter(vod => !vod.isLive);
-        
-        console.log('[Platform Store] Filtered', filteredVods.length, 'out of', vods.length, 'VODs for tab:', tab);
-        
-        let fallbackUsed = false;
-        let actualTab = tab;
-        
-        // If no results after filtering, try the other tab
-        if (filteredVods.length === 0 && vods.length > 0) {
-          const fallbackTab = tab === 'streams' ? 'videos' : 'streams';
-          console.log('[Platform Store] No results in', tab, 'tab, trying', fallbackTab, 'tab');
-          filteredVods = fallbackTab === 'streams'
-            ? vods.filter(vod => vod.isLive)
-            : vods.filter(vod => !vod.isLive);
-          console.log('[Platform Store] Fallback filtered', filteredVods.length, 'VODs');
-          
-          if (filteredVods.length > 0) {
-            fallbackUsed = true;
-            actualTab = fallbackTab;
-          }
-        }
-        
-        // Cache the raw VODs (not filtered) so we can use them for both tabs
-        if (vods.length > 0) {
+        const vods = cached ?? await getRumbleVods(url, isVideo ? 1 : limit);
+        if (!cached && vods.length > 0) {
           await cache.set('rawVideos', cacheKey, vods, 5 * 60 * 1000);
         }
-        
+        const filteredVods = isVideo ? vods : vods.filter(vod => vod.isLive === (tab === 'streams'));
+
         const clips: PlatformClip[] = filteredVods.map((vod: RumbleVod) => {
           // upload_date from yt-dlp is YYYYMMDD — convert to ISO
           const createdAt = this.parseRumbleDate(vod.uploadDate);
@@ -1022,8 +951,7 @@ export const usePlatformStore = defineStore('platform', {
           clips,
           hasMore: clips.length >= limit,
           total: clips.length,
-          fallbackUsed,
-          actualTab,
+          actualTab: tab,
         };
       } catch (error) {
         return {
