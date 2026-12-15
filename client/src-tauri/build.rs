@@ -32,7 +32,6 @@ fn native_command_manifest() -> tauri_build::AppManifest {
 // The hyperframes-renderer sidecar (producer + puppeteer) requires Node >= 22.12.
 const NODE_VERSION: &str = "v22.23.3";
 const FFMPEG_STATIC_VERSION: &str = "b6.0";
-const YTDLP_VERSION: &str = "2026.02.20.235452";
 const YTDLP_NIGHTLY_REPO: &str = "yt-dlp/yt-dlp-nightly-builds";
 
 fn main() {
@@ -801,6 +800,7 @@ fn extract_ffprobe_from_zip(
 }
 
 fn download_ytdlp(binaries_dir: &Path, target_os: &str, target_arch: &str) {
+    let version = include_str!("yt-dlp.version").trim();
     // yt-dlp nightly builds fix Kick's Cloudflare 403 (stable builds are blocked)
     // https://github.com/yt-dlp/yt-dlp-nightly-builds/releases
 
@@ -810,35 +810,35 @@ fn download_ytdlp(binaries_dir: &Path, target_os: &str, target_arch: &str) {
             "yt-dlp-x86_64-pc-windows-msvc.exe",
             format!(
                 "https://github.com/{}/releases/download/{}/yt-dlp.exe",
-                YTDLP_NIGHTLY_REPO, YTDLP_VERSION
+                YTDLP_NIGHTLY_REPO, version
             ),
         ),
         ("windows", "aarch64") => (
             "yt-dlp-aarch64-pc-windows-msvc.exe",
             format!(
                 "https://github.com/{}/releases/download/{}/yt-dlp_arm64.exe",
-                YTDLP_NIGHTLY_REPO, YTDLP_VERSION
+                YTDLP_NIGHTLY_REPO, version
             ),
         ),
         ("linux", "x86_64") => (
             "yt-dlp-x86_64-unknown-linux-gnu",
             format!(
                 "https://github.com/{}/releases/download/{}/yt-dlp_linux",
-                YTDLP_NIGHTLY_REPO, YTDLP_VERSION
+                YTDLP_NIGHTLY_REPO, version
             ),
         ),
         ("linux", "aarch64") => (
             "yt-dlp-aarch64-unknown-linux-gnu",
             format!(
                 "https://github.com/{}/releases/download/{}/yt-dlp_linux_aarch64",
-                YTDLP_NIGHTLY_REPO, YTDLP_VERSION
+                YTDLP_NIGHTLY_REPO, version
             ),
         ),
         ("macos", "x86_64") => (
             "yt-dlp-x86_64-apple-darwin",
             format!(
                 "https://github.com/{}/releases/download/{}/yt-dlp_macos",
-                YTDLP_NIGHTLY_REPO, YTDLP_VERSION
+                YTDLP_NIGHTLY_REPO, version
             ),
         ),
         ("macos", "aarch64") => (
@@ -846,7 +846,7 @@ fn download_ytdlp(binaries_dir: &Path, target_os: &str, target_arch: &str) {
             // Nightly builds publish yt-dlp_macos as a universal macOS binary
             format!(
                 "https://github.com/{}/releases/download/{}/yt-dlp_macos",
-                YTDLP_NIGHTLY_REPO, YTDLP_VERSION
+                YTDLP_NIGHTLY_REPO, version
             ),
         ),
         _ => {
@@ -860,33 +860,14 @@ fn download_ytdlp(binaries_dir: &Path, target_os: &str, target_arch: &str) {
 
     let ytdlp_path = binaries_dir.join(ytdlp_name);
 
-    // Skip download if already exists
-    if ytdlp_path.exists() {
-        println!(
-            "cargo:warning=yt-dlp binary already exists at {:?}",
-            ytdlp_path
-        );
+    let stamp = binaries_dir.join(format!("{ytdlp_name}.version"));
+    if ytdlp_path.is_file() && fs::read_to_string(&stamp).unwrap_or_default().trim() == version {
         return;
     }
 
-    println!(
-        "cargo:warning=Downloading yt-dlp {} for {}-{}...",
-        YTDLP_VERSION, target_os, target_arch
-    );
-
-    // yt-dlp binaries are standalone executables - download directly
-    match download_binary(&download_url, &ytdlp_path) {
-        Ok(_) => println!(
-            "cargo:warning=Successfully downloaded yt-dlp to {:?}",
-            ytdlp_path
-        ),
-        Err(e) => {
-            println!("cargo:warning=Failed to download yt-dlp: {}", e);
-            println!(
-                "cargo:warning=Please download manually from: {}",
-                download_url
-            );
-            println!("cargo:warning=Place at: {:?}", ytdlp_path);
-        }
-    }
+    println!("cargo:warning=Downloading yt-dlp {version} for {target_os}-{target_arch}");
+    let temporary = binaries_dir.join(format!("{ytdlp_name}.download"));
+    download_binary(&download_url, &temporary).expect("Failed to download the pinned yt-dlp release");
+    fs::rename(temporary, ytdlp_path).expect("Failed to install yt-dlp");
+    fs::write(stamp, version).expect("Failed to record yt-dlp version");
 }

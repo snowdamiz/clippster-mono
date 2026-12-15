@@ -2499,7 +2499,6 @@ pub async fn download_twitter_vod_segment(
         let ffmpeg_path = resolve_ffmpeg_binary()?;
         let video_path_str = video_path.to_string_lossy().to_string();
 
-        let section_arg = format!("*{:.0}-{:.0}", start_time, end_time);
 
         let mut cmd = tokio::process::Command::new(&ytdlp_path);
         no_window(&mut cmd);
@@ -2513,72 +2512,16 @@ pub async fn download_twitter_vod_segment(
             .arg("--ffmpeg-location").arg(&ffmpeg_dir)
             .arg("--format").arg("bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best")
             .arg("--concurrent-fragments").arg("16")  // 16x parallel downloads for speed
-            .arg("--merge-output-format").arg("mp4")
-            .arg("--download-sections").arg(&section_arg)
-            .arg("--force-keyframes-at-cuts")
-            .arg("--newline")
-            .arg("--progress")
-            .stdout(std::process::Stdio::piped())
-            .stderr(std::process::Stdio::piped());
+            .arg("--merge-output-format").arg("mp4");
 
-        let mut child = cmd.spawn().map_err(|e| format!("Failed to spawn yt-dlp: {}", e))?;
-        let stdout = child.stdout.take();
-        let stderr = child.stderr.take();
-
-        let app_for_progress = app_clone.clone();
-        let download_id_for_progress = download_id_clone.clone();
-        let segment_dur = segment_duration;
-        
-        let stdout_task = stdout.map(|stdout| tokio::spawn(async move {
-            use tokio::io::{AsyncBufReadExt, BufReader};
-            let reader = BufReader::new(stdout);
-            let mut lines = reader.lines();
-            let mut last_progress_time = std::time::Instant::now();
-            
-            while let Ok(Some(line)) = lines.next_line().await {
-                if line.contains("% of") {
-                    if let Some(pct_str) = line.split('%').next() {
-                        let pct_str = pct_str.trim_start_matches(|c: char| !c.is_ascii_digit() && c != '.');
-                        if let Ok(pct) = pct_str.trim().parse::<f64>() {
-                            if last_progress_time.elapsed().as_millis() >= 500 {
-                                let _ = app_for_progress.emit("download-progress", DownloadProgress {
-                                    download_id: download_id_for_progress.clone(),
-                                    progress: pct.min(99.0),
-                                    current_time: Some((pct / 100.0) * segment_dur),
-                                    total_time: Some(segment_dur),
-                                    status: format!("Downloading segment: {:.1}%", pct),
-                                });
-                                last_progress_time = std::time::Instant::now();
-                            }
-                        }
-                    }
-                }
-            }
-        }));
-
-        let stderr_task = stderr.map(|stderr| tokio::spawn(async move {
-            use tokio::io::{AsyncBufReadExt, BufReader};
-            let reader = BufReader::new(stderr);
-            let mut lines = reader.lines();
-            while let Ok(Some(_)) = lines.next_line().await {}
-        }));
-
-        let status = tokio::select! {
-            result = child.wait() => result.map_err(|e| format!("Failed to wait: {}", e))?,
-            _ = &mut cancel_rx => {
-                let _ = child.kill().await;
-                if let Some(task) = stdout_task { task.abort(); }
-                if let Some(task) = stderr_task { task.abort(); }
-                return Err("Cancelled".to_string());
-            }
-        };
-
-        if let Some(task) = stderr_task { let _ = task.await; }
-        if let Some(task) = stdout_task { let _ = task.await; }
-
-        if !status.success() {
-            return Err(format!("yt-dlp failed: {:?}", status.code()));
-        }
+        crate::downloads::download_ytdlp_segment(
+            cmd,
+            &app_clone,
+            &download_id_clone,
+            start_time,
+            end_time,
+            &mut cancel_rx,
+        ).await?;
 
         if !video_path.exists() {
             return Err("File not found".to_string());
