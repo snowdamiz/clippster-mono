@@ -13,7 +13,7 @@ use crate::downloads::{
     DownloadMetadata, DownloadProgress, DownloadResult, ACTIVE_DOWNLOADS,
     ACTIVE_DOWNLOAD_CANCELLERS, DOWNLOAD_METADATA,
 };
-use crate::ffmpeg_utils::{get_video_info, parse_ffmpeg_time};
+use crate::ffmpeg_utils::get_video_info;
 use crate::storage;
 use crate::sidecar::resolve_sidecar_binary;
 use crate::thumbnail_utils::generate_thumbnail_hybrid;
@@ -1589,9 +1589,6 @@ pub async fn download_twitch_vod_segment(
         println!("[Twitch] Using yt-dlp: {}", ytdlp_path);
         println!("[Twitch] Using ffmpeg: {}", ffmpeg_path);
 
-        // yt-dlp supports --download-sections for time-based downloads
-        // Format: "*start_time-end_time" where times are in seconds or HH:MM:SS
-        let section_arg = format!("*{:.0}-{:.0}", start_time, end_time);
 
         // Run yt-dlp to download the segment
         let mut cmd = tokio::process::Command::new(&ytdlp_path);
@@ -1607,144 +1604,16 @@ pub async fn download_twitch_vod_segment(
             .arg("--ffmpeg-location").arg(&ffmpeg_dir)
             .arg("--format").arg("bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best")
             .arg("--concurrent-fragments").arg("16")  // 16x parallel downloads for speed
-            .arg("--merge-output-format").arg("mp4")
-            .arg("--download-sections").arg(&section_arg)
-            .arg("--force-keyframes-at-cuts")  // Ensure clean cuts
-            .arg("--no-part")  // Don't use .part files
-            .arg("--newline")  // Output progress on new lines
-            .arg("--progress")  // Show progress
-            .stdout(std::process::Stdio::piped())
-            .stderr(std::process::Stdio::piped());
+            .arg("--merge-output-format").arg("mp4");
 
-        println!("[Twitch] Running yt-dlp command with section: {}", section_arg);
-
-        let mut child = cmd.spawn()
-            .map_err(|e| format!("Failed to spawn yt-dlp: {}", e))?;
-
-        let stdout = child.stdout.take();
-        let stderr = child.stderr.take();
-
-        // Read stdout for progress updates (yt-dlp outputs progress to stdout)
-        let app_for_progress = app_clone.clone();
-        let download_id_for_progress = download_id_clone.clone();
-        let app_for_stdout = app_for_progress.clone();
-        let download_id_for_stdout = download_id_for_progress.clone();
-        let app_for_stderr = app_for_progress.clone();
-        let download_id_for_stderr = download_id_for_progress.clone();
-        let segment_dur = segment_duration;
-        
-        let stdout_task = stdout.map(|stdout| tokio::spawn(async move {
-                use tokio::io::{AsyncBufReadExt, BufReader};
-                let reader = BufReader::new(stdout);
-                let mut lines = reader.lines();
-                let mut last_progress_time = std::time::Instant::now();
-                
-                while let Ok(Some(line)) = lines.next_line().await {
-                    // Parse yt-dlp progress output
-                    if line.contains("% of") || line.contains("100% of") {
-                        if let Some(pct_str) = line.split('%').next() {
-                            let pct_str = pct_str.trim_start_matches(|c: char| !c.is_ascii_digit() && c != '.');
-                            if let Ok(pct) = pct_str.trim().parse::<f64>() {
-                                if last_progress_time.elapsed().as_millis() >= 500 {
-                                    let current_time = (pct / 100.0) * segment_dur;
-                                    let _ = app_for_stdout.emit("download-progress", DownloadProgress {
-                                        download_id: download_id_for_stdout.clone(),
-                                        progress: pct.min(99.0),
-                                        current_time: Some(current_time),
-                                        total_time: Some(segment_dur),
-                                        status: format!("Downloading segment: {:.1}%", pct),
-                                    });
-                                    last_progress_time = std::time::Instant::now();
-                                }
-                            }
-                        }
-                    } else if !line.is_empty() {
-                        println!("[Twitch] yt-dlp: {}", line);
-                    }
-                }
-            }));
-
-        // Drain stderr for warnings/errors + progress fallback
-        let stderr_task = if let Some(stderr) = stderr {
-            Some(tokio::spawn(async move {
-                use tokio::io::{AsyncBufReadExt, BufReader};
-                let reader = BufReader::new(stderr);
-                let mut lines = reader.lines();
-                let mut last_progress_time = std::time::Instant::now();
-                while let Ok(Some(line)) = lines.next_line().await {
-                    if let Some(time_str) = line.strip_prefix("out_time=") {
-                        if let Some(current_time) = parse_ffmpeg_time(time_str) {
-                            if current_time >= 0.0 && last_progress_time.elapsed().as_millis() >= 500 {
-                                let progress = ((current_time / segment_dur) * 100.0).clamp(0.0, 99.0);
-                                let _ = app_for_stderr.emit("download-progress", DownloadProgress {
-                                    download_id: download_id_for_stderr.clone(),
-                                    progress,
-                                    current_time: Some(current_time),
-                                    total_time: Some(segment_dur),
-                                    status: format!("Downloading segment: {:.1}%", progress),
-                                });
-                                last_progress_time = std::time::Instant::now();
-                            }
-                        }
-                        continue;
-                    }
-                    if line.contains("% of") || line.contains("100% of") {
-                        if let Some(pct_str) = line.split('%').next() {
-                            let pct_str = pct_str.trim_start_matches(|c: char| !c.is_ascii_digit() && c != '.');
-                            if let Ok(pct) = pct_str.trim().parse::<f64>() {
-                                if last_progress_time.elapsed().as_millis() >= 500 {
-                                    let current_time = (pct / 100.0) * segment_dur;
-                                    let _ = app_for_stderr.emit("download-progress", DownloadProgress {
-                                        download_id: download_id_for_stderr.clone(),
-                                        progress: pct.min(99.0),
-                                        current_time: Some(current_time),
-                                        total_time: Some(segment_dur),
-                                        status: format!("Downloading segment: {:.1}%", pct),
-                                    });
-                                    last_progress_time = std::time::Instant::now();
-                                }
-                            }
-                        }
-                    } else if !line.is_empty() {
-                        println!("[Twitch] yt-dlp stderr: {}", line);
-                    }
-                }
-            }))
-        } else {
-            None
-        };
-
-        let mut stdout_task = stdout_task;
-        let mut stderr_task = stderr_task;
-
-        // Wait for yt-dlp to complete or cancellation
-        let status = tokio::select! {
-            result = child.wait() => result
-                .map_err(|e| format!("Failed to wait for yt-dlp: {}", e))?,
-            _ = &mut cancel_rx => {
-                println!("[Twitch] Segment download cancelled, terminating yt-dlp...");
-                let _ = child.kill().await;
-                if let Some(task) = stdout_task.take() {
-                    task.abort();
-                }
-                if let Some(task) = stderr_task.take() {
-                    task.abort();
-                }
-                return Err("Segment download cancelled".to_string());
-            }
-        };
-
-        // Wait for output tasks
-        if let Some(task) = stderr_task {
-            let _ = task.await;
-        }
-        if let Some(task) = stdout_task {
-            let _ = task.await;
-        }
-
-        if !status.success() {
-            return Err(format!("yt-dlp failed with exit code: {:?}", status.code()));
-        }
+        crate::downloads::download_ytdlp_segment(
+            cmd,
+            &app_clone,
+            &download_id_clone,
+            start_time,
+            end_time,
+            &mut cancel_rx,
+        ).await?;
 
         println!("[Twitch] yt-dlp segment download completed successfully");
 

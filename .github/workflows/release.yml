@@ -279,10 +279,12 @@ jobs:
 
           # --- yt-dlp ---
           YTDLP_TARGET="$BINARIES_DIR/yt-dlp-${TRIPLE}"
-          if [ ! -f "$YTDLP_TARGET" ]; then
+          YTDLP_VERSION=$(cat client/src-tauri/yt-dlp.version)
+          if [ ! -f "$YTDLP_TARGET" ] || [ "$(cat "$YTDLP_TARGET.version" 2>/dev/null)" != "$YTDLP_VERSION" ]; then
             echo "Downloading yt-dlp for darwin..."
-            curl -fSL "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/download/2026.02.20.235452/yt-dlp_macos" -o "$YTDLP_TARGET"
+            curl -fSL "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/download/${YTDLP_VERSION}/yt-dlp_macos" -o "$YTDLP_TARGET"
             chmod +x "$YTDLP_TARGET"
+            echo "$YTDLP_VERSION" > "$YTDLP_TARGET.version"
           fi
 
           # --- Node (target arch) ---
@@ -364,9 +366,11 @@ jobs:
 
           # --- yt-dlp ---
           $ytdlpTarget = "$binDir/yt-dlp-x86_64-pc-windows-msvc.exe"
-          if (-not (Test-Path $ytdlpTarget)) {
+          $ytdlpVersion = (Get-Content client/src-tauri/yt-dlp.version -Raw).Trim()
+          if (!(Test-Path $ytdlpTarget) -or (Get-Content "$ytdlpTarget.version" -ErrorAction SilentlyContinue) -ne $ytdlpVersion) {
             Write-Host "Downloading yt-dlp for windows-x64..."
-            Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/download/2026.02.20.235452/yt-dlp.exe" -OutFile $ytdlpTarget
+            Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/download/$ytdlpVersion/yt-dlp.exe" -OutFile $ytdlpTarget
+            Set-Content "$ytdlpTarget.version" $ytdlpVersion -Encoding ascii
           }
 
           # --- Node (windows) ---

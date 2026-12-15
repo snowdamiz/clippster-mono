@@ -128,15 +128,22 @@ pub struct RumbleVod {
     pub is_live: bool,
 }
 
-/// Check if a Rumble channel is live by scraping the channel page HTML.
-/// 
-/// This approach is modelled after Kick's API-based check but uses HTML scraping
-/// since Rumble has no public API. We look for the `videostream__status--live`
-/// CSS class in the channel page, which is the same technique used by the
-/// Kodi Rumble plugin (azzy9/plugin.video.rumble).
-/// 
-/// # Arguments
-/// * `channel` - Rumble channel name or URL
+/// Rumble renders live broadcasts in the channel grid, including pages with no featured card.
+fn rumble_live_item(body: &str) -> Option<serde_json::Value> {
+    for grid in body.split("<rum-videos-grid").skip(1) {
+        let Some((_, script)) = grid.split_once("application/json\"") else { continue };
+        let Some((_, content)) = script.split_once('>') else { continue };
+        let Some((json, _)) = content.split_once("</script>") else { continue };
+        let Ok(mut data) = serde_json::from_str::<serde_json::Value>(json) else { continue };
+        if let Some(items) = data["items"].as_array_mut() {
+            if let Some(item) = items.iter_mut().find(|item| item["livestream_status"] == 2) {
+                return Some(item.take());
+            }
+        }
+    }
+    None
+}
+
 #[tauri::command]
 pub async fn check_rumble_livestream(channel: String) -> Result<String, String> {
     let channel_name = normalize_channel_name(&channel);
@@ -186,6 +193,19 @@ pub async fn check_rumble_livestream(channel: String) -> Result<String, String> 
                 println!("[Rumble] No profile image found for channel {}", channel_name);
             }
 
+            if let Some(item) = rumble_live_item(&body) {
+                let status = RumbleLiveStatus {
+                    is_live: true,
+                    channel_name: Some(channel_name),
+                    stream_title: item["title"].as_str().map(clean_html_text),
+                    viewer_count: item["watching_now"].as_i64(),
+                    thumbnail_url: item["thumbnail"].as_str().map(str::to_owned),
+                    started_at: None,
+                    profile_image_url: profile_image,
+                };
+                return serde_json::to_string(&status).map_err(|error| error.to_string());
+            }
+
             // Split the HTML into individual video stream blocks.
             // Each video on the channel page is wrapped in a div with class "videostream".
             // The Kodi plugin splits on '"videostream thumbnail__grid-' or '"videostream videostream__list-item'.
@@ -197,7 +217,6 @@ pub async fn check_rumble_livestream(channel: String) -> Result<String, String> 
                     // Found a live stream! Extract metadata from this block.
                     let title = extract_html_text(block, r#"<h3[^>]*>(.*?)</h3>"#);
                     let thumbnail = extract_html_attr(block, r#"<img\s*class="thumbnail__image\s*"\s*draggable="false"\s*src="([^"]+)""#);
-                    let link = extract_html_attr(block, r#"<a\s*class="videostream__link\s+link"\s*draggable="false"\s*href="([^"]+)""#);
                     let watching = extract_html_text(block, r#"<span class="video-item--watching">([^<]+)</span>"#);
 
                     // Parse viewer count from "X watching" text
@@ -217,7 +236,7 @@ pub async fn check_rumble_livestream(channel: String) -> Result<String, String> 
                         stream_title,
                         viewer_count,
                         thumbnail_url: thumbnail,
-                        started_at: link.map(|l| format!("https://rumble.com{}", l)),
+                        started_at: None,
                         profile_image_url: profile_image,
                     };
                     return Ok(serde_json::to_string(&status).unwrap());
@@ -1511,6 +1530,12 @@ async fn resolve_rumble_live_stream_url(channel_name: &str) -> Option<String> {
 
     let body = response.text().await.ok()?;
 
+    if let Some(item) = rumble_live_item(&body) {
+        if let Some(url) = item["url"].as_str().filter(|url| url.starts_with("https://rumble.com/v")) {
+            return Some(url.to_owned());
+        }
+    }
+
     // Split into video stream blocks and find the live one
     let blocks: Vec<&str> = body.split("videostream thumbnail__grid-").collect();
     for block in blocks.iter().skip(1) {
@@ -1734,8 +1759,6 @@ pub async fn download_rumble_vod_segment(
         println!("[Rumble] Using yt-dlp: {}", ytdlp_path.display());
         println!("[Rumble] Using ffmpeg: {}", ffmpeg_path.display());
 
-        // yt-dlp supports --download-sections for time-based downloads
-        let section_arg = format!("*{:.0}-{:.0}", start_time, end_time);
 
         // Run yt-dlp to download the segment
         let mut cmd = tokio::process::Command::new(&ytdlp_path);
@@ -1750,101 +1773,16 @@ pub async fn download_rumble_vod_segment(
             .arg("--ffmpeg-location").arg(&ffmpeg_dir)
             .arg("--format").arg("bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best")
             .arg("--concurrent-fragments").arg("16")  // 16x parallel downloads for speed
-            .arg("--merge-output-format").arg("mp4")
-            .arg("--download-sections").arg(&section_arg)
-            .arg("--force-keyframes-at-cuts")
-            .arg("--no-part")
-            .arg("--newline")
-            .arg("--progress")
-            .stdout(std::process::Stdio::piped())
-            .stderr(std::process::Stdio::piped());
+            .arg("--merge-output-format").arg("mp4");
 
-        println!("[Rumble] Running yt-dlp command with section: {}", section_arg);
-
-        let mut child = cmd.spawn()
-            .map_err(|e| format!("Failed to spawn yt-dlp: {}", e))?;
-
-        let stdout = child.stdout.take();
-        let stderr = child.stderr.take();
-
-        let app_for_progress = app_clone.clone();
-        let download_id_for_progress = download_id_clone.clone();
-        let segment_dur = segment_duration;
-        
-        let stdout_task = stdout.map(|stdout| tokio::spawn(async move {
-                use tokio::io::{AsyncBufReadExt, BufReader};
-                let reader = BufReader::new(stdout);
-                let mut lines = reader.lines();
-                let mut last_progress_time = std::time::Instant::now();
-                
-                while let Ok(Some(line)) = lines.next_line().await {
-                    if line.contains("% of") || line.contains("100% of") {
-                        if let Some(pct_str) = line.split('%').next() {
-                            let pct_str = pct_str.trim_start_matches(|c: char| !c.is_ascii_digit() && c != '.');
-                            if let Ok(pct) = pct_str.trim().parse::<f64>() {
-                                if last_progress_time.elapsed().as_millis() >= 500 {
-                                    let current_time = (pct / 100.0) * segment_dur;
-                                    let _ = app_for_progress.emit("download-progress", DownloadProgress {
-                                        download_id: download_id_for_progress.clone(),
-                                        progress: pct.min(99.0),
-                                        current_time: Some(current_time),
-                                        total_time: Some(segment_dur),
-                                        status: format!("Downloading segment: {:.1}%", pct),
-                                    });
-                                    last_progress_time = std::time::Instant::now();
-                                }
-                            }
-                        }
-                    } else if !line.is_empty() {
-                        println!("[Rumble] yt-dlp: {}", line);
-                    }
-                }
-            }));
-
-        let stderr_task = if let Some(stderr) = stderr {
-            Some(tokio::spawn(async move {
-                use tokio::io::{AsyncBufReadExt, BufReader};
-                let reader = BufReader::new(stderr);
-                let mut lines = reader.lines();
-                while let Ok(Some(line)) = lines.next_line().await {
-                    if !line.is_empty() {
-                        println!("[Rumble] yt-dlp stderr: {}", line);
-                    }
-                }
-            }))
-        } else {
-            None
-        };
-
-        let mut stdout_task = stdout_task;
-        let mut stderr_task = stderr_task;
-
-        let status = tokio::select! {
-            result = child.wait() => result
-                .map_err(|e| format!("Failed to wait for yt-dlp: {}", e))?,
-            _ = &mut cancel_rx => {
-                println!("[Rumble] Segment download cancelled");
-                let _ = child.kill().await;
-                if let Some(task) = stdout_task.take() {
-                    task.abort();
-                }
-                if let Some(task) = stderr_task.take() {
-                    task.abort();
-                }
-                return Err("Segment download cancelled".to_string());
-            }
-        };
-
-        if let Some(task) = stderr_task {
-            let _ = task.await;
-        }
-        if let Some(task) = stdout_task {
-            let _ = task.await;
-        }
-
-        if !status.success() {
-            return Err(format!("yt-dlp failed with exit code: {:?}", status.code()));
-        }
+        crate::downloads::download_ytdlp_segment(
+            cmd,
+            &app_clone,
+            &download_id_clone,
+            start_time,
+            end_time,
+            &mut cancel_rx,
+        ).await?;
 
         println!("[Rumble] yt-dlp segment download completed successfully");
 

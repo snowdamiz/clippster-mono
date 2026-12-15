@@ -616,14 +616,17 @@ pub async fn download_youtube_vod(
         // Monitor progress
         let app_progress = app_clone.clone();
         let download_id_progress = download_id_clone.clone();
-        tokio::spawn(async move {
+        let progress_task = tokio::spawn(async move {
             use tokio::io::{AsyncBufReadExt, BufReader};
             let mut stdout_reader = BufReader::new(stdout).lines();
             let mut stderr_reader = BufReader::new(stderr).lines();
             
-            loop {
+            let mut last_error = None;
+            let mut stdout_open = true;
+            let mut stderr_open = true;
+            while stdout_open || stderr_open {
                 tokio::select! {
-                    line = stdout_reader.next_line() => {
+                    line = stdout_reader.next_line(), if stdout_open => {
                         match line {
                             Ok(Some(line)) => {
                                 println!("[YouTube] yt-dlp: {}", line);
@@ -646,38 +649,42 @@ pub async fn download_youtube_vod(
                                     }
                                 }
                             }
-                            Ok(None) => break,
-                            Err(_) => break,
+                            Ok(None) | Err(_) => stdout_open = false,
                         }
                     }
-                    line = stderr_reader.next_line() => {
-                        if let Ok(Some(line)) = line {
-                            println!("[YouTube] yt-dlp stderr: {}", line);
-                            
-                            // Parse FFmpeg progress output: out_time=HH:MM:SS.MS
-                            if line.starts_with("out_time=") && total_duration.is_some() {
-                                if let Some(time_str) = line.strip_prefix("out_time=") {
-                                    // Parse time format HH:MM:SS.MS or -577014:32:22.775807 (invalid)
-                                    if !time_str.starts_with('-') {
-                                        let parts: Vec<&str> = time_str.split(':').collect();
-                                        if parts.len() == 3 {
-                                            if let (Ok(hours), Ok(mins), Ok(secs)) = (
-                                                parts[0].parse::<f64>(),
-                                                parts[1].parse::<f64>(),
-                                                parts[2].parse::<f64>()
-                                            ) {
-                                                let current_time = hours * 3600.0 + mins * 60.0 + secs;
-                                                let total_dur = total_duration.unwrap();
-                                                let progress = (current_time / total_dur * 100.0).min(100.0);
-                                                
-                                                let _ = app_progress.emit("download-progress", DownloadProgress {
-                                                    download_id: download_id_progress.clone(),
-                                                    progress,
-                                                    current_time: Some(current_time),
-                                                    total_time: total_duration,
-                                                    status: format!("Downloading... {}%", progress as u32),
-                                                });
-                                            }
+                    line = stderr_reader.next_line(), if stderr_open => {
+                        let Ok(Some(line)) = line else {
+                            stderr_open = false;
+                            continue;
+                        };
+                        if line.starts_with("ERROR:") {
+                            last_error = Some(line.clone());
+                        }
+                        println!("[YouTube] yt-dlp stderr: {}", line);
+
+                        // Parse FFmpeg progress output: out_time=HH:MM:SS.MS
+                        if line.starts_with("out_time=") && total_duration.is_some() {
+                            if let Some(time_str) = line.strip_prefix("out_time=") {
+                                // Parse time format HH:MM:SS.MS or -577014:32:22.775807 (invalid)
+                                if !time_str.starts_with('-') {
+                                    let parts: Vec<&str> = time_str.split(':').collect();
+                                    if parts.len() == 3 {
+                                        if let (Ok(hours), Ok(mins), Ok(secs)) = (
+                                            parts[0].parse::<f64>(),
+                                            parts[1].parse::<f64>(),
+                                            parts[2].parse::<f64>()
+                                        ) {
+                                            let current_time = hours * 3600.0 + mins * 60.0 + secs;
+                                            let total_dur = total_duration.unwrap();
+                                            let progress = (current_time / total_dur * 100.0).min(100.0);
+
+                                            let _ = app_progress.emit("download-progress", DownloadProgress {
+                                                download_id: download_id_progress.clone(),
+                                                progress,
+                                                current_time: Some(current_time),
+                                                total_time: total_duration,
+                                                status: format!("Downloading... {}%", progress as u32),
+                                            });
                                         }
                                     }
                                 }
@@ -686,8 +693,9 @@ pub async fn download_youtube_vod(
                     }
                 }
             }
+            last_error
         });
-        
+
         tokio::select! {
             status = child.wait() => {
                 {
@@ -752,6 +760,8 @@ pub async fn download_youtube_vod(
                     }
                     Ok(exit_status) => {
                         cleanup_download();
+                        let message = progress_task.await.ok().flatten()
+                            .unwrap_or_else(|| format!("yt-dlp exited with {exit_status}"));
                         let _ = app_clone.emit("download-error", DownloadResult {
                             download_id: download_id_clone,
                             success: false,
@@ -762,7 +772,7 @@ pub async fn download_youtube_vod(
                             height: None,
                             codec: None,
                             file_size: None,
-                            error: Some(format!("yt-dlp exited with code: {:?}", exit_status.code())),
+                            error: Some(message),
                         });
                     }
                     Err(e) => {
@@ -1454,13 +1464,11 @@ pub fn resolve_ffmpeg_binary() -> Result<String, String> {
 }
 
 /// Shared YouTube yt-dlp args for media downloads.
-/// Avoids Mix/playlist expansion and skips android_vr formats that currently 403.
+/// Let yt-dlp choose supported clients for the available JS runtime.
 pub fn apply_youtube_media_download_args(cmd: &mut tokio::process::Command) {
     cmd.arg("--no-playlist")
         .arg("--impersonate")
-        .arg("chrome")
-        .arg("--extractor-args")
-        .arg("youtube:player_client=mweb,android");
+        .arg("chrome");
 
     if let Ok(node_path) = crate::sidecar::resolve_node_binary() {
         cmd.arg("--js-runtimes").arg(format!("node:{}", node_path));
@@ -1646,9 +1654,6 @@ pub async fn download_youtube_vod_segment(
         println!("[YouTube] Using yt-dlp: {}", ytdlp_path);
         println!("[YouTube] Using ffmpeg: {}", ffmpeg_path);
 
-        // yt-dlp supports --download-sections for time-based downloads
-        // Format: "*start_time-end_time" where times are in seconds
-        let section_arg = format!("*{:.0}-{:.0}", start_time, end_time);
 
         // Run yt-dlp to download the segment
         let mut cmd = tokio::process::Command::new(&ytdlp_path);
@@ -1664,145 +1669,17 @@ pub async fn download_youtube_vod_segment(
             .arg("--ffmpeg-location").arg(&ffmpeg_dir)
             .arg("--format").arg("bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best")
             .arg("--concurrent-fragments").arg("16")  // 16x parallel downloads for speed
-            .arg("--merge-output-format").arg("mp4")
-            .arg("--download-sections").arg(&section_arg)
-            .arg("--force-keyframes-at-cuts")  // Ensure clean cuts
-            .arg("--no-part")  // Don't use .part files
-            .arg("--newline")  // Output progress on new lines
-            .arg("--progress")  // Show progress
-            .stdout(std::process::Stdio::piped())
-            .stderr(std::process::Stdio::piped());
+            .arg("--merge-output-format").arg("mp4");
         apply_youtube_media_download_args(&mut cmd);
 
-        println!("[YouTube] Running yt-dlp command with section: {}", section_arg);
-
-        let mut child = cmd.spawn()
-            .map_err(|e| format!("Failed to spawn yt-dlp: {}", e))?;
-
-        let stdout = child.stdout.take();
-        let stderr = child.stderr.take();
-
-        // Read stdout for progress updates (yt-dlp outputs progress to stdout)
-        let app_for_progress = app_clone.clone();
-        let download_id_for_progress = download_id_clone.clone();
-        let app_for_stdout = app_for_progress.clone();
-        let download_id_for_stdout = download_id_for_progress.clone();
-        let app_for_stderr = app_for_progress.clone();
-        let download_id_for_stderr = download_id_for_progress.clone();
-        let segment_dur = segment_duration;
-        
-        let stdout_task = stdout.map(|stdout| tokio::spawn(async move {
-                use tokio::io::{AsyncBufReadExt, BufReader};
-                let reader = BufReader::new(stdout);
-                let mut lines = reader.lines();
-                let mut last_progress_time = std::time::Instant::now();
-                
-                while let Ok(Some(line)) = lines.next_line().await {
-                    // Parse yt-dlp progress output
-                    if line.contains("% of") || line.contains("100% of") {
-                        if let Some(pct_str) = line.split('%').next() {
-                            let pct_str = pct_str.trim_start_matches(|c: char| !c.is_ascii_digit() && c != '.');
-                            if let Ok(pct) = pct_str.trim().parse::<f64>() {
-                                if last_progress_time.elapsed().as_millis() >= 500 {
-                                    let current_time = (pct / 100.0) * segment_dur;
-                                    let _ = app_for_stdout.emit("download-progress", DownloadProgress {
-                                        download_id: download_id_for_stdout.clone(),
-                                        progress: pct.min(99.0),
-                                        current_time: Some(current_time),
-                                        total_time: Some(segment_dur),
-                                        status: format!("Downloading segment: {:.1}%", pct),
-                                    });
-                                    last_progress_time = std::time::Instant::now();
-                                }
-                            }
-                        }
-                    } else if !line.is_empty() {
-                        println!("[YouTube] yt-dlp: {}", line);
-                    }
-                }
-            }));
-
-        // Drain stderr for warnings/errors + progress fallback
-        let stderr_task = if let Some(stderr) = stderr {
-            Some(tokio::spawn(async move {
-                use tokio::io::{AsyncBufReadExt, BufReader};
-                let reader = BufReader::new(stderr);
-                let mut lines = reader.lines();
-                let mut last_progress_time = std::time::Instant::now();
-                while let Ok(Some(line)) = lines.next_line().await {
-                    if let Some(time_str) = line.strip_prefix("out_time=") {
-                        if let Some(current_time) = crate::ffmpeg_utils::parse_ffmpeg_time(time_str) {
-                            if current_time >= 0.0 && last_progress_time.elapsed().as_millis() >= 500 {
-                                let progress = ((current_time / segment_dur) * 100.0).clamp(0.0, 99.0);
-                                let _ = app_for_stderr.emit("download-progress", DownloadProgress {
-                                    download_id: download_id_for_stderr.clone(),
-                                    progress,
-                                    current_time: Some(current_time),
-                                    total_time: Some(segment_dur),
-                                    status: format!("Downloading segment: {:.1}%", progress),
-                                });
-                                last_progress_time = std::time::Instant::now();
-                            }
-                        }
-                        continue;
-                    }
-                    if line.contains("% of") || line.contains("100% of") {
-                        if let Some(pct_str) = line.split('%').next() {
-                            let pct_str = pct_str.trim_start_matches(|c: char| !c.is_ascii_digit() && c != '.');
-                            if let Ok(pct) = pct_str.trim().parse::<f64>() {
-                                if last_progress_time.elapsed().as_millis() >= 500 {
-                                    let current_time = (pct / 100.0) * segment_dur;
-                                    let _ = app_for_stderr.emit("download-progress", DownloadProgress {
-                                        download_id: download_id_for_stderr.clone(),
-                                        progress: pct.min(99.0),
-                                        current_time: Some(current_time),
-                                        total_time: Some(segment_dur),
-                                        status: format!("Downloading segment: {:.1}%", pct),
-                                    });
-                                    last_progress_time = std::time::Instant::now();
-                                }
-                            }
-                        }
-                    } else if !line.is_empty() {
-                        println!("[YouTube] yt-dlp stderr: {}", line);
-                    }
-                }
-            }))
-        } else {
-            None
-        };
-
-        let mut stdout_task = stdout_task;
-        let mut stderr_task = stderr_task;
-
-        // Wait for yt-dlp to complete or cancellation
-        let status = tokio::select! {
-            result = child.wait() => result
-                .map_err(|e| format!("Failed to wait for yt-dlp: {}", e))?,
-            _ = &mut cancel_rx => {
-                println!("[YouTube] Segment download cancelled, terminating yt-dlp...");
-                let _ = child.kill().await;
-                if let Some(task) = stdout_task.take() {
-                    task.abort();
-                }
-                if let Some(task) = stderr_task.take() {
-                    task.abort();
-                }
-                return Err("Segment download cancelled".to_string());
-            }
-        };
-
-        // Wait for output tasks
-        if let Some(task) = stderr_task {
-            let _ = task.await;
-        }
-        if let Some(task) = stdout_task {
-            let _ = task.await;
-        }
-
-        if !status.success() {
-            return Err(format!("yt-dlp failed with exit code: {:?}", status.code()));
-        }
+        crate::downloads::download_ytdlp_segment(
+            cmd,
+            &app_clone,
+            &download_id_clone,
+            start_time,
+            end_time,
+            &mut cancel_rx,
+        ).await?;
 
         println!("[YouTube] yt-dlp segment download completed successfully");
 

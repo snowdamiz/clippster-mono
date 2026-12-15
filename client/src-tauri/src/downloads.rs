@@ -5,7 +5,7 @@ use tauri::Emitter;
 use tokio::sync::oneshot;
 
 use crate::ffmpeg_utils::{
-    detect_hardware_encoder, extract_duration_from_ffmpeg_output, get_video_info, parse_ffmpeg_time,
+    extract_duration_from_ffmpeg_output, get_video_info, parse_ffmpeg_time,
 };
 use crate::storage;
 use crate::thumbnail_utils::generate_thumbnail_hybrid;
@@ -48,18 +48,6 @@ pub struct DownloadMetadata {
 
 use tauri_plugin_shell::process::CommandChild;
 
-/// Full VOD remux/encode strategy for `run_full_download_with_encoder`.
-#[derive(Debug, Clone, Copy)]
-enum FullDownloadCodecMode {
-    /// `-c copy` for both (fastest; breaks on some HLS timestamp edge cases).
-    #[allow(dead_code)] // Kept for optional fast path if we re-test full copy on a source
-    StreamCopy,
-    /// Re-encode video and AAC audio (slow; most compatible).
-    ReencodeVideo,
-    /// Copy video, re-encode audio to AAC (near copy speed; fixes many Kick HLS audio DTS/corrupt issues).
-    CopyVideoAacAudio,
-}
-
 pub static ACTIVE_DOWNLOADS: Lazy<Arc<Mutex<HashMap<String, bool>>>> =
     Lazy::new(|| Arc::new(Mutex::new(HashMap::new())));
 pub static ACTIVE_FFMPEG_PROCESSES: Lazy<Arc<Mutex<HashMap<String, CommandChild>>>> =
@@ -77,264 +65,119 @@ fn format_time_for_filename(seconds: f64) -> String {
     format!("{:02}{:02}{:02}", h, m, s)
 }
 
-/// Helper function to run FFmpeg segment download with a specific encoder
-/// Returns Ok(()) on success, Err(error_message) on failure
-async fn run_segment_download_with_encoder(
+/// yt-dlp delegates ranges to FFmpeg. Copy the source streams and report media time
+/// even when the downloader has no byte-count estimate.
+pub async fn download_ytdlp_segment(
+    mut cmd: tokio::process::Command,
     app: &tauri::AppHandle,
     download_id: &str,
-    video_url: &str,
-    output_path: &str,
-    start_time: f64,
-    segment_duration: f64,
-    encoder: &str,
-    cancel_rx: &mut oneshot::Receiver<()>,
+    start: f64,
+    end: f64,
+    cancel: &mut oneshot::Receiver<()>,
 ) -> Result<(), String> {
-    use tauri_plugin_shell::ShellExt;
+    let duration = end - start;
+    cmd.arg("--download-sections")
+        .arg(format!("*{start:.3}-{end:.3}"))
+        .args(["--downloader-args", "ffmpeg:-progress pipe:2 -nostats"])
+        .arg("--no-part")
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
+        .kill_on_drop(true);
 
-    println!("[Rust] Running segment download with encoder: {}", encoder);
-
-    let shell = app.shell();
-    let cmd = shell
-        .sidecar("ffmpeg")
-        .map_err(|e| format!("Failed to create ffmpeg sidecar: {}", e))?;
-
-    let preset = if encoder == "libx264" {
-        "ultrafast"
-    } else {
-        "fast"
-    };
-    let is_hls = video_url.contains(".m3u8") || video_url.contains("/playlist/");
-
-    let start_time_str = format!("{:.3}", start_time);
-    let segment_duration_str = format!("{:.3}", segment_duration);
-    let referer_header = "Referer: https://kick.com\r\nOrigin: https://kick.com\r\n";
-    let user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
-
-    let mut args: Vec<&str> = Vec::new();
-    // HLS-specific input options must come before -i
-    if is_hls {
-        args.extend_from_slice(&[
-            "-reconnect",
-            "1",
-            "-reconnect_streamed",
-            "1",
-            "-reconnect_delay_max",
-            "5",
-            "-headers",
-            referer_header,
-            "-user_agent",
-            user_agent,
-        ]);
+    let mut retry_archive = false;
+    let result = run_segment_process(&mut cmd, app, download_id, duration, cancel, &mut retry_archive).await;
+    if result.is_ok() || !retry_archive {
+        return result;
     }
-    args.extend_from_slice(&[
-        "-ss",
-        &start_time_str,
-        "-i",
-        video_url,
-        "-t",
-        &segment_duration_str,
-        "-c:v",
-        encoder,
-        "-preset",
-        preset,
-        "-c:a",
-        "aac",
-        "-b:a",
-        "128k",
-        "-map",
-        "0:v:0?",
-        "-map",
-        "0:a:0?",
-        "-avoid_negative_ts",
-        "make_zero",
-        "-movflags",
-        "+faststart",
-        "-progress",
-        "pipe:2",
-        "-v",
-        "warning",
-        "-y",
-        output_path,
+
+    // Some Rumble playlists serve MPEG-TS byte ranges from .tar URLs. These HLS
+    // options fail on ordinary MP4 inputs, so apply them only on a confirmed mismatch.
+    cmd.args([
+        "--downloader-args",
+        "ffmpeg_i:-protocol_whitelist https,tls,tcp,crypto -allowed_segment_extensions ts,tar,m4s,mp4,aac,m4a -extension_picky 0",
     ]);
+    run_segment_process(&mut cmd, app, download_id, duration, cancel, &mut retry_archive).await
+}
 
-    let (mut rx, child) = cmd
-        .args(args)
-        .spawn()
-        .map_err(|e| format!("Failed to spawn ffmpeg sidecar: {}", e))?;
+async fn run_segment_process(
+    cmd: &mut tokio::process::Command,
+    app: &tauri::AppHandle,
+    download_id: &str,
+    duration: f64,
+    cancel: &mut oneshot::Receiver<()>,
+    retry_archive: &mut bool,
+) -> Result<(), String> {
+    use tokio::io::{AsyncBufReadExt, BufReader};
 
-    let total_duration = segment_duration;
-    let app_clone = app.clone();
-    let download_id_owned = download_id.to_string();
-
-    let mut line_buffer = String::new();
-    let mut last_progress_time = std::time::Instant::now();
-    let mut lines_processed = 0;
-    let mut success = false;
-    let mut last_error: Option<String> = None;
-    let mut last_hls_out_time: Option<f64> = None;
-    let mut hls_cumulative: f64 = 0.0;
-
-    loop {
-        tokio::select! {
-            event = rx.recv() => {
-                match event {
-                    Some(event) => {
-        match event {
-            tauri_plugin_shell::process::CommandEvent::Stderr(data) => {
-                let chunk = String::from_utf8_lossy(&data);
-                line_buffer.push_str(&chunk);
-
-                while let Some(newline_pos) = line_buffer.find('\n') {
-                    let line = line_buffer[..newline_pos].trim().to_string();
-                    line_buffer.drain(..=newline_pos);
-
-                    if line.is_empty() { continue; }
-
-                    lines_processed += 1;
-                    if lines_processed % 50 == 0 {
-                        println!("[Rust] Processed {} lines from FFmpeg stderr", lines_processed);
-                    }
-
-                    // Look for out_time= lines (current time in HH:MM:SS.ms format)
-                    if line.starts_with("out_time=") {
-                        if let Some(time_str) = line.strip_prefix("out_time=") {
-                            // Log raw time string for debugging
-                            if lines_processed <= 5 {
-                                println!("[Rust] FFmpeg out_time raw: '{}'", time_str);
-                            }
-                            if let Some(current_time) = parse_ffmpeg_time(time_str) {
-                                // Skip negative times (happens at start of HLS downloads)
-                                if current_time < 0.0 {
-                                    if lines_processed <= 5 {
-                                        println!("[Rust] Skipping negative time: {}", current_time);
-                                    }
-                                    continue;
-                                }
-                                const HLS_DISCONTINUITY_SEC: f64 = 2.0;
-                                let monotonic = if is_hls {
-                                    if let Some(prev) = last_hls_out_time {
-                                        if current_time + HLS_DISCONTINUITY_SEC < prev {
-                                            hls_cumulative += prev;
-                                        }
-                                    }
-                                    last_hls_out_time = Some(current_time);
-                                    hls_cumulative + current_time
-                                } else {
-                                    current_time
-                                };
-                                let progress = ((monotonic / total_duration) * 100.0).clamp(0.0, 95.0);
-
-                                if last_progress_time.elapsed().as_secs() >= 1 {
-                                    println!("[Rust] Emitting progress: {}% (time: {}/{})", progress, monotonic, total_duration);
-                                    let _ = app_clone.emit("download-progress", DownloadProgress {
-                                        download_id: download_id_owned.clone(),
-                                        progress,
-                                        current_time: Some(monotonic),
-                                        total_time: Some(total_duration),
-                                        status: "Downloading segment...".to_string(),
-                                    });
-                                    last_progress_time = std::time::Instant::now();
-                                }
-                            } else if lines_processed <= 5 {
-                                println!("[Rust] Failed to parse time: '{}'", time_str);
-                            }
-                        }
-                    } else if !line.starts_with("frame=") && !line.starts_with("fps=")
-                        && !line.starts_with("stream_") && !line.starts_with("bitrate=")
-                        && !line.starts_with("total_size=") && !line.starts_with("out_time_ms=")
-                        && !line.starts_with("out_time_us=") && !line.starts_with("dup_frames=")
-                        && !line.starts_with("drop_frames=") && !line.starts_with("speed=")
-                        && !line.starts_with("progress=") {
-                        // This is likely an error or warning message from FFmpeg
-                        println!("[Rust] FFmpeg output: {}", line);
-                        // Only capture as error if it looks like an error
-                        if line.to_lowercase().contains("error") || line.to_lowercase().contains("failed")
-                            || line.to_lowercase().contains("invalid") || line.to_lowercase().contains("cannot")
-                            || line.to_lowercase().contains("no such") || line.to_lowercase().contains("not found")
-                            || line.to_lowercase().contains("nvenc") || line.to_lowercase().contains("encoder") {
-                            last_error = Some(line.clone());
-                        }
-                    }
-                }
-            }
-            tauri_plugin_shell::process::CommandEvent::Terminated(payload) => {
-                if let Some(code) = payload.code {
-                    if code == 0 {
-                        println!("[Rust] FFmpeg segment download completed successfully");
-                        success = true;
-                    } else {
-                        println!("[Rust] FFmpeg segment download failed with exit code: {}", code);
-                        if last_error.is_none() {
-                            last_error = Some(format!("FFmpeg exited with code {}", code));
-                        }
-                    }
-                } else {
-                    println!("[Rust] FFmpeg segment download terminated without exit code");
-                    if last_error.is_none() {
-                        last_error = Some("FFmpeg terminated unexpectedly".to_string());
-                    }
-                }
-                break;
-            }
-            _ => {}
+    let mut child = cmd.spawn()
+        .map_err(|e| format!("Failed to start yt-dlp: {e}"))?;
+    let stderr = child.stderr.take().ok_or("Missing yt-dlp output")?;
+    let mut lines = BufReader::new(stderr).lines();
+    let mut error = None;
+    let mut last_time = 0.0;
+    tokio::select! {
+        _ = cancel => {
+            *retry_archive = false;
+            let _ = child.kill().await;
+            Err("Segment download cancelled".to_string())
         }
-                    }
-                    None => break,
+        result = async {
+            let mut archive_mismatch = false;
+            while let Some(line) = lines.next_line().await.map_err(|e| e.to_string())? {
+                if line.contains(".cdn.rumble.cloud/")
+                    && line.contains(".tar?r_file=")
+                    && line.contains("allowed_segment_extensions")
+                {
+                    archive_mismatch = true;
                 }
+                if line.starts_with("ERROR:") {
+                    error = Some(line);
+                    continue;
+                }
+                let Some(time) = line.strip_prefix("out_time=").and_then(parse_ffmpeg_time) else {
+                    continue;
+                };
+                if time <= last_time || !time.is_finite() {
+                    continue;
+                }
+                last_time = time;
+                let progress = (time / duration * 100.0).min(99.0);
+                let _ = app.emit("download-progress", DownloadProgress {
+                    download_id: download_id.to_owned(),
+                    progress,
+                    current_time: Some(time.min(duration)),
+                    total_time: Some(duration),
+                    status: format!("Downloading segment: {progress:.1}%"),
+                });
             }
-            _ = &mut *cancel_rx => {
-                println!("[Rust] Download cancelled, terminating FFmpeg...");
-                let _ = child.kill();
-                return Err("Download cancelled".to_string());
+            let status = child.wait().await.map_err(|e| e.to_string())?;
+            if !status.success() {
+                *retry_archive = archive_mismatch && last_time == 0.0;
+                return Err(error.unwrap_or_else(|| format!("yt-dlp exited with {status}")));
             }
-        }
-    }
-
-    if success {
-        Ok(())
-    } else {
-        Err(format!(
-            "FFmpeg segment download failed: {}",
-            last_error.unwrap_or_else(|| "Unknown error".to_string())
-        ))
+            Ok(())
+        } => result,
     }
 }
 
-/// Helper function to run FFmpeg full VOD download with a specific encoder
-/// Returns Ok(()) on success, Err(error_message) on failure
-async fn run_full_download_with_encoder(
+/// Copy video into MP4 and normalize HLS audio to AAC for reliable timestamps.
+async fn remux_vod(
     app: &tauri::AppHandle,
     download_id: &str,
     video_url: &str,
     output_path: &str,
     estimated_duration: Option<f64>,
-    encoder: &str,
-    codec_mode: FullDownloadCodecMode,
+    range: Option<(f64, f64)>,
     cancel_rx: &mut oneshot::Receiver<()>,
 ) -> Result<(), String> {
     use tauri_plugin_shell::ShellExt;
 
-    println!(
-        "[Rust] Running full download: mode={:?} video_encoder={}",
-        codec_mode, encoder
-    );
-
-    let shell = app.shell();
-    let cmd = shell
-        .sidecar("ffmpeg")
-        .map_err(|e| format!("Failed to create ffmpeg sidecar: {}", e))?;
-
-    let preset = if matches!(codec_mode, FullDownloadCodecMode::ReencodeVideo) && encoder == "libx264"
-    {
-        "ultrafast"
-    } else {
-        "fast"
-    };
+    let cmd = app.shell().sidecar("ffmpeg")
+        .map_err(|e| format!("Failed to create ffmpeg sidecar: {e}"))?;
     let is_hls = video_url.contains(".m3u8") || video_url.contains("/playlist/");
     let referer_header = "Referer: https://kick.com\r\nOrigin: https://kick.com\r\n";
     let user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
-    // Build args based on whether we're copying or encoding
     let mut args: Vec<&str> = Vec::new();
     // HLS-specific input options must come before -i
     if is_hls {
@@ -366,99 +209,36 @@ async fn run_full_download_with_encoder(
             user_agent,
         ]);
     }
-    match codec_mode {
-        FullDownloadCodecMode::StreamCopy => {
-        args.extend_from_slice(&[
-            "-i",
-            video_url,
-            "-c:v",
-            "copy",
-            "-c:a",
-            "copy",  // Copy audio too for maximum speed
-            "-map",
-            "0:v:0?",
-            "-map",
-            "0:a:0?",
-            "-copyts",  // Copy timestamps as-is for accuracy
-            "-start_at_zero",  // Normalize to zero start time
-            "-movflags",
-            "+faststart",
-            "-fflags",
-            "+genpts+igndts",  // Generate PTS, ignore DTS issues
-            "-progress",
-            "pipe:2",
-            "-v",
-            "warning",
-            "-y",
-            "-bsf:a",
-            "aac_adtstoasc",  // Convert ADTS to ASC for MP4 container
-            output_path,
-        ]);
-        }
-        FullDownloadCodecMode::CopyVideoAacAudio => {
-        args.extend_from_slice(&[
-            "-i",
-            video_url,
-            "-c:v",
-            "copy",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "128k",
-            "-map",
-            "0:v:0?",
-            "-map",
-            "0:a:0?",
-            "-avoid_negative_ts",
-            "make_zero",
-            "-max_muxing_queue_size",
-            "1024",
-            "-movflags",
-            "+faststart",
-            "-progress",
-            "pipe:2",
-            "-v",
-            "warning",
-            "-y",
-            output_path,
-        ]);
-        }
-        FullDownloadCodecMode::ReencodeVideo => {
-        args.extend_from_slice(&[
-            "-i",
-            video_url,
-            "-c:v",
-            encoder,
-            "-preset",
-            preset,
-            "-c:a",
-            "aac",
-            "-b:a",
-            "128k",
-            "-map",
-            "0:v:0?",
-            "-map",
-            "0:a:0?",
-            "-avoid_negative_ts",
-            "make_zero",
-            "-movflags",
-            "+faststart",
-            "-progress",
-            "pipe:2",
-            "-v",
-            "warning",
-            "-y",
-            output_path,
-        ]);
-        }
+    let times = range.map(|(start, duration)| (format!("{start:.3}"), format!("{duration:.3}")));
+    if let Some((start, _)) = &times {
+        args.extend_from_slice(&["-ss", start]);
     }
+    args.extend_from_slice(&["-i", video_url]);
+    if let Some((_, duration)) = &times {
+        // Keep keyframe preroll hidden by the MP4 edit list at non-keyframe cuts.
+        args.extend_from_slice(&["-t", duration, "-avoid_negative_ts", "disabled"]);
+    } else {
+        args.extend_from_slice(&["-avoid_negative_ts", "make_zero"]);
+    }
+    args.extend_from_slice(&[
+        "-c:v", "copy",
+        "-c:a", "aac",
+        "-b:a", "128k",
+        "-map", "0:v:0?",
+        "-map", "0:a:0?",
+        "-max_muxing_queue_size", "1024",
+        "-movflags", "+faststart",
+        "-progress", "pipe:2",
+        "-v", "warning",
+        "-y", output_path,
+    ]);
 
     let (mut rx, child) = cmd
         .args(args)
         .spawn()
         .map_err(|e| format!("Failed to spawn ffmpeg sidecar: {}", e))?;
 
-    let mut total_duration = estimated_duration.unwrap_or(600.0);
+    let mut total_duration = range.map(|(_, duration)| duration).or(estimated_duration).unwrap_or(600.0);
     let app_clone = app.clone();
     let download_id_owned = download_id.to_string();
 
@@ -753,44 +533,17 @@ pub async fn download_pumpfun_vod_segment(
         
         println!("[Rust] Async task started for segment download: {}", download_id_clone);
 
-        // Detect hardware encoder
-        let encoder = detect_hardware_encoder(&app_clone).await.unwrap_or_else(|| "libx264".to_string());
-        println!("[Rust] Detected encoder: {}", encoder);
-
         let video_path_str = video_path.to_string_lossy().to_string();
 
-        // Try download with detected encoder first
-        let download_result = run_segment_download_with_encoder(
+        remux_vod(
             &app_clone,
             &download_id_clone,
             &video_url,
             &video_path_str,
-            start_time,
-            segment_duration,
-            &encoder,
+            None,
+            Some((start_time, segment_duration)),
             &mut cancel_rx,
-        ).await;
-
-        // If hardware encoder failed and we weren't already using software, retry with software
-        let download_result = match download_result {
-            Err(ref e) if encoder != "libx264" => {
-                println!("[Rust] Hardware encoder ({}) failed: {}. Retrying with software encoder (libx264)...", encoder, e);
-                run_segment_download_with_encoder(
-                    &app_clone,
-                    &download_id_clone,
-                    &video_url,
-                    &video_path_str,
-                    start_time,
-                    segment_duration,
-                    "libx264",
-                    &mut cancel_rx,
-                ).await
-            }
-            other => other,
-        };
-
-        // Check result
-        download_result?;
+        ).await?;
 
         // Check for cancellation before post-processing
         if cancel_rx.try_recv().is_ok() {
@@ -1175,44 +928,17 @@ pub async fn download_pumpfun_vod(
         let duration = extract_duration_from_ffmpeg_output(&stderr);
         println!("[Rust] Video duration extracted: {:?}", duration);
 
-        // Detect hardware encoder
-        let encoder = detect_hardware_encoder(&app_clone).await.unwrap_or_else(|| "libx264".to_string());
-        println!("[Rust] Detected encoder: {}", encoder);
-
         let video_path_str = video_path.to_string_lossy().to_string();
 
-        // Try download with detected encoder first
-        let download_result = run_full_download_with_encoder(
+        remux_vod(
             &app_clone,
             &download_id_clone,
             &video_url,
             &video_path_str,
             duration,
-            &encoder,
-            FullDownloadCodecMode::ReencodeVideo,
+            None,
             &mut cancel_rx,
-        ).await;
-
-        // If hardware encoder failed and we weren't already using software, retry with software
-        let download_result = match download_result {
-            Err(ref e) if encoder != "libx264" => {
-                println!("[Rust] Hardware encoder ({}) failed: {}. Retrying with software encoder (libx264)...", encoder, e);
-                run_full_download_with_encoder(
-                    &app_clone,
-                    &download_id_clone,
-                    &video_url,
-                    &video_path_str,
-                    duration,
-                    "libx264",
-                    FullDownloadCodecMode::ReencodeVideo,
-                    &mut cancel_rx,
-                ).await
-            }
-            other => other,
-        };
-
-        // Check result
-        download_result?;
+        ).await?;
 
         // Check for cancellation before post-processing
         if cancel_rx.try_recv().is_ok() {
@@ -1585,10 +1311,6 @@ pub async fn download_kick_vod_segment(
         
         println!("[Rust] Async task started for segment download: {}", download_id_clone);
 
-        // Detect hardware encoder
-        let encoder = detect_hardware_encoder(&app_clone).await.unwrap_or_else(|| "libx264".to_string());
-        println!("[Rust] Detected encoder: {}", encoder);
-
         let video_path_str = video_path.to_string_lossy().to_string();
 
         let video_url = if is_kick_vod_page(&video_url) {
@@ -1597,38 +1319,15 @@ pub async fn download_kick_vod_segment(
             video_url
         };
 
-        // Try download with detected encoder first
-        let download_result = run_segment_download_with_encoder(
+        remux_vod(
             &app_clone,
             &download_id_clone,
             &video_url,
             &video_path_str,
-            start_time,
-            segment_duration,
-            &encoder,
+            None,
+            Some((start_time, segment_duration)),
             &mut cancel_rx,
-        ).await;
-
-        // If hardware encoder failed and we weren't already using software, retry with software
-        let download_result = match download_result {
-            Err(ref e) if encoder != "libx264" => {
-                println!("[Rust] Hardware encoder ({}) failed: {}. Retrying with software encoder (libx264)...", encoder, e);
-                run_segment_download_with_encoder(
-                    &app_clone,
-                    &download_id_clone,
-                    &video_url,
-                    &video_path_str,
-                    start_time,
-                    segment_duration,
-                    "libx264",
-                    &mut cancel_rx,
-                ).await
-            }
-            other => other,
-        };
-
-        // Check result
-        download_result?;
+        ).await?;
 
         // Check for cancellation before post-processing
         if cancel_rx.try_recv().is_ok() {
@@ -1895,7 +1594,7 @@ fn is_kick_vod_page(url: &str) -> bool {
     reqwest::Url::parse(url).is_ok_and(|url| {
         url.scheme() == "https"
             && matches!(url.host_str(), Some("kick.com" | "www.kick.com"))
-            && url.path().contains("/videos/")
+            && (url.path().contains("/videos/") || url.path().starts_with("/video/"))
     })
 }
 
@@ -1904,6 +1603,8 @@ async fn kick_page_manifest(url: &str) -> Result<String, String> {
         regex::Regex::new(r#"(?i)<meta\s+property="og:video(?::url)?"\s+content="([^"]+)""#).unwrap()
     });
     let response = reqwest::Client::new().get(url)
+        .header("User-Agent", "Clippster")
+        .header("Accept", "text/html")
         .timeout(std::time::Duration::from_secs(15))
         .send().await.and_then(|response| response.error_for_status())
         .map_err(|error| error.to_string())?;
@@ -2079,23 +1780,15 @@ pub async fn download_kick_vod(
 
         let total_duration = probe_kick_vod_duration(hls_url.clone()).await.ok();
 
-        // Copy video, re-encode audio to AAC: most Kick issues are in the audio (TS) track; full
-        // `libx264` is much slower. If this still truncates, we can add a `ReencodeVideo` fallback.
-        println!("[Kick] Got HLS URL, remuxing (copy video, encode audio) — much faster than full re-encode...");
-
-        let download_result = run_full_download_with_encoder(
+        remux_vod(
             &app_clone,
             &download_id_clone,
             &hls_url,
             &video_path_str,
             total_duration,
-            "copy", // not used in CopyVideoAacAudio
-            FullDownloadCodecMode::CopyVideoAacAudio,
+            None,
             &mut cancel_rx,
-        ).await;
-
-        // Check result
-        download_result?;
+        ).await?;
 
         // Check for cancellation before post-processing
         if cancel_rx.try_recv().is_ok() {
