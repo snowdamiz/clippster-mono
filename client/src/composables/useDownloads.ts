@@ -341,7 +341,7 @@ export function useDownloads() {
               const rawVideoId = await createRawVideo(event.payload.file_path, {
                 projectId: finalProjectId,
                 originalFilename: download.title,
-                thumbnailPath: validationResult.thumbnailPath || event.payload.thumbnail_path,
+                thumbnailPath: validationResult.thumbnailPath ?? undefined,
                 duration: event.payload.duration,
                 width: event.payload.width,
                 height: event.payload.height,
@@ -1111,23 +1111,15 @@ export function useDownloads() {
         };
       }
 
-      // Check if thumbnail exists, and if not, try to regenerate it
-      let finalThumbnailPath = thumbnailPath;
-      if (thumbnailPath) {
-        const thumbnailExists = await invoke<boolean>('check_file_exists', { path: thumbnailPath });
-
-        if (!thumbnailExists) {
-          try {
-            finalThumbnailPath = await invoke<string>('generate_thumbnail', {
-              videoPath: filePath,
-            });
-          } catch (thumbnailError) {
-            console.warn('[Validation] Failed to regenerate thumbnail:', thumbnailError);
-            // Continue without thumbnail - not a critical failure
-          }
-        }
-      } else {
-        console.log('[Validation] No thumbnail path provided');
+      // A missing preview must never cause cleanup of a valid video.
+      let finalThumbnailPath: string | null = null;
+      try {
+        const exists = thumbnailPath && await invoke<boolean>('check_file_exists', { path: thumbnailPath });
+        finalThumbnailPath = exists
+          ? thumbnailPath
+          : await invoke<string>('generate_thumbnail', { videoPath: filePath });
+      } catch (thumbnailError) {
+        console.warn('[Validation] Could not prepare video thumbnail:', thumbnailError);
       }
 
       return { isValid: true, thumbnailPath: finalThumbnailPath };

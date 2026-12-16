@@ -8,10 +8,9 @@ use crate::ffmpeg_utils::{
     extract_duration_from_ffmpeg_output, get_video_info, parse_ffmpeg_time,
 };
 use crate::storage;
-use crate::thumbnail_utils::generate_thumbnail_hybrid;
 
 mod kick_downloads_helpers;
-use kick_downloads_helpers::{no_window, resolve_kick_ytdlp_binary, resolve_kick_ffmpeg_binary};
+use kick_downloads_helpers::{no_window, resolve_kick_ytdlp_binary};
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DownloadProgress {
@@ -1763,11 +1762,9 @@ pub async fn download_kick_vod(
         println!("[Kick] Async task started for download: {}", download_id_clone);
 
         let ytdlp_path = resolve_kick_ytdlp_binary()?;
-        let ffmpeg_path = resolve_kick_ffmpeg_binary()?;
         let video_path_str = video_path.to_string_lossy().to_string();
 
         println!("[Kick] Using yt-dlp: {}", ytdlp_path);
-        println!("[Kick] Using ffmpeg: {}", ffmpeg_path);
 
         let hls_url = match resolve_kick_stream_url(&ytdlp_path, &video_url).await {
             Ok(url) => url,
@@ -1813,23 +1810,12 @@ pub async fn download_kick_vod(
             return Err("Download cancelled".to_string());
         }
 
-        // Generate thumbnail using hybrid approach (yt-dlp first, FFmpeg fallback)
-        // Use page_url for yt-dlp if available (to get platform thumbnail), otherwise use video_url
-        println!("[Kick] Generating thumbnail...");
-        let thumbnail_path = paths.thumbnails.join(format!("{}_thumb.jpg", filename.replace(".mp4", "")));
-        let thumbnail_source_url = page_url.as_ref().unwrap_or(&video_url);
-        
-        let thumbnail_path_str = match generate_thumbnail_hybrid(
-            &ytdlp_path,
-            &ffmpeg_path,
-            thumbnail_source_url,
-            &thumbnail_path,
-            "00:00:05",
+        // The Kick page can play even when its metadata endpoint returns 404.
+        let thumbnail_path_str = match storage::generate_thumbnail(
+            app_clone.clone(),
+            video_path_str.clone(),
         ).await {
-            Ok(()) => {
-                println!("[Kick] Thumbnail generated: {}", thumbnail_path.display());
-                Some(thumbnail_path.to_string_lossy().to_string())
-            }
+            Ok(path) => Some(path),
             Err(e) => {
                 println!("[Kick] Thumbnail generation failed: {}", e);
                 None
