@@ -79,6 +79,7 @@ defmodule ClippsterServer.AdminMessagingTest do
                )
 
       assert campaign.recipient_count == 3000
+      assert Repo.aggregate(EmailCampaignRecipient, :count) == 3000
       assert_no_email_sent()
     end
 
@@ -233,6 +234,35 @@ defmodule ClippsterServer.AdminMessagingTest do
   end
 
   describe "send_campaign/2" do
+    test "rejects duplicate submissions and resumes pending recipients across batches" do
+      admin = insert_admin!()
+
+      attrs = %{
+        "audience" => "custom",
+        "subject" => "Update",
+        "body" => "Hello",
+        "recipient_emails" => Enum.map_join(1..21, ",", &"batch#{&1}@example.com")
+      }
+
+      assert {:ok, campaign, %{queued: true}} = AdminMessaging.send_campaign(attrs, admin.id)
+
+      assert {:error, "This campaign was already queued." <> _} =
+               AdminMessaging.send_campaign(attrs, admin.id)
+
+      assert 300 = AdminMessaging.process_queued_campaigns()
+
+      assert [%{status: "sending", sent_count: 20, sent_at: nil}] =
+               AdminMessaging.list_campaigns(true)
+
+      AdminMessaging.process_queued_campaigns()
+      assert %{status: "sent", sent_count: 21} = Repo.reload!(campaign)
+
+      assert {:error, "This campaign was already queued." <> _} =
+               AdminMessaging.send_campaign(attrs, admin.id)
+
+      assert Repo.aggregate(EmailCampaign, :count) == 1
+    end
+
     test "sends only deliverable waitlist recipients and records outcomes" do
       admin = insert_admin!()
       insert_waitlist!("alpha@example.com")
@@ -250,7 +280,10 @@ defmodule ClippsterServer.AdminMessagingTest do
                  admin.id
                )
 
-      assert stats == %{sent_count: 1, failed_count: 0}
+      assert stats.queued
+      assert_no_email_sent()
+      AdminMessaging.process_queued_campaigns()
+      campaign = Repo.reload!(campaign)
       assert campaign.status == "sent"
       assert campaign.recipient_count == 1
       assert campaign.sent_count == 1
@@ -301,7 +334,10 @@ defmodule ClippsterServer.AdminMessagingTest do
 
       assert {:ok, updated_campaign, stats} = AdminMessaging.retry_failed_recipients(campaign.id)
 
-      assert stats == %{sent_count: 1, failed_count: 0}
+      assert stats.queued
+      assert_no_email_sent()
+      AdminMessaging.process_queued_campaigns()
+      updated_campaign = Repo.reload!(updated_campaign)
       assert updated_campaign.status == "sent"
       assert updated_campaign.sent_count == 2
       assert updated_campaign.failed_count == 0
@@ -334,7 +370,10 @@ defmodule ClippsterServer.AdminMessagingTest do
 
       assert {:ok, updated_campaign, stats} = AdminMessaging.retry_failed_recipients(campaign.id)
 
-      assert stats == %{sent_count: 1, failed_count: 0}
+      assert stats.queued
+      assert_no_email_sent()
+      AdminMessaging.process_queued_campaigns()
+      updated_campaign = Repo.reload!(updated_campaign)
       assert updated_campaign.status == "partial_failed"
       assert updated_campaign.sent_count == 1
       assert updated_campaign.failed_count == 1

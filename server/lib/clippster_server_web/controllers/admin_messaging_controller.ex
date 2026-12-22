@@ -48,16 +48,10 @@ defmodule ClippsterServerWeb.AdminMessagingController do
     user_id = conn.assigns.current_user.id
 
     case AdminMessaging.send_campaign(params, user_id) do
-      {:ok, campaign, stats} ->
+      {:ok, campaign, %{queued: true}} ->
         json(conn, %{
           success: true,
-          message:
-            if(stats[:queued],
-              do: "Campaign queued for #{campaign.recipient_count} recipient(s)",
-              else:
-                "Campaign sent to #{stats.sent_count} recipient(s)" <>
-                  failed_message(stats.failed_count)
-            ),
+          message: "Campaign queued for #{campaign.recipient_count} recipient(s)",
           campaign: serialize_campaign(campaign)
         })
 
@@ -74,16 +68,10 @@ defmodule ClippsterServerWeb.AdminMessagingController do
   """
   def retry_failed_campaign(conn, %{"id" => id}) do
     case AdminMessaging.retry_failed_recipients(id) do
-      {:ok, campaign, stats} ->
+      {:ok, campaign, %{queued: true}} ->
         json(conn, %{
           success: true,
-          message:
-            if(stats[:queued],
-              do: "Failed recipients queued for retry",
-              else:
-                "Retried #{stats.sent_count} failed recipient(s)" <>
-                  failed_message(stats.failed_count)
-            ),
+          message: "Failed recipients queued for retry",
           campaign: serialize_campaign(campaign)
         })
 
@@ -98,6 +86,10 @@ defmodule ClippsterServerWeb.AdminMessagingController do
   GET /api/admin/messaging/campaigns
   Lists all sent campaigns.
   """
+  def list_campaigns(conn, %{"summary" => "true"}) do
+    json(conn, %{success: true, campaigns: AdminMessaging.list_campaigns(true)})
+  end
+
   def list_campaigns(conn, _params) do
     campaigns = AdminMessaging.list_campaigns()
 
@@ -156,9 +148,6 @@ defmodule ClippsterServerWeb.AdminMessagingController do
       inserted_at: campaign.inserted_at
     }
   end
-
-  defp failed_message(0), do: ""
-  defp failed_message(count), do: " (#{count} failed)"
 
   defp inspect_reason(reason) when is_binary(reason), do: reason
   defp inspect_reason(%Ecto.Changeset{} = changeset), do: inspect(changeset.errors)

@@ -11,7 +11,7 @@
         size="icon-sm"
         title="Refresh campaign history"
         :disabled="loadingHistory"
-        @click="fetchHistory"
+        @click="fetchHistory()"
       >
         <RefreshCw :class="{ 'animate-spin': loadingHistory }" />
       </Button>
@@ -110,7 +110,7 @@
             <Badge variant="neutral">{{ audienceLabel(campaign.audience) }}</Badge>
           </template>
           <template #cell-recipients="{ row: campaign }">
-            <span class="tabular block text-fg">{{ campaign.recipient_count }} total</span>
+            <span class="tabular block text-fg">{{ campaign.recipient_count }} total · {{ campaign.recipient_count - campaign.sent_count - campaign.failed_count }} pending</span>
             <span class="tabular block text-xs text-fg-subtle">
               {{ campaign.sent_count }} sent ·
               <span :class="campaign.failed_count > 0 ? 'text-danger' : ''">{{ campaign.failed_count }} failed</span>
@@ -186,7 +186,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, computed, onMounted, watch } from 'vue';
+  import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
   import { formatDate as formatDay, formatTime as formatClock } from '@/utils/dateTimeUtils';
   import { Mail, Send, Users, UserPlus, RefreshCw, History, RotateCcw } from 'lucide-vue-next';
   import PageLayout from '@/components/PageLayout.vue';
@@ -434,15 +434,30 @@
     }
   }
 
-  async function fetchHistory() {
-    loadingHistory.value = true;
+  let historyVersion = 0;
+  let historyTimer: ReturnType<typeof setTimeout> | undefined;
+
+  onUnmounted(() => {
+    historyVersion++;
+    clearTimeout(historyTimer);
+  });
+
+  async function fetchHistory(silent = false) {
+    clearTimeout(historyTimer);
+    const version = ++historyVersion;
+    loadingHistory.value = !silent;
     try {
-      const res = await api.get('/admin/messaging/campaigns');
-      campaigns.value = res.data.campaigns ?? [];
+      const res = await api.get('/admin/messaging/campaigns?summary=true');
+      if (version === historyVersion) campaigns.value = res.data.campaigns ?? [];
     } catch {
       /* ignore */
     } finally {
-      loadingHistory.value = false;
+      if (version === historyVersion) {
+        loadingHistory.value = false;
+        if (campaigns.value.some((campaign) => campaign.status === 'sending')) {
+          historyTimer = setTimeout(() => fetchHistory(true), 5000);
+        }
+      }
     }
   }
 
