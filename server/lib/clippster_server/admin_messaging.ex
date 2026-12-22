@@ -26,12 +26,30 @@ defmodule ClippsterServer.AdminMessaging do
   @doc """
   Returns all campaigns ordered by most recent.
   """
-  def list_campaigns do
-    Repo.all(
-      from c in EmailCampaign,
-        order_by: [desc: c.inserted_at],
-        preload: [:sender]
-    )
+  def list_campaigns(summary \\ false) do
+    query = from c in EmailCampaign, order_by: [desc: c.inserted_at]
+
+    if summary do
+      Repo.all(
+        from c in query,
+          select:
+            map(c, [
+              :id,
+              :subject,
+              :audience,
+              :offer,
+              :recipient_count,
+              :sent_count,
+              :failed_count,
+              :suppressed_count,
+              :status,
+              :sent_at,
+              :inserted_at
+            ])
+      )
+    else
+      Repo.all(query)
+    end
   end
 
   @doc """
@@ -102,14 +120,13 @@ defmodule ClippsterServer.AdminMessaging do
   end
 
   @doc """
-  Sends a broadcast email campaign.
+  Queues a broadcast email campaign.
   attrs: %{subject, body, preheader, audience, target_email}
   user_id: admin user sending the campaign
   """
   def send_campaign(attrs, user_id) do
     subject = input(attrs, "subject")
     body = input(attrs, "body")
-    preheader = input(attrs, "preheader")
     audience = input(attrs, "audience")
 
     with :ok <- validate_campaign_content(subject, body),
@@ -117,8 +134,10 @@ defmodule ClippsterServer.AdminMessaging do
          {:ok, recipients} <- resolve_campaign_recipients(audience, attrs),
          {deliverable, suppressed} <- partition_suppressed(recipients),
          :ok <- validate_deliverable_recipients(deliverable, suppressed),
-         {:ok, {campaign, records}} <-
+         {:ok, campaign} <-
            Repo.transaction(fn ->
+             reject_duplicate!(attrs, user_id, offer, deliverable)
+
              case create_campaign_record(
                     attrs,
                     user_id,
@@ -126,20 +145,44 @@ defmodule ClippsterServer.AdminMessaging do
                     length(suppressed),
                     offer
                   ) do
-               {:ok, campaign} -> {campaign, create_recipient_records!(campaign, deliverable)}
-               {:error, reason} -> Repo.rollback(reason)
+               {:ok, campaign} ->
+                 create_recipient_records!(campaign, deliverable)
+                 campaign
+
+               {:error, reason} ->
+                 Repo.rollback(reason)
              end
            end) do
-      if offer || audience == "custom" || length(deliverable) > 100 do
-        {:ok, campaign, %{sent_count: 0, failed_count: 0, queued: true}}
-      else
-        stats = deliver_recipients(records, campaign, subject, body, preheader)
+      {:ok, campaign, %{queued: true}}
+    end
+  end
 
-        case finalize_campaign(campaign) do
-          {:ok, updated_campaign} -> {:ok, updated_campaign, stats}
-          {:error, changeset} -> {:error, changeset}
-        end
-      end
+  defp reject_duplicate!(attrs, user_id, offer, recipients) do
+    # Serialize simultaneous submissions by sender. Delivery locks use negative IDs.
+    Repo.query!("SELECT pg_advisory_xact_lock($1::bigint)", [user_id])
+    subject = input(attrs, "subject")
+    audience = input(attrs, "audience")
+    cutoff = DateTime.add(DateTime.utc_now(), -300, :second)
+
+    candidates =
+      Repo.all(
+        from c in EmailCampaign,
+          where: c.sent_by == ^user_id and c.subject == ^subject and c.audience == ^audience,
+          where: c.status == "sending" or c.inserted_at >= ^cutoff
+      )
+
+    emails = MapSet.new(recipients, &recipient_email/1)
+
+    for c <- candidates,
+        c.body == input(attrs, "body"),
+        (c.preheader || "") == input(attrs, "preheader"),
+        c.offer == offer,
+        c.recipient_count == MapSet.size(emails) do
+      existing =
+        Repo.all(from r in EmailCampaignRecipient, where: r.campaign_id == ^c.id, select: r.email)
+
+      if MapSet.new(existing) == emails,
+        do: Repo.rollback("This campaign was already queued. Check campaign history.")
     end
   end
 
@@ -149,9 +192,7 @@ defmodule ClippsterServer.AdminMessaging do
   def retry_failed_recipients(campaign_id) do
     with {:ok, campaign_id} <- parse_campaign_id(campaign_id),
          %EmailCampaign{} = campaign <- Repo.get(EmailCampaign, campaign_id) do
-      if campaign.offer || campaign.audience == "custom" || campaign.recipient_count > 100,
-        do: queue_campaign_retry(campaign),
-        else: retry_failed_recipients_for_campaign(campaign)
+      queue_campaign_retry(campaign)
     else
       _ -> {:error, "Campaign not found"}
     end
@@ -182,9 +223,12 @@ defmodule ClippsterServer.AdminMessaging do
              )
 
            if count == 0, do: Repo.rollback("No failed recipients to retry")
-           Repo.update!(Ecto.Changeset.change(campaign, status: "sending"))
+
+           Repo.update!(
+             Ecto.Changeset.change(campaign, status: "sending", failed_count: 0, sent_at: nil)
+           )
          end) do
-      {:ok, campaign} -> {:ok, campaign, %{sent_count: 0, failed_count: 0, queued: true}}
+      {:ok, campaign} -> {:ok, campaign, %{queued: true}}
       error -> error
     end
   end
@@ -193,30 +237,38 @@ defmodule ClippsterServer.AdminMessaging do
     ids =
       Repo.all(
         from c in EmailCampaign,
-          where:
-            c.status == "sending" and
-              (not is_nil(c.offer) or c.audience == "custom" or c.recipient_count > 100),
+          where: c.status == "sending",
           order_by: c.id,
           select: c.id
       )
 
-    Enum.each(ids, fn id ->
-      Repo.checkout(
-        fn ->
-          # The session lock allows Swoosh and Stripe requests outside a DB transaction.
-          %{rows: [[locked?]]} = Repo.query!("SELECT pg_try_advisory_lock($1::bigint)", [-id])
+    results =
+      Enum.map(ids, fn id ->
+        try do
+          Repo.checkout(
+            fn ->
+              # The session lock allows Swoosh and Stripe requests outside a DB transaction.
+              %{rows: [[locked?]]} = Repo.query!("SELECT pg_try_advisory_lock($1::bigint)", [-id])
 
-          if locked? do
-            try do
-              process_queued_campaign(id)
-            after
-              Repo.query!("SELECT pg_advisory_unlock($1::bigint)", [-id])
-            end
-          end
-        end,
-        timeout: :infinity
-      )
-    end)
+              if locked? do
+                try do
+                  process_queued_campaign(id)
+                after
+                  Repo.query!("SELECT pg_advisory_unlock($1::bigint)", [-id])
+                end
+              end
+            end,
+            timeout: :infinity
+          )
+        rescue
+          error ->
+            Logger.error("Campaign #{id}: #{Exception.format(:error, error, __STACKTRACE__)}")
+        end
+      end)
+
+    if Enum.any?(results, &match?({:ok, %{status: "sending"}}, &1)),
+      do: @send_interval_ms,
+      else: 5_000
   end
 
   defp process_queued_campaign(id) do
@@ -226,18 +278,18 @@ defmodule ClippsterServer.AdminMessaging do
           Repo.all(
             from r in EmailCampaignRecipient,
               where: r.campaign_id == ^id and r.status == "pending",
-              order_by: r.id
+              order_by: r.id,
+              limit: 20
           )
 
-        deliver_recipients(
-          recipients,
-          campaign,
-          campaign.subject,
-          campaign.body,
-          campaign.preheader
-        )
+        recipients
+        |> Enum.with_index()
+        |> Enum.each(fn {recipient, index} ->
+          if index > 0, do: Process.sleep(@send_interval_ms)
+          deliver_recipient(recipient, campaign)
+        end)
 
-        finalize_campaign(campaign)
+        save_campaign_progress(campaign)
 
       _ ->
         :ok
@@ -448,71 +500,6 @@ defmodule ClippsterServer.AdminMessaging do
     Repo.all(from s in EmailSuppression, select: s.email)
   end
 
-  defp retry_failed_recipients_for_campaign(campaign) do
-    if campaign.status == "sending" do
-      {:error, "Campaign is already sending"}
-    else
-      do_retry_failed_recipients_for_campaign(campaign)
-    end
-  end
-
-  defp do_retry_failed_recipients_for_campaign(campaign) do
-    failed_records =
-      Repo.all(
-        from r in EmailCampaignRecipient,
-          where: r.campaign_id == ^campaign.id and r.status == "failed",
-          order_by: [asc: r.id]
-      )
-
-    {retryable_records, invalid_records} =
-      Enum.split_with(failed_records, &EmailAddress.valid?(&1.email))
-
-    Enum.each(invalid_records, fn recipient ->
-      update_recipient!(recipient, %{
-        status: "failed",
-        error: "Invalid recipient email"
-      })
-    end)
-
-    cond do
-      failed_records == [] ->
-        {:error, "No failed recipients to retry"}
-
-      retryable_records == [] ->
-        finalize_campaign(campaign)
-        {:error, "No retryable failed recipients found"}
-
-      true ->
-        {:ok, sending_campaign} =
-          campaign
-          |> EmailCampaign.changeset(%{"status" => "sending"})
-          |> Repo.update()
-
-        retryable_records =
-          Enum.map(retryable_records, fn recipient ->
-            update_recipient!(recipient, %{
-              status: "pending",
-              sent_at: nil,
-              error: nil
-            })
-          end)
-
-        stats =
-          deliver_recipients(
-            retryable_records,
-            sending_campaign,
-            sending_campaign.subject,
-            sending_campaign.body,
-            sending_campaign.preheader
-          )
-
-        case finalize_campaign(sending_campaign) do
-          {:ok, updated_campaign} -> {:ok, updated_campaign, stats}
-          {:error, changeset} -> {:error, changeset}
-        end
-    end
-  end
-
   defp parse_campaign_id(id) when is_integer(id), do: {:ok, id}
 
   defp parse_campaign_id(id) do
@@ -522,26 +509,20 @@ defmodule ClippsterServer.AdminMessaging do
     end
   end
 
-  defp deliver_recipients(recipient_records, campaign, subject, body, preheader) do
-    recipient_records
-    |> Enum.with_index()
-    |> Enum.reduce(%{sent_count: 0, failed_count: 0}, fn {recipient, index}, stats ->
-      if index > 0, do: Process.sleep(@send_interval_ms)
-
-      case deliver_recipient(recipient, campaign, subject, body, preheader) do
-        :ok ->
-          Map.update!(stats, :sent_count, &(&1 + 1))
-
-        {:error, _reason} ->
-          Map.update!(stats, :failed_count, &(&1 + 1))
-      end
-    end)
-  end
-
-  defp deliver_recipient(recipient, campaign, subject, body, preheader) do
+  defp deliver_recipient(recipient, campaign) do
     result =
-      with {:ok, body} <- recipient_body(recipient, campaign, body) do
-        deliver_email(recipient.email, subject, body, preheader, campaign.audience)
+      with true <- EmailAddress.valid?(recipient.email),
+           {:ok, body} <- recipient_body(recipient, campaign, campaign.body) do
+        deliver_email(
+          recipient.email,
+          campaign.subject,
+          body,
+          campaign.preheader,
+          campaign.audience
+        )
+      else
+        false -> {:error, "Invalid recipient email"}
+        error -> error
       end
 
     case result do
@@ -561,7 +542,7 @@ defmodule ClippsterServer.AdminMessaging do
 
         update_recipient!(recipient, %{
           status: "failed",
-          error: inspect(reason)
+          error: if(is_binary(reason), do: reason, else: inspect(reason))
         })
 
         {:error, reason}
@@ -635,21 +616,34 @@ defmodule ClippsterServer.AdminMessaging do
   end
 
   defp create_recipient_records!(campaign, recipients) do
-    Enum.map(recipients, fn recipient ->
-      attrs = %{campaign_id: campaign.id, email: recipient_email(recipient), status: "pending"}
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
-      attrs =
-        if campaign.offer,
-          do:
-            Map.merge(attrs, %{
-              user_id: recipient.user_id,
-              offer_code: SubscriptionOffers.code(campaign.offer)
-            }),
-          else: attrs
+    recipients
+    |> Enum.chunk_every(500)
+    |> Enum.each(fn batch ->
+      rows =
+        Enum.map(batch, fn recipient ->
+          attrs = %{
+            campaign_id: campaign.id,
+            email: recipient_email(recipient),
+            status: "pending"
+          }
 
-      %EmailCampaignRecipient{}
-      |> EmailCampaignRecipient.changeset(attrs)
-      |> Repo.insert!()
+          attrs =
+            if campaign.offer,
+              do:
+                Map.merge(attrs, %{
+                  user_id: recipient.user_id,
+                  offer_code: SubscriptionOffers.code(campaign.offer)
+                }),
+              else: attrs
+
+          changeset = EmailCampaignRecipient.changeset(%EmailCampaignRecipient{}, attrs)
+          unless changeset.valid?, do: Repo.rollback(changeset)
+          Map.merge(changeset.changes, %{status: "pending", inserted_at: now, updated_at: now})
+        end)
+
+      Repo.insert_all(EmailCampaignRecipient, rows)
     end)
   end
 
@@ -659,11 +653,13 @@ defmodule ClippsterServer.AdminMessaging do
     |> Repo.update!()
   end
 
-  defp finalize_campaign(campaign) do
-    %{sent_count: sent_count, failed_count: failed_count} = campaign_delivery_counts(campaign.id)
+  defp save_campaign_progress(campaign) do
+    %{sent_count: sent_count, failed_count: failed_count, pending_count: pending} =
+      campaign_delivery_counts(campaign.id)
 
     status =
       cond do
+        pending > 0 -> "sending"
         failed_count == 0 and sent_count > 0 -> "sent"
         sent_count > 0 -> "partial_failed"
         true -> "failed"
@@ -672,7 +668,7 @@ defmodule ClippsterServer.AdminMessaging do
     campaign
     |> EmailCampaign.changeset(%{
       "status" => status,
-      "sent_at" => DateTime.utc_now() |> DateTime.truncate(:second),
+      "sent_at" => if(pending == 0, do: DateTime.truncate(DateTime.utc_now(), :second)),
       "sent_count" => sent_count,
       "failed_count" => failed_count
     })
@@ -690,6 +686,7 @@ defmodule ClippsterServer.AdminMessaging do
       |> Map.new()
 
     %{
+      pending_count: Map.get(counts, "pending", 0),
       sent_count: Map.get(counts, "sent", 0),
       failed_count: Map.get(counts, "failed", 0)
     }

@@ -7,22 +7,25 @@ defmodule ClippsterServer.AdminMessaging.CampaignWorker do
 
   @impl true
   def init(state) do
-    schedule()
+    schedule(5_000)
     {:ok, state}
   end
 
   @impl true
   def handle_info(:send_campaigns, state) do
-    try do
-      ClippsterServer.AdminMessaging.process_queued_campaigns()
-    rescue
-      error -> Logger.error(Exception.format(:error, error, __STACKTRACE__))
-    after
-      schedule()
-    end
+    delay =
+      try do
+        ClippsterServer.AdminMessaging.process_queued_campaigns()
+      rescue
+        error ->
+          Logger.error(Exception.format(:error, error, __STACKTRACE__))
+          5_000
+      end
+
+    schedule(delay)
 
     {:noreply, state}
   end
 
-  defp schedule, do: Process.send_after(self(), :send_campaigns, 5_000)
+  defp schedule(delay), do: Process.send_after(self(), :send_campaigns, delay)
 end
