@@ -35,6 +35,44 @@ defmodule ClippsterServer.AdminMessagingTest do
   end
 
   describe "preview_campaign/1" do
+    test "reuse intersects the original list with current eligibility and suppression" do
+      admin = insert_admin!()
+      subscriber = insert_admin!()
+      insert_admin!()
+      campaign = insert_campaign!(admin, %{})
+      insert_recipient!(campaign, subscriber.email, "sent")
+      insert_recipient!(campaign, "external@example.com", "sent")
+      attrs = %{"source_campaign_id" => campaign.id, "audience" => "never_subscribed"}
+      assert {:ok, %{sample: [email]}} = AdminMessaging.preview_campaign(attrs)
+      assert email == subscriber.email
+
+      subscriber |> Ecto.Changeset.change(subscription_status: "active") |> Repo.update!()
+      assert {:ok, %{recipient_count: 0}} = AdminMessaging.preview_campaign(attrs)
+
+      assert {:ok, %{recipient_count: 1}} =
+               AdminMessaging.preview_campaign(%{attrs | "audience" => "all_users"})
+
+      {:ok, _} = AdminMessaging.suppress_email(subscriber.email)
+      original = %{attrs | "audience" => "custom"}
+
+      assert {:ok, %{sample: ["external@example.com"], suppressed_count: 1}} =
+               AdminMessaging.preview_campaign(original)
+
+      assert {:error, _} =
+               AdminMessaging.preview_campaign(
+                 Map.put(attrs, "recipient_emails", subscriber.email)
+               )
+
+      assert {:ok, followup, _} =
+               AdminMessaging.send_campaign(
+                 Map.merge(original, %{"subject" => "Follow up", "body" => "<p>Hello</p>"}),
+                 admin.id
+               )
+
+      assert [%{email: "external@example.com"}] =
+               Repo.preload(followup, :recipients).recipients
+    end
+
     test "deduplicates waitlist emails and excludes suppressed recipients" do
       insert_waitlist!("Alpha@example.com")
       insert_waitlist!("alpha@example.com")

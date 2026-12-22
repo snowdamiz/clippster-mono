@@ -4,7 +4,7 @@ import { importEmailCopy } from '../../../../packages/email-composer/src/importC
 import { clipboardText, renderMessage } from '../../../../packages/email-composer/src/formatting';
 import { mountEmailComposer } from '../../../../packages/email-composer/src/composer';
 import { DEFAULT_EMAIL, renderBody } from '../../../../packages/email-composer/src/template';
-import { mountAudiencePicker, selectedRecipients } from '../../../../packages/email-composer/src/audiencePicker';
+import { mountAudiencePicker, recipientPayload, selectedRecipients } from '../../../../packages/email-composer/src/audiencePicker';
 import { styleEmailPreview } from '../../../../packages/email-composer/src/preview';
 
 const copy = `**Subject: Meet Clippster. Fewer apps. More content.**
@@ -66,6 +66,20 @@ describe('pasted email copy', () => {
     copy.dispatchEvent(new Event('input', { bubbles: true }));
     expect(changed.mock.lastCall![1]).toBe(false);
     composer.destroy();
+  });
+
+  it('keeps pasted extras out of reused audiences and restores them after clearing', () => {
+    const host = document.createElement('div');
+    const picker = mountAudiencePicker(host, vi.fn(), vi.fn());
+    const props = { recipients: [], selected: null, emails: 'extra@example.com', winback: false };
+    const label = host.querySelector('textarea')!.parentElement!;
+    picker.update({ ...props, reuse: true });
+    expect(label.style.display).toBe('none');
+    expect(recipientPayload(42, props.emails)).toEqual({ source_campaign_id: 42 });
+    picker.update(props);
+    expect(label.style.display).toBe('');
+    expect(recipientPayload(undefined, props.emails)).toEqual({ recipient_emails: props.emails });
+    picker.destroy();
   });
 
   it('pages the recipient list, shows subscription history, and selects individuals', () => {

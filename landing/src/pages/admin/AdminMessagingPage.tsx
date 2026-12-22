@@ -7,7 +7,7 @@ import { EmailTemplateEditor } from '@/components/admin/EmailTemplateEditor'
 import { DEFAULT_EMAIL, insertOffer, renderEmail } from '../../../../packages/email-composer/src/template'
 import { isOfferAudience, offerAudiences, offerDefaults, previewOffer, validOffer, type OfferPlanPrice, type OfferRecipient, type OfferReport, type OfferSettings } from '../../../../packages/email-composer/src/subscriptionOffer'
 import { mountOfferSettings, renderOfferReport, renderRecipientReview } from '../../../../packages/email-composer/src/offerSettings'
-import { mountAudiencePicker, selectedRecipients as filterRecipients } from '../../../../packages/email-composer/src/audiencePicker'
+import { originalAudience, recipientPayload, mountAudiencePicker, selectedRecipients as filterRecipients } from '../../../../packages/email-composer/src/audiencePicker'
 import { styleEmailPreview } from '../../../../packages/email-composer/src/preview'
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -88,6 +88,8 @@ export function AdminMessagingPage() {
   const [contentValid, setContentValid] = useState(true)
   const [sending, setSending] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
+  const [source, setSource] = useState<Campaign | null>(null)
+  const audiences = source ? [...AUDIENCE_OPTIONS, { ...originalAudience, icon: Users }] : AUDIENCE_OPTIONS
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
   const [loadingHistory, setLoadingHistory] = useState(false)
   const [retryingCampaignId, setRetryingCampaignId] = useState<number | null>(null)
@@ -153,7 +155,7 @@ export function AdminMessagingPage() {
     setLoadingPreview(true)
     setPreviewError('')
     try {
-      const payload = { audience: form.audience, recipient_emails: form.recipientEmails }
+      const payload = { audience: form.audience, ...recipientPayload(source?.id, form.recipientEmails) }
       const res = await api.post<RecipientPreview & { success: boolean; error?: string }>(
         '/admin/messaging/preview',
         payload
@@ -176,7 +178,7 @@ export function AdminMessagingPage() {
     } finally {
       if (request === previewRequest.current) setLoadingPreview(false)
     }
-  }, [form.audience, form.recipientEmails])
+  }, [form.audience, form.recipientEmails, source])
 
   useEffect(() => {
     previewRequest.current++
@@ -193,15 +195,17 @@ export function AdminMessagingPage() {
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
-  function selectAudience(audience: string) {
-    if (audience === form.audience) return
+  function selectAudience(audience: string, campaign = source) {
+    if (audience === form.audience && campaign === source) return
+    setSource(campaign)
+    if (campaign !== source) audienceHost.current?.parentElement?.scrollIntoView({ block: 'start' })
     previewRequest.current++
     setLoadingPreview(true)
     setSelectedEmails(null)
     setRecipientPreview({ requested_count: 0, recipient_count: 0, suppressed_count: 0, sample: [] })
     setForm(prev => ({
       ...prev,
-      ...(isOfferAudience(audience) ? offerDefaults(audience) : isOfferAudience(prev.audience) ? DEFAULT_EMAIL : {}),
+      ...(audience === prev.audience ? {} : isOfferAudience(audience) ? offerDefaults(audience) : isOfferAudience(prev.audience) ? DEFAULT_EMAIL : {}),
       audience
     }))
     setContentValid(true)
@@ -228,8 +232,8 @@ export function AdminMessagingPage() {
     return () => { picker.destroy(); audiencePicker.current = null }
   }, [])
   useEffect(() => {
-    audiencePicker.current?.update({ recipients: offerRecipients, selected: selectedEmails, emails: form.recipientEmails, winback: form.audience === 'win_back' })
-  }, [offerRecipients, selectedEmails, form.recipientEmails, form.audience])
+    audiencePicker.current?.update({ reuse: !!source, recipients: offerRecipients, selected: selectedEmails, emails: form.recipientEmails, winback: form.audience === 'win_back' })
+  }, [offerRecipients, selectedEmails, form.recipientEmails, form.audience, source])
 
   async function openOfferReport(id: number) {
     setReport({ id })
@@ -254,19 +258,20 @@ export function AdminMessagingPage() {
         body: form.body,
         audience: form.audience
       }
-      payload.recipient_emails = form.recipientEmails
-      payload.selected_emails = selectedEmails
+      const selection = source ? selectedRecipients.map(row => row.email) : selectedEmails
+      Object.assign(payload, recipientPayload(source?.id, form.recipientEmails), { selected_emails: selection })
       if (offerActive) {
         payload.offer = form.offer
       }
       const res = await api.post<{ success: boolean; error?: string; message?: string }>('/admin/messaging/send', payload)
       if (res.success === false) throw new Error(res.error || 'Failed to send campaign')
       setSelectedEmails(null)
+      setSource(null)
       setForm(defaultForm())
       if (offerActive && res.message) window.alert(res.message)
       setContentValid(true)
       await fetchHistory()
-      await fetchPreview()
+      if (!source && form.audience === 'waitlist' && !form.recipientEmails) await fetchPreview()
     } catch (err) {
       window.alert(err instanceof Error ? err.message : 'Failed to send campaign')
     } finally {
@@ -355,9 +360,13 @@ export function AdminMessagingPage() {
             {/* Top row: audience + subject */}
             <div className="admin-msg__top-row">
               <div className="admin-msg__field">
+                {source && <div className="admin-msg__audience-meta">
+                  Filtering recipients from “{source.subject}” by the selected audience
+                  <button type="button" className="admin-msg__retry-btn" onClick={() => selectAudience(form.audience === 'custom' ? 'all_users' : form.audience, null)}>Clear filter</button>
+                </div>}
                 <label className="admin-msg__label">Audience</label>
                 <div className="admin-msg__audience-grid">
-                  {AUDIENCE_OPTIONS.map((opt) => (
+                  {audiences.map((opt) => (
                     <button
                       key={opt.value}
                       className={`admin-msg__audience-btn${form.audience === opt.value ? ' admin-msg__audience-btn--active' : ''}`}
@@ -496,6 +505,7 @@ export function AdminMessagingPage() {
                       </td>
                       <td className="admin-msg__td admin-msg__td--muted">{formatDate(campaign.sent_at)}</td>
                       <td className="admin-msg__td">
+                        <button type="button" className="admin-msg__retry-btn" onClick={() => selectAudience(form.audience, campaign)}>Reuse recipients</button>
                         {campaign.failed_count > 0 && campaign.status !== 'sending' && (
                           <button
                             className="admin-msg__retry-btn"

@@ -22,6 +22,10 @@
       <SectionCard title="Compose email" description="Preview, test and send a styled campaign" :icon="Send" flush>
         <div class="flex flex-col gap-4 px-4 py-4">
           <!-- Audience -->
+          <div v-if="source" class="flex items-center gap-2 text-sm">
+            <span class="truncate">Filtering recipients from “{{ source.subject }}” by the selected audience</span>
+            <Button variant="ghost" @click="changeSource(null)">Clear filter</Button>
+          </div>
           <Field label="Audience">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
               <div class="max-w-full overflow-x-auto">
@@ -128,10 +132,10 @@
           </template>
           <template #actions="{ row: campaign }">
             <AdminRowActions
-              v-if="campaign.offer || (campaign.failed_count > 0 && campaign.status !== 'sending')"
               :label="`Actions for ${campaign.subject}`"
               :loading="retryingCampaignId === campaign.id"
             >
+              <AdminActionItem :icon="Users" @select="changeSource(campaign)">Reuse recipients</AdminActionItem>
               <AdminActionItem v-if="campaign.offer" :icon="Mail" @select="openOfferReport(campaign.id)">
                 View redemptions
               </AdminActionItem>
@@ -202,7 +206,7 @@
   import { DEFAULT_EMAIL, insertOffer, renderEmail } from '../../../../packages/email-composer/src/template';
   import { isOfferAudience, offerAudiences, offerDefaults, previewOffer, validOffer, type OfferPlanPrice, type OfferRecipient, type OfferReport } from '../../../../packages/email-composer/src/subscriptionOffer';
   import { mountOfferSettings, renderOfferReport, renderRecipientReview } from '../../../../packages/email-composer/src/offerSettings';
-  import { mountAudiencePicker, selectedRecipients as filterRecipients } from '../../../../packages/email-composer/src/audiencePicker';
+  import { originalAudience, recipientPayload, mountAudiencePicker, selectedRecipients as filterRecipients } from '../../../../packages/email-composer/src/audiencePicker';
   import { styleEmailPreview } from '../../../../packages/email-composer/src/preview';
   import { SectionCard } from '@/components/ui/section-card';
   import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
@@ -257,14 +261,21 @@
     ...offerAudiences.map(option => ({ ...option, icon: Users })),
   ];
 
-  const audienceSegments: SegmentedOption<string>[] = audienceOptions.map((option) => ({
-    value: option.value,
-    label: option.label,
-    icon: option.icon,
-  }));
+  type Source = { id: number; subject: string };
+  const source = ref<Source | null>(null);
+  const audienceSegments = computed<SegmentedOption<string>[]>(() =>
+    source.value ? [...audienceOptions, { ...originalAudience, icon: Users }] : audienceOptions
+  );
+
+  function changeSource(campaign: Source | null) {
+    if (!campaign && form.value.audience === 'custom') form.value.audience = 'all_users';
+    selectedEmails.value = null;
+    source.value = campaign;
+    audienceHost.value?.parentElement?.scrollIntoView({ block: 'start' });
+  }
 
   const audienceDescription = computed(
-    () => audienceOptions.find((option) => option.value === form.value.audience)?.desc ?? ''
+    () => audienceSegments.value.find((option) => option.value === form.value.audience)?.desc ?? ''
   );
 
   const historyColumns: DataTableColumn[] = [
@@ -340,13 +351,15 @@
         body: form.value.body,
         audience: form.value.audience,
       };
-      Object.assign(payload, recipientPayload(), { selected_emails: selectedEmails.value });
+      const selection = source.value ? selectedRecipients.value.map(row => row.email) : selectedEmails.value;
+      Object.assign(payload, currentRecipients(), { selected_emails: selection });
       if (offerActive.value) {
         payload.offer = form.value.offer;
       }
       const res = await api.post('/admin/messaging/send', payload);
       success(res.data.message ?? 'Campaign sent successfully');
       selectedEmails.value = null;
+      source.value = null;
       form.value = defaultForm();
       contentValid.value = true;
       await fetchHistory();
@@ -400,8 +413,8 @@
     }
   }
 
-  function recipientPayload(): Record<string, string> {
-    return { recipient_emails: form.value.recipientEmails };
+  function currentRecipients() {
+    return recipientPayload(source.value?.id, form.value.recipientEmails);
   }
 
   async function fetchPreview() {
@@ -409,8 +422,7 @@
     loadingPreview.value = true;
     previewError.value = '';
     try {
-      const payload: Record<string, string> = { audience: form.value.audience };
-      Object.assign(payload, recipientPayload());
+      const payload = { audience: form.value.audience, ...currentRecipients() };
       const res = await api.post('/admin/messaging/preview', payload);
       if (request !== previewRequest) return;
       offerRecipients.value = res.data.recipients ?? [];
@@ -478,7 +490,7 @@
   watch(audienceHost, (host, _, cleanup) => {
     if (!host) return;
     const picker = mountAudiencePicker(host, emails => { selectedEmails.value = emails; }, emails => { form.value.recipientEmails = emails; });
-    const stop = watch(() => ({ recipients: offerRecipients.value, selected: selectedEmails.value, emails: form.value.recipientEmails, winback: form.value.audience === 'win_back' }), props => picker.update(props), { immediate: true });
+    const stop = watch(() => ({ reuse: !!source.value, recipients: offerRecipients.value, selected: selectedEmails.value, emails: form.value.recipientEmails, winback: form.value.audience === 'win_back' }), props => picker.update(props), { immediate: true });
     cleanup(() => { stop(); picker.destroy(); });
   });
 
@@ -493,8 +505,9 @@
   });
 
   watch(
-    () => [form.value.audience, form.value.recipientEmails],
+    () => [form.value.audience, form.value.recipientEmails, source.value],
     (_, __, cleanup) => {
+      offerRecipients.value = [];
       ++previewRequest;
       loadingPreview.value = true;
       const timer = setTimeout(() => void fetchPreview(), 350);
