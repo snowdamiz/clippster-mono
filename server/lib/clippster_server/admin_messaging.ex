@@ -359,17 +359,28 @@ defmodule ClippsterServer.AdminMessaging do
 
   defp validate_deliverable_recipients(_deliverable, _suppressed), do: :ok
 
+  defp resolve_campaign_recipients(audience, %{"source_campaign_id" => id} = attrs) do
+    with true <- is_integer(id) and id > 0 and input(attrs, "recipient_emails") == "",
+         :ok <- validate_selection(attrs["selected_emails"]),
+         [_ | _] = emails <-
+           Repo.all(
+             from r in EmailCampaignRecipient, where: r.campaign_id == ^id, select: r.email
+           )
+           |> normalize_recipient_emails(),
+         {:ok, rows} <- reused_audience(audience, attrs, emails) do
+      {:ok, select_recipients(rows, attrs["selected_emails"])}
+    else
+      false -> {:error, "Invalid campaign recipient source"}
+      [] -> {:error, "No saved recipients for this campaign"}
+      {:error, _} = error -> error
+    end
+  end
+
   defp resolve_campaign_recipients(audience, attrs) do
     with {:ok, base} <- audience_recipients(audience, attrs),
          {:ok, additional} <- pasted_recipients(input(attrs, "recipient_emails")),
          :ok <- validate_selection(attrs["selected_emails"]) do
-      selected =
-        if is_list(attrs["selected_emails"]), do: MapSet.new(attrs["selected_emails"]), else: nil
-
-      base =
-        if selected,
-          do: Enum.filter(base, &MapSet.member?(selected, recipient_email(&1))),
-          else: base
+      base = select_recipients(base, attrs["selected_emails"])
 
       users =
         Repo.all(from u in User, where: u.email in ^additional)
@@ -391,6 +402,23 @@ defmodule ClippsterServer.AdminMessaging do
 
       {:ok, Enum.uniq_by(recipients ++ additional, &recipient_email/1)}
     end
+  end
+
+  defp reused_audience("custom", _, emails) do
+    {:ok, Enum.map(emails, &%{email: &1, name: nil, user_id: nil})}
+  end
+
+  defp reused_audience(audience, attrs, emails) do
+    with {:ok, rows} <- audience_recipients(audience, attrs) do
+      {:ok, select_recipients(rows, emails)}
+    end
+  end
+
+  defp select_recipients(rows, nil), do: rows
+
+  defp select_recipients(rows, emails) do
+    selected = MapSet.new(emails)
+    Enum.filter(rows, &MapSet.member?(selected, recipient_email(&1)))
   end
 
   defp validate_selection(nil), do: :ok

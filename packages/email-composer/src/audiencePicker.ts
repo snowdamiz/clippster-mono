@@ -2,6 +2,12 @@ import { escapeHtml } from './template'
 import type { OfferRecipient } from './subscriptionOffer'
 import './audiencePicker.css'
 
+export const originalAudience = { value: 'custom', label: 'Original list', desc: 'All saved addresses' }
+
+export function recipientPayload(sourceId: number | undefined, emails: string) {
+  return sourceId === undefined ? { recipient_emails: emails } : { source_campaign_id: sourceId }
+}
+
 export function selectedRecipients(rows: OfferRecipient[], emails: string[] | null) {
   if (emails === null) return rows
   const selected = new Set(emails)
@@ -40,7 +46,7 @@ export function mountAudiencePicker(
             : 'Date unavailable'
           return `<label class="campaign-audience-person"><input type="checkbox" data-email="${escapeHtml(row.email)}" ${row.pasted || selected === null || selected.includes(row.email) ? 'checked' : ''} ${row.pasted ? 'disabled' : ''}><span><strong>${escapeHtml(row.name || row.email)}</strong>${row.name ? `<small>${escapeHtml(row.email)}</small>` : ''}${row.pasted ? '<small>Also in pasted addresses · remove below to exclude</small>' : ''}</span>${winback ? `<span class="campaign-audience-history"><strong>${escapeHtml(row.previous_plan || 'Previous plan unavailable')}</strong><small>${escapeHtml(row.subscription_status || 'Ended')} · ${escapeHtml(ended)}</small></span>` : ''}</label>`
         })
-        .join('') || '<p>No matching recipients. You can still add email addresses below.</p>'
+        .join('') || '<p>No matching recipients.</p>'
     get('page').textContent =
       `${matches.length ? page * 50 + 1 : 0}–${Math.min((page + 1) * 50, matches.length)} of ${matches.length}`
     get<HTMLButtonElement>('prev').disabled = page === 0
@@ -105,8 +111,11 @@ export function mountAudiencePicker(
       recipients: OfferRecipient[]
       selected: string[] | null
       emails: string
+      reuse?: boolean
       winback: boolean
     }) {
+      emails.parentElement!.style.display = next.reuse ? 'none' : ''
+      get('email-status').hidden = !!next.reuse
       rows = next.recipients
       selected = next.selected
       winback = next.winback
