@@ -17,6 +17,23 @@ export class MediaManager {
 	private processingAssets = new Set<string>();
 	private hydrationPromises = new Map<string, Promise<MediaAsset>>();
 	private hydrationAccess = new Map<string, number>();
+	private hydrationGroups = new Set<Set<string>>();
+
+	/** Pin a batch until its timeline edit commits, including during eviction. */
+	async withHydratedAssets(ids: Set<string>, signal: AbortSignal, commit: () => void) {
+		this.hydrationGroups.add(ids);
+		try {
+			for (const id of ids) {
+				signal.throwIfAborted();
+				if (!await this.ensureAssetHydrated(id)) throw new Error("Source media unavailable");
+			}
+			signal.throwIfAborted();
+			commit();
+		} finally {
+			this.hydrationGroups.delete(ids);
+			this.evictUnusedHydratedAssets();
+		}
+	}
 	private listeners = new Set<() => void>();
 
 	constructor(private editor: EditorCore) {}
@@ -276,7 +293,13 @@ export class MediaManager {
 
 	private evictUnusedHydratedAssets(): void {
 		const referenced = new Set<string>();
+		for (const group of this.hydrationGroups) {
+			for (const id of group) referenced.add(id);
+		}
 		for (const track of this.editor.timeline.getTracks()) {
+			if (track.type === "video") {
+				for (const angle of track.multicam?.angles ?? []) referenced.add(angle.id);
+			}
 			for (const element of track.elements) {
 				if (hasMediaId(element)) referenced.add(element.mediaId);
 			}
@@ -284,6 +307,7 @@ export class MediaManager {
 		const candidates = this.assets
 			.filter((asset) =>
 				!referenced.has(asset.id) &&
+				!!asset.filePath &&
 				asset.isHydrated !== false &&
 				asset.file.size > 0,
 			)

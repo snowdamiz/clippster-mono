@@ -263,7 +263,7 @@
 
   type Source = { id: number; subject: string };
   const source = ref<Source | null>(null);
-  const audienceSegments = computed<SegmentedOption<string>[]>(() =>
+  const audienceSegments = computed<(SegmentedOption<string> & { desc: string })[]>(() =>
     source.value ? [...audienceOptions, { ...originalAudience, icon: Users }] : audienceOptions
   );
 
