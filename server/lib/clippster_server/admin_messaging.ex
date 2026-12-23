@@ -113,7 +113,7 @@ defmodule ClippsterServer.AdminMessaging do
           else: body
 
       case deliver_email(recipient, subject, body, preheader, audience) do
-        :ok -> {:ok, recipient}
+        {:ok, _} -> {:ok, recipient}
         {:error, reason} -> {:error, reason}
       end
     end
@@ -200,10 +200,10 @@ defmodule ClippsterServer.AdminMessaging do
 
   def campaign_report(id) do
     with {:ok, id} <- parse_campaign_id(id),
-         %EmailCampaign{offer: offer} when not is_nil(offer) <- Repo.get(EmailCampaign, id) do
-      {:ok, SubscriptionOffers.report(id)}
+         %EmailCampaign{} <- Repo.get(EmailCampaign, id) do
+      {:ok, ClippsterServer.AdminMessaging.Analytics.report(id)}
     else
-      _ -> {:error, "Offer campaign not found"}
+      _ -> {:error, "Campaign not found"}
     end
   end
 
@@ -554,8 +554,9 @@ defmodule ClippsterServer.AdminMessaging do
       end
 
     case result do
-      :ok ->
+      {:ok, resend_id} ->
         update_recipient!(recipient, %{
+          resend_id: resend_id,
           status: "sent",
           sent_at: DateTime.utc_now() |> DateTime.truncate(:second),
           error: nil
@@ -607,8 +608,11 @@ defmodule ClippsterServer.AdminMessaging do
       end
 
     case result do
+      {:ok, %{id: id}} when is_binary(id) ->
+        {:ok, id}
+
       {:ok, _} ->
-        :ok
+        {:ok, nil}
 
       {:error, reason} ->
         case retry_delay_ms(reason, attempt) do

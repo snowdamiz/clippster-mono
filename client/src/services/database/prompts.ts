@@ -1,4 +1,4 @@
-import { defaultPromptContent, gamingPromptContent, gamblingPromptContent, breakingNewsPromptContent, irlPromptContent, musicPromptContent } from '@clippster/shared-types';
+import { SYSTEM_DETECTION_PROMPTS } from '@clippster/shared-types';
 import { getDatabase, timestamp, generateId, getCurrentUserId } from './core';
 import type { Prompt } from './types';
 
@@ -74,136 +74,21 @@ export async function deletePrompt(id: string): Promise<void> {
   await db.execute('DELETE FROM prompts WHERE id = ?', [id]);
 }
 
-// Seed default prompt
-export async function seedDefaultPrompt(): Promise<void> {
+// Refresh built-ins in place so saved preset references and user prompts survive updates.
+export async function seedDetectionPrompts(): Promise<void> {
   const db = await getDatabase();
-
-  // Delete existing default prompt to force update
-  await db.execute('DELETE FROM prompts WHERE name = ? AND user_id IS NULL', [
-    'Default Clip Detector',
-  ]);
-
-  // Create the default prompt with user_id = NULL (system-wide, visible to all users)
-
-
-  const id = generateId();
   const now = timestamp();
 
-  try {
-    // Insert directly with user_id = NULL to make it a system-wide prompt
+  for (const { name, content } of SYSTEM_DETECTION_PROMPTS) {
     await db.execute(
-      'INSERT INTO prompts (id, name, content, user_id, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?)',
-      [id, 'Default Clip Detector', defaultPromptContent, now, now]
+      'UPDATE prompts SET content = ?, updated_at = ? WHERE name = ? AND user_id IS NULL AND content IS NOT ?',
+      [content, now, name, content]
     );
-  } catch (error) {
-    throw error;
-  }
-}
-
-// Seed Gaming Stream Clip Detector prompt
-export async function seedGamingPrompt(): Promise<void> {
-  const db = await getDatabase();
-
-  // Delete existing gaming prompt to force update
-  await db.execute('DELETE FROM prompts WHERE name = ? AND user_id IS NULL', [
-    'Gaming Stream Clip Detector',
-  ]);
-
-
-
-  const id = generateId();
-  const now = timestamp();
-
-  try {
     await db.execute(
-      'INSERT INTO prompts (id, name, content, user_id, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?)',
-      [id, 'Gaming Stream Clip Detector', gamingPromptContent, now, now]
+      `INSERT INTO prompts (id, name, content, user_id, created_at, updated_at)
+       SELECT ?, ?, ?, NULL, ?, ?
+       WHERE NOT EXISTS (SELECT 1 FROM prompts WHERE name = ? AND user_id IS NULL)`,
+      [generateId(), name, content, now, now, name]
     );
-  } catch (error) {
-    throw error;
   }
-}
-
-// Seed Gambling Stream Clip Detector prompt
-export async function seedGamblingPrompt(): Promise<void> {
-  const db = await getDatabase();
-
-  // Delete existing gambling prompt to force update
-  await db.execute('DELETE FROM prompts WHERE name = ? AND user_id IS NULL', [
-    'Gambling Stream Clip Detector',
-  ]);
-
-
-
-  const id = generateId();
-  const now = timestamp();
-
-  try {
-    await db.execute(
-      'INSERT INTO prompts (id, name, content, user_id, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?)',
-      [id, 'Gambling Stream Clip Detector', gamblingPromptContent, now, now]
-    );
-  } catch (error) {
-    throw error;
-  }
-}
-
-// Seed Breaking News & Trending Viral prompt
-export async function seedBreakingNewsPrompt(): Promise<void> {
-  const db = await getDatabase();
-
-  // Delete existing breaking news prompt to force update
-  await db.execute('DELETE FROM prompts WHERE name = ? AND user_id IS NULL', [
-    'Breaking News & Trending Viral',
-  ]);
-
-
-
-  const id = generateId();
-  const now = timestamp();
-
-  try {
-    await db.execute(
-      'INSERT INTO prompts (id, name, content, user_id, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?)',
-      [id, 'Breaking News & Trending Viral', breakingNewsPromptContent, now, now]
-    );
-  } catch (error) {
-    throw error;
-  }
-}
-
-// Seed IRL / Just Chatting prompt
-export async function seedIrlPrompt(): Promise<void> {
-  const db = await getDatabase();
-  await db.execute('DELETE FROM prompts WHERE name = ? AND user_id IS NULL', [
-    'IRL & Just Chatting Clip Detector',
-  ]);
-
-
-
-  const id = generateId();
-  const now = timestamp();
-
-  await db.execute(
-    'INSERT INTO prompts (id, name, content, user_id, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?)',
-    [id, 'IRL & Just Chatting Clip Detector', irlPromptContent, now, now]
-  );
-}
-
-// Seed Music / Performance prompt
-export async function seedMusicPrompt(): Promise<void> {
-  const db = await getDatabase();
-  await db.execute('DELETE FROM prompts WHERE name = ? AND user_id IS NULL', [
-    'Music & Performance Clip Detector',
-  ]);
-
-
-
-  const id = generateId();
-  const now = timestamp();
-
-  await db.execute(
-    'INSERT INTO prompts (id, name, content, user_id, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?)',
-    [id, 'Music & Performance Clip Detector', musicPromptContent, now, now]
-  );
 }

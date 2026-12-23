@@ -1,6 +1,6 @@
 import { discountedMonthlyPrice } from '../../shared-types/src/pricingPresentation'
 import { escapeHtml } from './template'
-import { offerPlans, validOffer, type OfferPlanPrice, type OfferRecipient, type OfferReport, type OfferSettings } from './subscriptionOffer'
+import { offerPlans, validOffer, type OfferPlanPrice, type OfferRecipient, type OfferSettings } from './subscriptionOffer'
 import './offerSettings.css'
 
 export interface OfferSettingsProps {
@@ -79,13 +79,4 @@ export function renderRecipientReview(recipients: OfferRecipient[], suppressed: 
     ? `<details><summary>${title} (${users.length})</summary><ul class="subscription-offer-list">${users.map(user => `<li>${escapeHtml(user.email)}</li>`).join('')}</ul></details>`
     : ''
   return render('Recipients', recipients) + render('Suppressed addresses', suppressed)
-}
-
-export function renderOfferReport(report: OfferReport) {
-  const date = (value: string | null) => value ? escapeHtml(new Date(value).toLocaleString()) : '—'
-  return `<p>${report.redeemed_count} of ${report.recipients.length} redeemed</p>
-  <div class="subscription-offer-results"><table>
-    <thead><tr><th scope="col">Recipient</th><th scope="col">Send status</th><th scope="col">Sent at</th><th scope="col">Code</th><th scope="col">Redeemed at</th></tr></thead>
-    <tbody>${report.recipients.map(row => `<tr><td>${escapeHtml(row.email)}</td><td>${escapeHtml(row.status)}${row.error ? `<small>${escapeHtml(row.error)}</small>` : ''}</td><td>${date(row.sent_at)}</td><td>${escapeHtml(row.code ?? '—')}</td><td>${date(row.redeemed_at)}</td></tr>`).join('')}</tbody>
-  </table></div>`
 }

@@ -3926,9 +3926,7 @@ defmodule ClippsterServerWeb.ClipsController do
               "[ClipsController] Analyzing transcript: #{String.slice(transcript, 0, 100)}..."
             )
 
-            # Build prompt for AI using existing system prompt
-            # Use news + trends enriched system prompt for better context awareness
-            system_prompt = SystemPrompt.get_with_full_context()
+            system_prompt = SystemPrompt.realtime(ClippsterServer.News.get_ai_context(10))
 
             # Format pending clip context for AI
             pending_clip_context =
@@ -3965,108 +3963,6 @@ defmodule ClippsterServerWeb.ClipsController do
             reach_context = format_realtime_reach_context(reach_settings)
 
             formatted_transcript = """
-            TASK
-            ====
-            Inside this 30-second window of livestream transcript, find the EXACT start and end of the clip-worthy moment — or return null if no such moment exists in this window. The clip-worthy moment is a SUBSET of the window. It can start anywhere (beginning, middle, or near the end) and end anywhere (mid-window, or still going at the window edge). Pick start_time and end_time from the PER-SEGMENT TIMELINE timestamps, NEVER from the window edges.
-
-            REQUIRED RESPONSE FORMAT
-            ========================
-            Return ONLY this JSON. The response is INVALID and will be rejected if any field below is missing.
-
-            {
-              "context_change": true | false,
-              "clip_state": "open" | "closed" | null,
-              "pending_clip": null  OR  {
-                "title": "<short title>",
-                "description": "<one-sentence description>",
-                "start_time": <number, absolute stream seconds, anchored on first impactful word from PER-SEGMENT TIMELINE>,
-                "end_time": <number, absolute stream seconds, anchored on last impactful word from PER-SEGMENT TIMELINE>,
-                "virality_score": <integer 0-100; must be >= #{virality_threshold} to auto-save>,
-                "detection_reason": "<why this is clip-worthy>",
-                "context_summary": "<brief scene context>",
-                "hook_score": <integer 0-100>,
-                "payoff_score": <integer 0-100>,
-                "emotion_score": <integer 0-100>,
-                "shareability_score": <integer 0-100>,
-                "density_score": <integer 0-100>,
-                "signal_score": <integer 0-100>,
-                "boundary_score": <integer 0-100>
-              }
-            }
-
-            clip_state is MANDATORY:
-            - "open" when pending_clip is non-null AND the clip-worthy moment is still actively continuing at/near the end of this 30s window.
-            - "closed" when pending_clip is non-null AND the clip-worthy moment has ended inside this 30s window. This tells the client to create the clip immediately.
-            - null when pending_clip is null.
-
-            ALL 7 SCORECARD FIELDS (hook_score, payoff_score, emotion_score, shareability_score, density_score, signal_score, boundary_score) ARE MANDATORY whenever pending_clip is non-null. If you cannot supply all 7, return pending_clip: null and clip_state: null. Responses that omit any scorecard field are auto-rejected by the server.
-
-            Scorecard meanings (0-100 each):
-            - hook_score: stop-scroll strength of the first 1-3 seconds
-            - payoff_score: clear resolution, punchline, reveal, escalation, or result
-            - emotion_score: high-arousal emotion (shock, awe, anger, humor, hype, cringe)
-            - shareability_score: would someone send/post this because it is funny, shocking, debatable, or meme-worthy?
-            - density_score: useful/funny/action content vs silence, filler, or waiting
-            - signal_score: live evidence strength from trigger phrase, audio spike, dense speech, etc.
-            - boundary_score: clean start/end with no dead-air intro or trailing silence
-
-            HOW TO PICK start_time / end_time
-            =================================
-            Look at the PER-SEGMENT TIMELINE in the WINDOW DATA below. Each numbered line shows absolute first_word and last_word timestamps for that Whisper segment.
-
-            - start_time = absolute timestamp of the FIRST impactful word of the moment (from the timeline). Up to 0.6s of lead-in is allowed; more is forbidden.
-            - end_time = absolute timestamp of the LAST impactful word of the moment (from the timeline). Up to 1.5s of tail is allowed; more is forbidden.
-            - The window edges (#{transcript_start}s and #{transcript_end}s) are buffer boundaries, NOT clip boundaries. NEVER use them as start_time / end_time unless they happen to coincide with the first or last impactful word of the moment.
-            - If the window is mostly silence/filler with no clear hook word, return pending_clip: null. Do NOT pad with silence to manufacture a clip.
-
-            CONTINUATION RULES (apply only when a PENDING CLIP exists below)
-            ================================================================
-            1. SAME scene continues into this window:
-               - context_change = false
-               - clip_state = "open" only if the same scene is still active at/near the window edge; otherwise clip_state = "closed"
-               - KEEP pending_clip.start_time exactly as it was (do NOT change it)
-               - Set end_time = absolute timestamp of the LAST impactful word in this window's timeline (+ ≤1.5s tail)
-               - DO NOT push end_time to #{transcript_end} unless the last impactful word IS at the window edge. If the last 5+ seconds of the window are silence/filler, end_time MUST stop at the last impactful word.
-
-            2. Topic CHANGED mid-window (old scene ended, NEW scene started in the same window):
-               - context_change = true
-               - Emit a NEW pending_clip for the NEW scene with timeline-anchored start_time AND end_time
-               - clip_state describes the NEW scene: "open" if it continues at/near the window edge, "closed" if it also ended inside this window.
-
-            3. Pending moment ENDED mid-window and nothing new is clip-worthy:
-               - context_change = false
-               - Set pending_clip.end_time to the LAST impactful word of the OLD scene
-               - Set clip_state = "closed" so the client creates the clip immediately. Do NOT wait for another window.
-
-            CLIP LENGTH GUIDANCE
-            ====================
-            - Most viral clips are 30-60 seconds: punchy, immediate payoff. Do NOT pad clips to fill the window.
-            - Extend beyond 90s only when the content REQUIRES the full arc (complete story, sustained rant, dramatic reveal needing buildup).
-            - A tight 13-second clip is correct if the moment is only 13 seconds long. Trust the timeline.
-            - Prefer SHORTER over longer when uncertain.
-
-            WHAT QUALIFIES AS 85+ (CLIP-WORTHY)
-            ====================================
-            - Strong emotional reactions (genuine laughter, shock, anger, crying, hype)
-            - Drama / confrontation / call-outs / hot takes / relationship stuff
-            - Impressive plays (clutch wins, comebacks, skill moments) AND rage / fail moments
-            - Surprising reveals, leaks, weird IRL encounters, unexpected confrontations
-            - Meme-worthy / quotable / "send this in Discord" moments
-
-            NOT CLIP-WORTHY (return null)
-            =============================
-            - Normal conversation with chat (even if topically interesting)
-            - Regular gameplay without standout moments
-            - Mild reactions, generic excitement, mundane IRL activities
-            - Filler content between highlights
-
-            QUALITY GATES (auto-rejected if violated — re-anchor or return null)
-            ====================================================================
-            - Leading silence (start_time → first impactful word) MUST be ≤ 1s
-            - Trailing silence (last impactful word → end_time) MUST be ≤ 2s
-            - CATASTROPHIC FLOORS: if hook_score < 35, OR payoff_score < 35, OR shareability_score < 35 → pending_clip MUST be null
-            - virality_score MUST be ≥ #{virality_threshold} to auto-save. Score honestly; do not inflate weak moments.
-
             WINDOW DATA
             ===========
             #{reach_context}
@@ -4076,123 +3972,13 @@ defmodule ClippsterServerWeb.ClipsController do
 
             #{segment_timeline}
             #{pending_clip_context}
-
-            EXAMPLES (study the timestamps — none of them are window edges)
-            ==============================================================
-
-            Example A — No clip detected (window is filler / no hook):
-            {"context_change": false, "clip_state": null, "pending_clip": null}
-
-            Example B — Moment starts MID-window, still going at window edge:
-            (window 900s-930s; PER-SEGMENT TIMELINE shows first impactful word at 917.4s, last at 929.6s, energy still high)
-            {
-              "context_change": false,
-              "clip_state": "open",
-              "pending_clip": {
-                "title": "Airport Lady Freakout Begins",
-                "description": "Woman starts yelling at airport staff",
-                "start_time": 916.8,
-                "end_time": 930.0,
-                "virality_score": 88,
-                "detection_reason": "Confrontation with volume spikes",
-                "context_summary": "Airport freakout",
-                "hook_score": 88,
-                "payoff_score": 78,
-                "emotion_score": 90,
-                "shareability_score": 86,
-                "density_score": 82,
-                "signal_score": 84,
-                "boundary_score": 88
-              }
-            }
-            // start_time = 916.8 (first_word 917.4 − 0.6s lead-in). end_time = 930.0 because the moment is still going at the window edge. 13.2-second clip — NOT 30 seconds.
-
-            Example C — Continuation; SAME scene continues but ENDS mid-window:
-            (pending clip currently 800s-930s. New window 930s-960s. PER-SEGMENT TIMELINE: same scene continues until 942.5s, then 17s of silence/dead air through window end.)
-            {
-              "context_change": false,
-              "clip_state": "closed",
-              "pending_clip": {
-                "title": "Airport Lady Freakout Begins",
-                "description": "Woman yells at airport staff, security arrives",
-                "start_time": 800,
-                "end_time": 944.0,
-                "virality_score": 90,
-                "detection_reason": "Escalation with security arrival",
-                "context_summary": "Airport freakout",
-                "hook_score": 88,
-                "payoff_score": 86,
-                "emotion_score": 92,
-                "shareability_score": 88,
-                "density_score": 80,
-                "signal_score": 84,
-                "boundary_score": 88
-              }
-            }
-            // KEPT start_time = 800 (original pending). end_time = 944.0 (last impactful word 942.5 + 1.5s tail). NOT 960 — the trailing 17s of silence is excluded. clip_state="closed" means save immediately.
-
-            Example D — Continuation; topic CHANGED mid-window (save old, start new):
-            (pending clip currently 800s-930s. New window 930s-960s. PER-SEGMENT TIMELINE: old scene's last impactful word at 933.2s, then 4s pause, then NEW scene first impactful word at 937.8s, last at 957.1s.)
-            {
-              "context_change": true,
-              "clip_state": "closed",
-              "pending_clip": {
-                "title": "Gambling Hot Streak",
-                "description": "Streamer hits a huge multiplier",
-                "start_time": 937.2,
-                "end_time": 958.4,
-                "virality_score": 86,
-                "detection_reason": "Big win reaction",
-                "context_summary": "Gambling session",
-                "hook_score": 86,
-                "payoff_score": 84,
-                "emotion_score": 88,
-                "shareability_score": 85,
-                "density_score": 82,
-                "signal_score": 80,
-                "boundary_score": 88
-              }
-            }
-            // context_change=true triggers the client to save the OLD pending clip. NEW pending starts at 937.2 (first_word 937.8 − 0.6s) and ends at 958.4 (last_word 957.1 + 1.3s tail). clip_state="closed" means the NEW clip should also save immediately.
-
-            Example E — Last 13 seconds of window are clip-worthy, rest is filler:
-            (window 1200s-1230s; first 17s mundane chat, then PER-SEGMENT TIMELINE shows hook word at 1217.0s, last word at 1229.5s, still going)
-            {
-              "context_change": false,
-              "clip_state": "open",
-              "pending_clip": {
-                "title": "Streamer Spills Tea",
-                "description": "Reveals dating drama",
-                "start_time": 1216.4,
-                "end_time": 1230.0,
-                "virality_score": 87,
-                "detection_reason": "Surprise reveal",
-                "context_summary": "Personal drama",
-                "hook_score": 90,
-                "payoff_score": 80,
-                "emotion_score": 84,
-                "shareability_score": 88,
-                "density_score": 82,
-                "signal_score": 76,
-                "boundary_score": 86
-              }
-            }
-            // 13.6-second clip. start_time = 1216.4 (NOT 1200) skips the 17s of pre-hook filler. end_time = 1230.0 because the moment is still going at the window edge (the next window will extend it).
-
-            HARD RULES (output is rejected if violated)
-            ============================================
-            1. start_time and end_time MUST come from the PER-SEGMENT TIMELINE timestamps. NEVER copy #{transcript_start} or #{transcript_end} unless they happen to coincide with the first/last impactful word of the moment.
-            2. ALL 7 scorecard fields are MANDATORY whenever pending_clip is non-null. If you cannot supply all 7, return pending_clip: null.
-            3. Leading silence ≤ 1s, trailing silence ≤ 2s.
-            4. Continuation: KEEP existing start_time, push end_time only to the LAST impactful word (+ ≤1.5s tail). NEVER set end_time = #{transcript_end} unless that IS the last impactful word.
-            5. If hook_score < 35 OR payoff_score < 35 OR shareability_score < 35: pending_clip MUST be null.
-            6. virality_score must be ≥ #{virality_threshold} for auto-save. Score honestly.
-            7. Old response formats {"clips": [...]} and {"clips": [], "extensions": []} are DEPRECATED and forbidden.
-            8. clip_state MUST be "closed" whenever pending_clip.end_time is more than 3 seconds before #{transcript_end}. clip_state MUST be "open" only when the clip-worthy moment reaches the window edge.
             """
 
-            # Livestream realtime: same pinned OpenRouter model as VOD (`clip_detection_model/0`).
-            case OpenRouterAPI.generate_clips(formatted_transcript, system_prompt, user_prompt) do
+            case OpenRouterAPI.generate_clips(
+                   {:realtime, formatted_transcript},
+                   system_prompt,
+                   user_prompt
+                 ) do
               {:ok, ai_response, _usage} ->
                 # Log the full AI response for debugging
                 Logger.info("[ClipsController] Full AI response: #{inspect(ai_response)}")
@@ -4942,30 +4728,11 @@ defmodule ClippsterServerWeb.ClipsController do
   defp realtime_word_count(_), do: 0
 
   defp format_realtime_reach_context(reach_settings) do
-    note =
-      case reach_settings.tier do
-        :top_tier ->
-          "This is a TOP-TIER VIRAL CREATOR. Their average moments outperform peak moments from unknown streamers — be more willing to flag mid-strength hooks as clip-worthy."
-
-        :famous ->
-          "This is a FAMOUS CREATOR known for viral content. Loyal fanbase amplifies even average moments. Lower the bar slightly for hook strength."
-
-        :established ->
-          "This is an ESTABLISHED CREATOR with a meaningful audience. Solid moments are worth saving."
-
-        :niche ->
-          "Niche creator. Use standard thresholds."
-
-        _ ->
-          "Unknown creator. Use standard thresholds — only save genuinely viral moments."
-      end
-
     """
     STREAMER REACH
     --------------
     Tier: #{reach_settings.tier_label}#{if reach_settings.matched_name, do: " (matched: #{reach_settings.matched_name})", else: ""}
     Auto-save virality threshold for this streamer: #{reach_settings.virality_threshold}
-    Note: #{note}
     """
     |> String.trim()
   end

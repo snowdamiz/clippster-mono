@@ -1,3 +1,4 @@
+import { calculateStats, codeStatus, codeStatuses, filterCodes } from '../../../../packages/email-composer/src/discountCodes'
 import { useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -73,13 +74,6 @@ const userTiers = ['starter', 'creator', 'pro'] as const
 const orgTiers = ['enterprise', 'enterprise_ai', 'addon_5_seats', 'addon_5_seats_ai', 'addon_10_seats', 'addon_10_seats_ai'] as const
 const creditPacks = ['starter', 'creator', 'pro', 'enterprise'] as const
 
-function calculateStats(codes: PromoCode[]) {
-  return {
-    total: codes.length,
-    active: codes.filter((code) => code.is_active).length,
-    redemptions: codes.reduce((sum, code) => sum + code.redemption_count, 0),
-  }
-}
 
 function formatDiscount(promo: PromoCode): string {
   if (promo.promo_type === 'bundle') {
@@ -101,7 +95,7 @@ function formatDuration(promo: PromoCode): string {
 }
 
 function getStatusClass(promo: PromoCode): string {
-  return promo.is_active ? 'admin-promo__status--active' : 'admin-promo__status--inactive'
+  return codeStatus(promo) === 'Active' ? 'admin-promo__status--active' : 'admin-promo__status--inactive'
 }
 
 function getUsageClass(promo: PromoCode): string {
@@ -152,13 +146,12 @@ export function AdminDiscountCodesPage() {
   const [error, setError] = useState('')
 
   const [promoCodes, setPromoCodes] = useState<PromoCode[]>([])
-  const [stats, setStats] = useState({ total: 0, active: 0, redemptions: 0 })
+  const [stats, setStats] = useState(calculateStats([]))
 
   const [filters, setFilters] = useState({
     search: '',
-    is_active: null as boolean | null,
+    status: null as string | null,
     tier: null as string | null,
-    expired: false,
   })
 
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -168,55 +161,16 @@ export function AdminDiscountCodesPage() {
   const [formData, setFormData] = useState<PromoFormData>(initialFormData)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  const filteredPromoCodes = useMemo(() => {
-    let codes = promoCodes
-
-    if (filters.search) {
-      const search = filters.search.toLowerCase()
-      codes = codes.filter(
-        (code) => code.code.toLowerCase().includes(search) || (code.name && code.name.toLowerCase().includes(search)),
-      )
-    }
-
-    if (filters.is_active !== null) {
-      codes = codes.filter((code) => code.is_active === filters.is_active)
-    }
-
-    if (filters.tier) {
-      codes = codes.filter((code) => code.allowed_tiers.includes(filters.tier as string))
-    }
-
-    if (filters.expired) {
-      const now = new Date()
-      codes = codes.filter((code) => {
-        if (!code.redeem_by) return false
-        return new Date(code.redeem_by) < now
-      })
-    }
-
-    return codes
-  }, [filters.expired, filters.is_active, filters.search, filters.tier, promoCodes])
+  const filteredPromoCodes = useMemo(() => filterCodes(promoCodes, filters), [promoCodes, filters])
+  const [limit, setLimit] = useState(100)
+  useEffect(() => setLimit(100), [filteredPromoCodes])
 
   async function fetchPromoCodes() {
     setLoading(true)
     setError('')
 
     try {
-      const apiFilters: { search?: string; is_active?: boolean; tier?: string } = {}
-
-      if (filters.search) {
-        apiFilters.search = filters.search
-      }
-
-      if (filters.is_active !== null) {
-        apiFilters.is_active = filters.is_active
-      }
-
-      if (filters.tier) {
-        apiFilters.tier = filters.tier
-      }
-
-      const promos = await listPromoCodes(apiFilters)
+      const promos = await listPromoCodes()
       setPromoCodes(promos)
       setStats(calculateStats(promos))
     } catch (e) {
@@ -418,7 +372,7 @@ export function AdminDiscountCodesPage() {
             <input
               value={filters.search}
               type="text"
-              placeholder="Search codes..."
+              placeholder="Search codes, campaigns or emails…"
               className="promo-header__search-input"
               onChange={(event) => setFilters((prev) => ({ ...prev, search: event.target.value }))}
             />
@@ -427,17 +381,16 @@ export function AdminDiscountCodesPage() {
           <div className="promo-header__filter">
             <select
               className="promo-header__select"
-              value={filters.is_active === null ? 'all' : filters.is_active ? 'active' : 'inactive'}
+              value={filters.status ?? 'all'}
               onChange={(event) =>
                 setFilters((prev) => ({
                   ...prev,
-                  is_active: event.target.value === 'all' ? null : event.target.value === 'active',
+                  status: event.target.value === 'all' ? null : event.target.value,
                 }))
               }
             >
               <option value="all">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
+              {codeStatuses.map(status => <option key={status}>{status}</option>)}
             </select>
           </div>
 
@@ -497,6 +450,7 @@ export function AdminDiscountCodesPage() {
                 <h3 className="admin-promo__card-label">Total Codes</h3>
               </div>
               <p className="admin-promo__card-value">{stats.total}</p>
+              <small>{stats.unclaimed} unclaimed</small>
             </div>
 
             <div className="admin-promo__card">
@@ -549,12 +503,12 @@ export function AdminDiscountCodesPage() {
                     </tr>
                   </thead>
                   <tbody className="admin-promo__tbody">
-                    {filteredPromoCodes.map((promo) => (
+                    {filteredPromoCodes.slice(0, limit).map((promo) => (
                       <tr key={promo.id} className="admin-promo__row">
                         <td className="admin-promo__td">
                           <div className="admin-promo__code-cell">
                             <code className="admin-promo__code">{promo.code}</code>
-                            {promo.name ? <span className="admin-promo__code-name">{promo.name}</span> : null}
+                            {promo.name ? <span className="admin-promo__code-name">{promo.recipient_email && promo.recipient_email + " · "}{promo.name}</span> : null}
                           </div>
                         </td>
                         <td className="admin-promo__td">
@@ -595,12 +549,12 @@ export function AdminDiscountCodesPage() {
                         </td>
                         <td className="admin-promo__td">
                           <span className={`admin-promo__status ${getStatusClass(promo)}`}>
-                            {promo.is_active ? (
+                            {codeStatus(promo) === 'Active' ? (
                               <CheckCircle className="admin-promo__status-icon" />
                             ) : (
                               <XCircle className="admin-promo__status-icon" />
                             )}
-                            {promo.is_active ? 'Active' : 'Inactive'}
+                            {codeStatus(promo)}
                           </span>
                         </td>
                         <td className="admin-promo__td">
@@ -611,33 +565,36 @@ export function AdminDiscountCodesPage() {
                             <button className="admin-promo__action-btn-small" title="Copy code" onClick={() => void copyCode(promo.code)}>
                               <Copy className="admin-promo__action-btn-icon-small" />
                             </button>
-                            <button className="admin-promo__action-btn-small" title="View details" onClick={() => void viewPromo(promo)}>
-                              <Eye className="admin-promo__action-btn-icon-small" />
-                            </button>
-                            <button className="admin-promo__action-btn-small" title="Edit" onClick={() => editPromo(promo)}>
-                              <Edit className="admin-promo__action-btn-icon-small" />
-                            </button>
-                            <button
-                              className={`admin-promo__action-btn-small ${
-                                promo.is_active
-                                  ? 'admin-promo__action-btn-small--danger'
-                                  : 'admin-promo__action-btn-small--success'
-                              }`}
-                              title={promo.is_active ? 'Deactivate' : 'Activate'}
-                              onClick={() => void togglePromo(promo)}
-                            >
-                              {promo.is_active ? (
-                                <Power className="admin-promo__action-btn-icon-small" />
-                              ) : (
-                                <PowerOff className="admin-promo__action-btn-icon-small" />
-                              )}
-                            </button>
+                            {!promo.unclaimed && <>
+                              <button className="admin-promo__action-btn-small" title="View details" onClick={() => void viewPromo(promo)}>
+                                <Eye className="admin-promo__action-btn-icon-small" />
+                              </button>
+                              <button className="admin-promo__action-btn-small" title="Edit" onClick={() => editPromo(promo)}>
+                                <Edit className="admin-promo__action-btn-icon-small" />
+                              </button>
+                              <button
+                                className={`admin-promo__action-btn-small ${
+                                  promo.is_active
+                                    ? 'admin-promo__action-btn-small--danger'
+                                    : 'admin-promo__action-btn-small--success'
+                                }`}
+                                title={promo.is_active ? 'Deactivate' : 'Activate'}
+                                onClick={() => void togglePromo(promo)}
+                              >
+                                {promo.is_active ? (
+                                  <Power className="admin-promo__action-btn-icon-small" />
+                                ) : (
+                                  <PowerOff className="admin-promo__action-btn-icon-small" />
+                                )}
+                              </button>
+                            </>}
                           </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+                {limit < filteredPromoCodes.length && <button className="promo-header__action-btn" onClick={() => setLimit(limit + 100)}>Show more codes ({limit} of {filteredPromoCodes.length})</button>}
               </div>
             </div>
           ) : (

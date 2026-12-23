@@ -71,17 +71,17 @@ defmodule ClippsterServer.Emails do
 
   defp support_email, do: @default_support_email
 
-  defp transactional_email(to_email) do
-    new()
-    |> to(to_email)
-    |> from({app_name(), support_email()})
-    |> reply_to({app_name() <> " Support", support_email()})
-  end
+  defp transactional_email(to_email), do: addressed_email(to_email, support_email())
 
   defp marketing_email(to_email) do
+    sender = Keyword.get(email_config(), :marketing_from)
+    addressed_email(to_email, if(sender in [nil, ""], do: support_email(), else: sender))
+  end
+
+  defp addressed_email(to_email, sender) do
     new()
     |> to(to_email)
-    |> from({app_name(), support_email()})
+    |> from({app_name(), sender})
     |> reply_to({app_name() <> " Support", support_email()})
   end
 

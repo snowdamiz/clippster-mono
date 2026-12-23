@@ -21,10 +21,7 @@
   import { listMyInvitations, acceptInvitationById, declineInvitation, type OrganizationInvitation } from '@/services/organizationsApi';
   import {
     initDatabase,
-    seedDefaultPrompt,
-    seedGamingPrompt,
-    seedGamblingPrompt,
-    seedBreakingNewsPrompt,
+    seedDetectionPrompts,
     ensureOrganizationAssetColumns,
   } from '@/services/database';
   import { healSchema, healStaleProjectBranding } from '@/services/database/schema-healing';
@@ -554,10 +551,7 @@
         console.log('[App] Database initialized, starting schema healing...');
         await healSchema();
         console.log('[App] Schema healing complete, seeding prompts...');
-        await seedDefaultPrompt();
-        await seedGamingPrompt();
-        await seedGamblingPrompt();
-        await seedBreakingNewsPrompt();
+        await seedDetectionPrompts();
         await ensureOrganizationAssetColumns();
         console.log('[App] Database initialization complete');
       })().catch((error) => {

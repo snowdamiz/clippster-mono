@@ -123,6 +123,7 @@ email_url_base =
 
 config :clippster_server, :email_auth,
   app_name: "Clippster",
+  marketing_from: System.get_env("MARKETING_FROM_EMAIL"),
   verification_url_base: email_url_base
 
 # Instagram API configuration (Instagram Business Login)

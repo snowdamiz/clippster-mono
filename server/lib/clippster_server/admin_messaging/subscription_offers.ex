@@ -5,7 +5,7 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
   alias ClippsterServer.Accounts.User
   alias ClippsterServer.AdminMessaging.{EmailAddress, EmailCampaign, EmailCampaignRecipient}
   alias ClippsterServer.PromoCodes
-  alias ClippsterServer.PromoCodes.{PromoCode, PromoRedemption}
+  alias ClippsterServer.PromoCodes.PromoCode
   alias ClippsterServer.{Repo, Subscriptions}
   alias ClippsterServer.Subscriptions.Subscription
 
@@ -185,29 +185,6 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
     prefix <> "-" <> Base.encode16(:crypto.strong_rand_bytes(10))
   end
 
-  def report(campaign_id) do
-    rows =
-      Repo.all(
-        from r in EmailCampaignRecipient,
-          where: r.campaign_id == ^campaign_id,
-          left_join: p in PromoCode,
-          on: p.campaign_recipient_id == r.id,
-          left_join: d in PromoRedemption,
-          on: d.promo_code_id == p.id and d.user_id == r.user_id and is_nil(d.organization_id),
-          order_by: r.id,
-          select: %{
-            email: r.email,
-            status: r.status,
-            sent_at: r.sent_at,
-            code: coalesce(p.code, r.offer_code),
-            redeemed_at: d.redeemed_at,
-            error: r.error
-          }
-      )
-
-    %{recipients: rows, redeemed_count: Enum.count(rows, & &1.redeemed_at)}
-  end
-
   def issue(%EmailCampaign{} = campaign, %EmailCampaignRecipient{} = recipient) do
     if is_nil(recipient.user_id) do
       with {:ok, _} <- deadline(campaign.offer["redeem_by"]), do: {:ok, recipient.offer_code}
@@ -265,7 +242,7 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
     end
   end
 
-  defp create_code(campaign, recipient, user) do
+  def promo_attrs(campaign, recipient) do
     offer = campaign.offer
     months = offer["months"]
 
@@ -273,7 +250,7 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
       if date = offer["redeem_by"],
         do: DateTime.new!(Date.from_iso8601!(date), ~T[23:59:59], "Etc/UTC")
 
-    attrs = %{
+    %{
       code: recipient.offer_code,
       name: campaign.subject,
       promo_type: "percent",
@@ -286,8 +263,10 @@ defmodule ClippsterServer.AdminMessaging.SubscriptionOffers do
       created_by_admin_id: campaign.sent_by,
       campaign_recipient_id: recipient.id
     }
+  end
 
-    changeset = PromoCode.create_changeset(%PromoCode{}, attrs)
+  defp create_code(campaign, recipient, user) do
+    changeset = PromoCode.create_changeset(%PromoCode{}, promo_attrs(campaign, recipient))
 
     with {:ok, promo} <- Ecto.Changeset.apply_action(changeset, :insert),
          {:ok, customer_id} <- Subscriptions.ensure_stripe_customer(user.id),

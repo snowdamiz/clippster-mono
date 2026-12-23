@@ -223,7 +223,8 @@ defmodule ClippsterServerWeb.Router do
     post("/payments/quote", PaymentController, :get_quote)
     post("/payments/confirm", PaymentController, :confirm_payment)
 
-    # Stripe payment routes (webhook is public, no auth needed)
+    # Public provider webhooks verify signatures against the raw request body.
+    post("/resend/webhook", ResendWebhookController, :create)
     post("/stripe/webhook", StripeController, :webhook)
 
     # Tokend partner webhooks (signature-verified; no user auth)

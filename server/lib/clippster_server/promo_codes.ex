@@ -228,35 +228,73 @@ defmodule ClippsterServer.PromoCodes do
   Filters: is_active (boolean), tier (string), expired (boolean), search (string)
   """
   def list_promo_codes(filters \\ %{}) do
-    query = from(p in PromoCode)
+    counts =
+      from d in PromoRedemption,
+        group_by: d.promo_code_id,
+        select: %{id: d.promo_code_id, total: count(d.id)}
 
-    query =
-      Enum.reduce(filters, query, fn
-        {:is_active, active}, q ->
-          where(q, [p], p.is_active == ^active)
+    # One snapshot prevents a concurrent claim from hiding or duplicating a code.
+    now = DateTime.utc_now()
 
-        {:tier, tier}, q ->
-          where(q, [p], ^tier in p.allowed_tiers)
+    Repo.all(
+      from p in PromoCode,
+        full_join: r in EmailCampaignRecipient,
+        on: r.id == p.campaign_recipient_id,
+        left_join: c in EmailCampaign,
+        on: c.id == r.campaign_id,
+        left_join: d in subquery(counts),
+        on: d.id == p.id,
+        where: not is_nil(p.id) or (not is_nil(r.offer_code) and not is_nil(c.offer)),
+        select:
+          {p, coalesce(d.total, 0),
+           struct(r, [:id, :email, :status, :offer_code, :inserted_at, :updated_at]),
+           struct(c, [:subject, :offer, :sent_by])}
+    )
+    |> Enum.map(fn {promo, total, recipient, campaign} ->
+      unclaimed = is_nil(promo) or is_nil(promo.id)
+      code = if unclaimed, do: pending_code(campaign, recipient), else: promo
 
-        {:expired, expired}, q when expired ->
-          where(q, [p], p.redeem_by < ^DateTime.utc_now())
+      Map.merge(code, %{
+        redemption_count: total,
+        recipient_email: recipient && recipient.email,
+        send_status: recipient && recipient.status,
+        unclaimed: unclaimed
+      })
+    end)
+    |> Enum.filter(fn p ->
+      Enum.all?(filters, fn
+        {:is_active, value} ->
+          to_string(p.is_active) == to_string(value)
 
-        {:expired, expired}, q when not expired ->
-          where(q, [p], is_nil(p.redeem_by) or p.redeem_by >= ^DateTime.utc_now())
+        {:tier, tier} ->
+          tier in (p.allowed_tiers || [])
 
-        {:search, search}, q ->
-          search_pattern = "%#{search}%"
-          where(q, [p], like(p.code, ^search_pattern) or like(p.name, ^search_pattern))
+        {:expired, value} ->
+          to_string(not is_nil(p.redeem_by) and DateTime.before?(p.redeem_by, now)) ==
+            to_string(value)
 
-        _, q ->
-          q
+        {:search, term} ->
+          Enum.any?(
+            [p.code, p.name, p.recipient_email],
+            &String.contains?(String.downcase(&1 || ""), String.downcase(term))
+          )
+
+        _ ->
+          true
       end)
+    end)
+    |> Enum.sort_by(& &1.inserted_at, {:desc, DateTime})
+    |> Repo.preload(:created_by_admin)
+  end
 
-    query
-    |> order_by([p], desc: p.inserted_at)
-    |> preload(:created_by_admin)
-    |> Repo.all()
-    |> Enum.map(&load_redemption_count/1)
+  defp pending_code(campaign, recipient) do
+    struct(PromoCode, SubscriptionOffers.promo_attrs(campaign, recipient))
+    |> Map.merge(%{
+      id: "recipient-#{recipient.id}",
+      inserted_at: recipient.inserted_at,
+      updated_at: recipient.updated_at,
+      is_active: false
+    })
   end
 
   @doc """
