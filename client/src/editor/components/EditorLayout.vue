@@ -9,6 +9,7 @@ import KeyboardShortcutsModal from "./KeyboardShortcutsModal.vue";
 import EditorHeader from "./EditorHeader.vue";
 import Timeline from "./timeline/Timeline.vue";
 import PreviewPanel from "./preview/PreviewPanel.vue";
+import MulticamWorkspace from "../multicam/MulticamWorkspace.vue";
 import AssetsPanel from "./panels/AssetsPanel.vue";
 import PropertiesPanel from "./panels/PropertiesPanel.vue";
 import LayersPanel from "./panels/LayersPanel.vue";
@@ -24,6 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
 	FolderOpen,
+	Grid2X2,
 	Headphones,
 	Type,
 	Smile,
@@ -53,6 +55,7 @@ const { isImageMode } = useImageMode();
 
 const TAB_KEYS = [
 	"media",
+	"multicam",
 	"templates",
 	"brandkit",
 	"aitools",
@@ -77,6 +80,7 @@ const visibleTabs = computed(() => TAB_KEYS.filter((t) => !IMAGE_MODE_ONLY_TABS.
 
 const tabConfig: Record<Tab, { icon: any; label: string }> = {
 	media: { icon: FolderOpen, label: "Media" },
+	multicam: { icon: Grid2X2, label: "Multicam" },
 	templates: { icon: LayoutTemplate, label: "Templates" },
 	brandkit: { icon: Stamp, label: "Brand Kit" },
 	aitools: { icon: Sparkles, label: "AI Tools" },
@@ -278,7 +282,10 @@ onUnmounted(() => {
 			</nav>
 
 			<div class="flex min-w-0 flex-1 flex-col overflow-hidden">
-				<div class="flex min-h-0 flex-1 overflow-hidden">
+				<div v-if="activeTab === 'multicam'" class="flex min-h-0 flex-1 overflow-hidden">
+					<MulticamWorkspace><PreviewPanel /></MulticamWorkspace>
+				</div>
+				<div v-else class="flex min-h-0 flex-1 overflow-hidden">
 					<!-- Left panel: assets -->
 					<div class="w-56 shrink-0 overflow-hidden border-r border-line-subtle bg-panel lg:w-64">
 						<AssetsPanel :active-tab="activeTab" />

@@ -21,6 +21,7 @@ interface BaseTrack {
 }
 
 export interface VideoTrack extends BaseTrack {
+  multicam?: import('../multicam/sequence').Sequence;
   type: 'video';
   elements: (VideoElement | ImageElement)[];
   isMain: boolean;

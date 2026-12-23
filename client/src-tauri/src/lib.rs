@@ -46,6 +46,7 @@ mod video_chunk_extraction;
 mod video_editor_export;
 mod video_server;
 mod waveform;
+mod multicam;
 mod youtube;
 
 // Import items from modules

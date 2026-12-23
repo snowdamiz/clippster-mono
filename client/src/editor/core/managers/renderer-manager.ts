@@ -268,6 +268,7 @@ interface TauriTransitionData {
 }
 
 interface TauriExportConfig {
+	multicam?: boolean;
 	video_sources: TauriVideoSource[];
 	audio_tracks: TauriAudioTrack[];
 	text_overlays: TauriTextOverlay[];
@@ -589,6 +590,7 @@ export class RendererManager {
 				brandingExport,
 			});
 			config.export_id = effectiveExportId;
+			config.multicam = !useSceneFrames && tracks.some(t => t.type === "video" && !!t.multicam);
 			if (scenePattern) {
 				config.scene_frame_pattern = scenePattern;
 				config.scene_frame_count = sceneFrameCount ?? undefined;
@@ -810,7 +812,7 @@ export class RendererManager {
 						position_x: videoEl.transform?.position?.x ?? 0,
 						position_y: videoEl.transform?.position?.y ?? 0,
 						rotation: videoEl.transform?.rotate ?? 0,
-						is_muted: videoEl.muted ?? false,
+						is_muted: track.muted || !!videoEl.muted,
 						volume: videoEl.volume ?? 1,
 						speed: videoEl.speed ?? 1,
 						fade_in: videoEl.fadeIn ?? 0,
@@ -954,7 +956,7 @@ export class RendererManager {
 					end_time: clip.endTime,
 					trim_start: (audioEl.trimStart ?? 0) + clip.sourceOffset,
 					volume: audioEl.volume ?? 1,
-					is_muted: audioEl.muted ?? false,
+					is_muted: track.muted || !!audioEl.muted,
 					speed: audioEl.speed ?? 1,
 					fade_in: audioEl.fadeIn ?? 0,
 					fade_out: audioEl.fadeOut ?? 0,
