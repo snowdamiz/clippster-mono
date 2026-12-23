@@ -1,6 +1,7 @@
 import api from './api';
 
-export interface PromoCode {
+import type { CampaignCode } from '../../../packages/email-composer/src/discountCodes'
+export interface PromoCode extends CampaignCode {
   id: string;
   code: string;
   name: string | null;

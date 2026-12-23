@@ -38,11 +38,6 @@ export interface OfferPlanPrice {
   price_usd: number
 }
 
-export interface OfferReport {
-  redeemed_count: number
-  recipients: { email: string; status: string; sent_at: string | null; code: string | null; redeemed_at: string | null; error: string | null }[]
-}
-
 export const isOfferAudience = (value: string) => offerAudiences.some(audience => audience.value === value)
 
 export function offerDefaults(audience: string) {

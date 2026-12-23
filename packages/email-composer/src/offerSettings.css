@@ -81,3 +81,22 @@
   display: block;
   color: #b9c7d8;
 }
+
+.campaign-report { min-width: 0; font-size: 13px; }
+.campaign-report p { margin: 8px 0; color: #abb8c8; line-height: 1.45; }
+.campaign-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; }
+.campaign-metrics > *, .campaign-controls :is(input,button) {
+  border: 1px solid #303a49; background: #151d27; color: #c6d1df; border-radius: 7px;
+  padding: 9px; font-size: 12px; text-align: left;
+}
+.campaign-report :is(summary,button) { cursor: pointer; }
+.campaign-report button:disabled { opacity: .55; cursor: default; }
+.campaign-report button:is([aria-pressed=true],:hover:not(:disabled)) { border-color: #22d3ee; background: #10333f; }
+.campaign-metrics strong { display: block; color: #f3f8ff; margin-top: 4px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.campaign-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; }
+.campaign-controls input { flex: 1; min-width: 130px; }
+.campaign-report table { min-width: 1040px; table-layout: fixed; font-size: 12px; }
+.campaign-report th { position: sticky; top: 0; background: #1c2530; }
+.campaign-report th:first-child { width: 20%; }
+.campaign-report td { vertical-align: top; }
+.campaign-report small { margin-top: 4px; font-size: 11px; }

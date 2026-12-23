@@ -22,7 +22,8 @@ defmodule ClippsterServer.AI.DetectionContext do
     **DETECTION CONTEXT LAYER:**
     - Prompt category: #{category}
     - Transcript keywords: #{format_keywords(keywords)}
-    - Use the user's prompt as a targeting lens, but still return general viral moments if they score higher than category-specific moments.
+    - Use category and keywords as clues. Follow explicit user targeting restrictions.
+    - News and creator information provide context only. Require a direct event match.
 
     #{streamer_context}
 
@@ -35,7 +36,8 @@ defmodule ClippsterServer.AI.DetectionContext do
     prompt = String.downcase(prompt)
 
     cond do
-      prompt =~ "gambl" or prompt =~ "casino" or prompt =~ "slot" or prompt =~ "bet" ->
+      prompt =~ "gambl" or prompt =~ "casino" or prompt =~ "slot" or
+          prompt =~ ~r/\bbet(s|ting|tor|tors)?\b/ ->
         "gambling"
 
       prompt =~ "gaming" or prompt =~ "gameplay" or prompt =~ "clutch" or prompt =~ "ranked" ->
@@ -57,40 +59,15 @@ defmodule ClippsterServer.AI.DetectionContext do
 
   defp infer_category(_), do: "general"
 
-  defp maybe_news_context("breaking_news", keywords) do
-    """
-    **CURRENT NEWS CONTEXT:**
-    Attach high weight to direct reactions to these current events. The topic/person/event must be named in the clip or strongly implied by the transcript.
+  defp maybe_news_context(category, keywords) do
+    limit =
+      case category do
+        "breaking_news" -> 10
+        kind when kind in ["general", "irl"] -> 6
+        _ -> 4
+      end
 
-    #{News.get_ai_context(10, keywords: keywords, categories: nil)}
-
-    **News boost ceiling:** direct named reaction +15, clear discussion +10, weak/tangential reference +0.
-    """
-    |> String.trim()
-  end
-
-  defp maybe_news_context(category, keywords) when category in ["general", "irl"] do
-    """
-    **CURRENT NEWS CONTEXT:**
-    Use only when transcript keywords overlap a current event. Do not boost generic commentary with no named event/person.
-
-    #{News.get_ai_context(6, keywords: keywords, categories: nil)}
-
-    **News boost ceiling:** direct named reaction +10, clear discussion +6, weak/tangential reference +0.
-    """
-    |> String.trim()
-  end
-
-  defp maybe_news_context(_category, keywords) do
-    """
-    **CURRENT NEWS CONTEXT:**
-    For this category, only use news when the streamer directly names the topic/person/event.
-
-    #{News.get_ai_context(4, keywords: keywords, categories: nil)}
-
-    **News boost ceiling:** direct named overlap +6, otherwise +0.
-    """
-    |> String.trim()
+    "Current news references\n" <> News.get_ai_context(limit, keywords: keywords, categories: nil)
   end
 
   defp extract_keywords(nil), do: []

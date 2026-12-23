@@ -51,10 +51,7 @@
   }
 
   function isDefaultPrompt(prompt: Prompt): boolean {
-    return prompt.name === 'Default Clip Detector' || 
-           prompt.name === 'Gaming Stream Clip Detector' || 
-           prompt.name === 'Gambling Stream Clip Detector' ||
-           prompt.name === 'Breaking News & Trending Viral';
+    return prompt.user_id === null;
   }
 
   async function loadPrompts() {

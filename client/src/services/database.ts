@@ -134,12 +134,7 @@ export {
   getAllPrompts,
   updatePrompt,
   deletePrompt,
-  seedDefaultPrompt,
-  seedGamingPrompt,
-  seedGamblingPrompt,
-  seedBreakingNewsPrompt,
-  seedIrlPrompt,
-  seedMusicPrompt,
+  seedDetectionPrompts,
 } from './database/prompts';
 
 // Re-export transcript functions

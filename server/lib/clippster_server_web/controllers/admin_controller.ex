@@ -934,6 +934,9 @@ defmodule ClippsterServerWeb.AdminController do
       Enum.map(promos, fn promo ->
         %{
           id: promo.id,
+          unclaimed: promo.unclaimed,
+          recipient_email: promo.recipient_email,
+          send_status: promo.send_status,
           code: promo.code,
           name: promo.name,
           promo_type: promo.promo_type || "percent",
@@ -954,8 +957,8 @@ defmodule ClippsterServerWeb.AdminController do
           stripe_promo_code_id: promo.stripe_promo_code_id,
           notes: promo.notes,
           created_by: %{
-            id: promo.created_by_admin.id,
-            wallet_address: promo.created_by_admin.wallet_address
+            id: promo.created_by_admin_id,
+            wallet_address: promo.created_by_admin && promo.created_by_admin.wallet_address
           },
           created_at: promo.inserted_at,
           updated_at: promo.updated_at

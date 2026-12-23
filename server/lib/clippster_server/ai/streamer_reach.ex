@@ -2,8 +2,7 @@ defmodule ClippsterServer.AI.StreamerReach do
   @moduledoc """
   Scores streamer reach for AI clip detection.
 
-  This is a capped context boost only. A famous creator can make a good moment
-  more valuable, but it must never rescue a boring clip.
+  Supplies descriptive creator context and the existing tier-based realtime gates.
   """
 
   @type tier :: :unknown | :niche | :established | :famous | :top_tier
@@ -143,8 +142,6 @@ defmodule ClippsterServer.AI.StreamerReach do
     """
     **STREAMER REACH CONTEXT:**
     - Creator tier: #{reach.label}
-    - Creator Factor boost ceiling: +#{reach.score} points
-    - Rule: use this only to boost genuinely hooky personality/community moments. Never accept a boring clip because the streamer is famous.
     """
     |> String.trim()
   end

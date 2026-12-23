@@ -136,8 +136,8 @@
               :loading="retryingCampaignId === campaign.id"
             >
               <AdminActionItem :icon="Users" @select="changeSource(campaign)">Reuse recipients</AdminActionItem>
-              <AdminActionItem v-if="campaign.offer" :icon="Mail" @select="openOfferReport(campaign.id)">
-                View redemptions
+              <AdminActionItem :icon="Mail" @select="openCampaignReport(campaign.id)">
+                Campaign analytics
               </AdminActionItem>
               <AdminActionItem v-if="campaign.failed_count > 0 && campaign.status !== 'sending'" :icon="RotateCcw" @select="retryFailedCampaign(campaign)">
                 Retry {{ campaign.failed_count }} failed
@@ -178,12 +178,12 @@
         <Button variant="primary" :disabled="!canSend || sending" @click="sendCampaign">Send now</Button>
       </template>
     </Modal>
-    <Modal v-model:open="showOfferReport" title="Offer results" :icon="Mail" size="xl">
+    <Modal v-model:open="showCampaignReport" title="Campaign analytics" :icon="Mail" size="xl">
       <p v-if="reportError">{{ reportError }}</p>
-      <div v-else-if="offerReport" v-html="renderOfferReport(offerReport)" />
+      <div v-else-if="campaignReport" :ref="renderCampaignReport" />
       <p v-else>Loading results…</p>
       <template #footer>
-        <Button variant="secondary" @click="openOfferReport(reportId)">Refresh</Button>
+        <Button variant="secondary" @click="openCampaignReport(reportId)">Refresh</Button>
       </template>
     </Modal>
   </PageLayout>
@@ -204,8 +204,9 @@
   import { AdminActionItem, AdminRowActions, formatStatus, statusVariant } from '@/components/admin/shared';
   import EmailTemplateEditor from '@/components/admin/EmailTemplateEditor.vue';
   import { DEFAULT_EMAIL, insertOffer, renderEmail } from '../../../../packages/email-composer/src/template';
-  import { isOfferAudience, offerAudiences, offerDefaults, previewOffer, validOffer, type OfferPlanPrice, type OfferRecipient, type OfferReport } from '../../../../packages/email-composer/src/subscriptionOffer';
-  import { mountOfferSettings, renderOfferReport, renderRecipientReview } from '../../../../packages/email-composer/src/offerSettings';
+  import { isOfferAudience, offerAudiences, offerDefaults, previewOffer, validOffer, type OfferPlanPrice, type OfferRecipient } from '../../../../packages/email-composer/src/subscriptionOffer';
+  import { mountCampaignReport, type CampaignReport } from '../../../../packages/email-composer/src/campaignReport';
+  import { mountOfferSettings, renderRecipientReview } from '../../../../packages/email-composer/src/offerSettings';
   import { originalAudience, recipientPayload, mountAudiencePicker, selectedRecipients as filterRecipients } from '../../../../packages/email-composer/src/audiencePicker';
   import { styleEmailPreview } from '../../../../packages/email-composer/src/preview';
   import { SectionCard } from '@/components/ui/section-card';
@@ -249,8 +250,8 @@
   const deliverableCount = computed(() => selectedRecipients.value.length);
   const recipientReviewHtml = computed(() => renderRecipientReview(selectedRecipients.value, offerSuppressed.value));
   const offerHost = ref<HTMLElement>();
-  const showOfferReport = ref(false);
-  const offerReport = ref<OfferReport>();
+  const showCampaignReport = ref(false);
+  const campaignReport = ref<CampaignReport>();
   const reportId = ref(0);
   const reportError = ref('');
   let previewRequest = 0;
@@ -315,16 +316,20 @@
 
   const emailPreviewHtml = computed(() => renderEmail(insertOffer(form.value.body, offerBlock.value), form.value.preheader, form.value.audience));
 
-  async function openOfferReport(id: number) {
+  function renderCampaignReport(el: unknown) {
+    if (el instanceof HTMLElement && campaignReport.value) mountCampaignReport(el, campaignReport.value);
+  }
+
+  async function openCampaignReport(id: number) {
     reportId.value = id;
-    offerReport.value = undefined;
+    campaignReport.value = undefined;
     reportError.value = '';
-    showOfferReport.value = true;
+    showCampaignReport.value = true;
     try {
-      const res = await api.get<OfferReport>(`/admin/messaging/campaigns/${id}/recipients`);
-      if (reportId.value === id) offerReport.value = res.data;
+      const res = await api.get<CampaignReport>(`/admin/messaging/campaigns/${id}/recipients`);
+      if (reportId.value === id) campaignReport.value = res.data;
     } catch {
-      if (reportId.value === id) reportError.value = 'Could not load offer results.';
+      if (reportId.value === id) reportError.value = 'Could not load campaign analytics.';
     }
   }
 

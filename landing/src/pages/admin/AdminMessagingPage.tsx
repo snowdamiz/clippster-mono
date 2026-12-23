@@ -5,8 +5,9 @@ import { api } from '@/lib/api'
 import './AdminMessagingPage.css'
 import { EmailTemplateEditor } from '@/components/admin/EmailTemplateEditor'
 import { DEFAULT_EMAIL, insertOffer, renderEmail } from '../../../../packages/email-composer/src/template'
-import { isOfferAudience, offerAudiences, offerDefaults, previewOffer, validOffer, type OfferPlanPrice, type OfferRecipient, type OfferReport, type OfferSettings } from '../../../../packages/email-composer/src/subscriptionOffer'
-import { mountOfferSettings, renderOfferReport, renderRecipientReview } from '../../../../packages/email-composer/src/offerSettings'
+import { isOfferAudience, offerAudiences, offerDefaults, previewOffer, validOffer, type OfferPlanPrice, type OfferRecipient, type OfferSettings } from '../../../../packages/email-composer/src/subscriptionOffer'
+import { mountCampaignReport, type CampaignReport } from '../../../../packages/email-composer/src/campaignReport'
+import { mountOfferSettings, renderRecipientReview } from '../../../../packages/email-composer/src/offerSettings'
 import { originalAudience, recipientPayload, mountAudiencePicker, selectedRecipients as filterRecipients } from '../../../../packages/email-composer/src/audiencePicker'
 import { styleEmailPreview } from '../../../../packages/email-composer/src/preview'
 
@@ -97,7 +98,7 @@ export function AdminMessagingPage() {
   const [loadingPreview, setLoadingPreview] = useState(false)
   const [previewError, setPreviewError] = useState('')
   const [selectedEmails, setSelectedEmails] = useState<string[] | null>(null)
-  const [report, setReport] = useState<{ id: number; data?: OfferReport; error?: string }>()
+  const [report, setReport] = useState<{ id: number; data?: CampaignReport; error?: string }>()
   const audienceHost = useRef<HTMLDivElement>(null)
   const audiencePicker = useRef<ReturnType<typeof mountAudiencePicker>>(null)
   const offerHost = useRef<HTMLDivElement>(null)
@@ -235,13 +236,13 @@ export function AdminMessagingPage() {
     audiencePicker.current?.update({ reuse: !!source, recipients: offerRecipients, selected: selectedEmails, emails: form.recipientEmails, winback: form.audience === 'win_back' })
   }, [offerRecipients, selectedEmails, form.recipientEmails, form.audience, source])
 
-  async function openOfferReport(id: number) {
+  async function openCampaignReport(id: number) {
     setReport({ id })
     try {
-      const data = await api.get<OfferReport & { error?: string }>(`/admin/messaging/campaigns/${id}/recipients`)
+      const data = await api.get<CampaignReport & { error?: string }>(`/admin/messaging/campaigns/${id}/recipients`)
       setReport(current => current?.id === id ? data.error ? { id, error: data.error } : { id, data } : current)
     } catch {
-      setReport(current => current?.id === id ? { id, error: 'Could not load offer results.' } : current)
+      setReport(current => current?.id === id ? { id, error: 'Could not load campaign analytics.' } : current)
     }
   }
 
@@ -498,7 +499,7 @@ export function AdminMessagingPage() {
                         </div>
                       </td>
                       <td className="admin-msg__td">
-                        {campaign.offer && <button className="admin-msg__retry-btn" onClick={() => openOfferReport(campaign.id)}>View redemptions</button>}
+                        <button className="admin-msg__retry-btn" onClick={() => openCampaignReport(campaign.id)}>Campaign analytics</button>
                         <span className={`admin-msg__status admin-msg__status--${campaign.status}`}>
                           {campaign.status}
                         </span>
@@ -586,13 +587,13 @@ export function AdminMessagingPage() {
       )}
       {report && (
         <div className="msg-modal-overlay" onClick={() => setReport(undefined)}>
-          <div className="msg-modal" role="dialog" aria-modal="true" aria-label="Offer results" onClick={event => event.stopPropagation()}>
+          <div className="msg-modal" style={{ maxWidth: 1250 }} role="dialog" aria-modal="true" aria-label="Campaign analytics" onClick={event => event.stopPropagation()}>
             <div className="msg-modal__body">
-              <h3 className="msg-modal__title">Offer results</h3>
-              {report.data ? <div dangerouslySetInnerHTML={{ __html: renderOfferReport(report.data) }} />
+              <h3 className="msg-modal__title">Campaign analytics</h3>
+              {report.data ? <div ref={el => { if (el && report.data) mountCampaignReport(el, report.data) }} />
                 : <p>{report.error ?? 'Loading results…'}</p>}
               <div className="msg-modal__actions">
-                <button className="msg-modal__btn msg-modal__btn--cancel" onClick={() => openOfferReport(report.id)}>Refresh</button>
+                <button className="msg-modal__btn msg-modal__btn--cancel" onClick={() => openCampaignReport(report.id)}>Refresh</button>
                 <button className="msg-modal__btn msg-modal__btn--cancel" onClick={() => setReport(undefined)}>Close</button>
               </div>
             </div>
