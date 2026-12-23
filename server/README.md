@@ -217,6 +217,16 @@ mix test --cover
 - Set up proper logging and monitoring
 - Use reverse proxy (nginx/caddy) for SSL termination
 
+## Campaign analytics
+
+1. Run the production repository migrations before starting the updated campaign worker. Deploy the API and both admin clients together.
+2. In Resend, use a verified marketing domain for campaigns. Set `MARKETING_FROM_EMAIL` to an address on that domain. Leaving it empty uses the existing support sender. Tracking settings apply to the entire sending domain, including any account emails sent from it.
+3. In the domain's Configure tab, enable open and click tracking. Configure a branded tracking domain and verify its DNS record if using one.
+4. Register `https://api.clippster.app/api/resend/webhook` in Resend for `email.delivered`, `email.bounced`, `email.complained`, `email.opened` and `email.clicked`. Set the API runtime secret `RESEND_WEBHOOK_SECRET` to the endpoint signing secret including its `whsec_` prefix. Restart the API. The proxy must preserve the raw body and Svix headers.
+5. Send a real campaign to a controlled inbox. Preview sends have no campaign recipient record. Open and click through, check for HTTP 204 responses in Resend, then refresh **Admin → Messaging → Campaign analytics**. Confirm the intended recipient appears under Opened and Clicked. Replaying the same webhook should leave the counts unchanged.
+
+The report matches personal accounts and positive-value subscriptions or confirmed credit purchases by email for 30 days after each send. Overlapping campaigns can match the same purchase. Recorded value may include renewals and pre-discount plan prices. Use redemptions for direct offer attribution. Earlier sends without saved provider IDs have no webhook history. Opening a tracking pixel does not establish that a person read the email.
+
 ## Related Repositories
 
 - **Frontend**: Tauri + Vue desktop client (located in `../client/`)

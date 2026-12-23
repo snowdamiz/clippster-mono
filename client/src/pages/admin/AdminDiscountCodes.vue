@@ -18,12 +18,12 @@
     <template #toolbar>
       <AdminFilterBar
         v-model:search="filters.search"
-        placeholder="Search codes…"
+        placeholder="Search codes, campaigns or emails…"
         :count="filteredPromoCodes.length"
         count-label="code"
       >
         <div class="w-32">
-          <CustomDropdown v-model="filters.is_active" :options="statusOptions" placeholder="Status" size="sm" />
+          <CustomDropdown v-model="filters.status" :options="statusOptions" placeholder="Status" size="sm" />
         </div>
         <div class="w-28">
           <CustomDropdown v-model="filters.tier" :options="tierOptions" placeholder="Tier" size="sm" />
@@ -32,7 +32,8 @@
     </template>
 
     <div class="flex flex-col gap-4 px-5 py-4">
-      <StatGrid :count="3">
+      <StatGrid :count="4">
+        <StatCard label="Unclaimed" :value="stats.unclaimed" :icon="Tag" :loading="loading && !promoCodes.length" />
         <StatCard label="Total codes" :value="stats.total" :icon="Tag" :loading="loading && !promoCodes.length" />
         <StatCard
           label="Active"
@@ -51,7 +52,7 @@
 
       <DataTable
         :columns="columns"
-        :rows="filteredPromoCodes"
+        :rows="filteredPromoCodes.slice(0, limit)"
         row-key="id"
         :loading="loading"
         clickable
@@ -59,7 +60,7 @@
       >
         <template #cell-code="{ row: promo }">
           <code class="block truncate font-mono text-sm font-medium text-fg">{{ promo.code }}</code>
-          <p v-if="promo.name" class="truncate text-xs text-fg-subtle">{{ promo.name }}</p>
+          <p v-if="promo.name" class="truncate text-xs text-fg-subtle">{{ promo.recipient_email ? promo.recipient_email + " · " : "" }}{{ promo.name }}</p>
         </template>
         <template #cell-discount="{ row: promo }">
           <span class="tabular block truncate font-medium text-fg" :title="formatDiscount(promo)">{{ formatDiscount(promo) }}</span>
@@ -78,20 +79,22 @@
           </span>
         </template>
         <template #cell-status="{ row: promo }">
-          <Badge :variant="promo.is_active ? 'success' : 'neutral'">{{ promo.is_active ? 'Active' : 'Inactive' }}</Badge>
+          <Badge :variant="codeStatus(promo) === 'Active' ? 'success' : 'neutral'">{{ codeStatus(promo) }}</Badge>
         </template>
         <template #cell-created="{ row: promo }">
           <span class="truncate text-xs text-fg-muted">{{ formatDate(promo.created_at) }}</span>
         </template>
         <template #actions="{ row: promo }">
           <AdminRowActions :label="`Actions for ${promo.code}`">
-            <AdminActionItem :icon="Eye" @select="viewPromo(promo)">View details</AdminActionItem>
+            <AdminActionItem v-if="!promo.unclaimed" :icon="Eye" @select="viewPromo(promo)">View details</AdminActionItem>
             <AdminActionItem :icon="Copy" @select="copyCode(promo.code)">Copy code</AdminActionItem>
-            <AdminActionItem :icon="Edit" @select="editPromo(promo)">Edit</AdminActionItem>
-            <DropdownMenuSeparator />
-            <AdminActionItem :icon="promo.is_active ? PowerOff : Power" :destructive="promo.is_active" @select="togglePromo(promo)">
-              {{ promo.is_active ? 'Deactivate' : 'Activate' }}
-            </AdminActionItem>
+            <template v-if="!promo.unclaimed">
+              <AdminActionItem :icon="Edit" @select="editPromo(promo)">Edit</AdminActionItem>
+              <DropdownMenuSeparator />
+              <AdminActionItem :icon="promo.is_active ? PowerOff : Power" :destructive="promo.is_active" @select="togglePromo(promo)">
+                {{ promo.is_active ? 'Deactivate' : 'Activate' }}
+              </AdminActionItem>
+            </template>
           </AdminRowActions>
         </template>
         <template #empty>
@@ -107,6 +110,7 @@
           </EmptyState>
         </template>
       </DataTable>
+      <Button v-if="limit < filteredPromoCodes.length" variant="secondary" @click="limit += 100">Show more codes</Button>
     </div>
 
     <!-- Create/Edit Modal -->
@@ -377,7 +381,8 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, computed, onMounted } from 'vue';
+  import { calculateStats, codeStatus, codeStatuses, filterCodes } from '../../../../packages/email-composer/src/discountCodes';
+  import { ref, computed, onMounted, watch } from 'vue';
   import { formatDateTime } from '@/utils/dateTimeUtils';
   import { useToast } from '@/composables/useToast';
   import * as promoCodesApi from '@/services/promoCodesApi';
@@ -430,13 +435,12 @@
   const error = ref('');
 
   const promoCodes = ref<PromoCode[]>([]);
-  const stats = ref({ total: 0, active: 0, redemptions: 0 });
+  const stats = ref(calculateStats([]));
 
   const filters = ref({
     search: '',
-    is_active: null as boolean | null,
+    status: null as string | null,
     tier: null as string | null,
-    expired: false,
   });
 
   const columns: DataTableColumn[] = [
@@ -486,8 +490,7 @@
 
   const statusOptions = [
     { label: 'All statuses', value: null },
-    { label: 'Active', value: true },
-    { label: 'Inactive', value: false },
+    ...codeStatuses.map(label => ({ label, value: label })),
   ];
 
   const tierOptions = [
@@ -521,53 +524,16 @@
 
   const errors = ref<Record<string, string>>({});
 
-  const filteredPromoCodes = computed(() => {
-    let codes = promoCodes.value;
-
-    if (filters.value.search) {
-      const search = filters.value.search.toLowerCase();
-      codes = codes.filter(
-        (code) => code.code.toLowerCase().includes(search) || (code.name && code.name.toLowerCase().includes(search))
-      );
-    }
-
-    if (filters.value.is_active !== null) {
-      codes = codes.filter((code) => code.is_active === filters.value.is_active);
-    }
-
-    if (filters.value.tier) {
-      codes = codes.filter((code) => code.allowed_tiers.includes(filters.value.tier!));
-    }
-
-    if (filters.value.expired) {
-      const now = new Date();
-      codes = codes.filter((code) => {
-        if (!code.redeem_by) return false;
-        return new Date(code.redeem_by) < now;
-      });
-    }
-
-    return codes;
-  });
+  const filteredPromoCodes = computed(() => filterCodes(promoCodes.value, filters.value));
+  const limit = ref(100);
+  watch(filteredPromoCodes, () => { limit.value = 100; });
 
   async function fetchPromoCodes() {
     loading.value = true;
     error.value = '';
 
     try {
-      const apiFilters: any = {};
-
-      if (filters.value.search) {
-        apiFilters.search = filters.value.search;
-      }
-      if (filters.value.is_active !== null) {
-        apiFilters.is_active = filters.value.is_active;
-      }
-      if (filters.value.tier) {
-        apiFilters.tier = filters.value.tier;
-      }
-
-      const response = await promoCodesApi.listPromoCodes(apiFilters);
+      const response = await promoCodesApi.listPromoCodes();
 
       if (response.success) {
         promoCodes.value = response.promos;
@@ -580,14 +546,6 @@
     } finally {
       loading.value = false;
     }
-  }
-
-  function calculateStats(codes: PromoCode[]) {
-    return {
-      total: codes.length,
-      active: codes.filter((c) => c.is_active).length,
-      redemptions: codes.reduce((sum, c) => sum + c.redemption_count, 0),
-    };
   }
 
   function formatDiscount(promo: PromoCode): string {
@@ -698,6 +656,7 @@
   }
 
   async function viewPromo(promo: PromoCode) {
+    if (promo.unclaimed) return;
     const response = await promoCodesApi.getPromoCode(promo.id);
 
     if (response.success && response.promo) {

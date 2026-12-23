@@ -3,12 +3,13 @@ defmodule ClippsterServerWeb.StripeWebhookPlug do
   Custom body reader that caches the raw body for webhook signature verification.
   Used as body_reader option in Plug.Parsers.
 
-  Currently caches for Stripe and Tokend partner webhooks. All other routes
+  Currently caches for Stripe, Resend and Tokend partner webhooks. All other routes
   stream normally so large multipart uploads keep working.
   """
 
   @raw_body_paths MapSet.new([
                     "/api/stripe/webhook",
+                    "/api/resend/webhook",
                     "/api/tokend/webhook"
                   ])
 

@@ -18,6 +18,7 @@ export interface Project {
 }
 
 export interface Prompt {
+  user_id?: number | null;
   id: string;
   name: string;
   content: string;

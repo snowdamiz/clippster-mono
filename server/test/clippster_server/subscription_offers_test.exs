@@ -167,6 +167,10 @@ defmodule ClippsterServer.SubscriptionOffersTest do
 
     assert redeemed.email == first.email
     assert redeemed.redeemed_at
+    assert [used] = PromoCodes.list_promo_codes(%{search: first_row.code})
+    assert used.redemption_count == 1
+    assert redeemed.purchased_at
+    assert Decimal.positive?(redeemed.revenue_usd)
     refute untouched.redeemed_at
     assert Repo.aggregate(Subscription, :count) == 1
     assert Repo.aggregate(ClippsterServer.PromoCodes.PromoRedemption, :count) == 1
@@ -220,6 +224,25 @@ defmodule ClippsterServer.SubscriptionOffersTest do
     recipient = Repo.get_by!(EmailCampaignRecipient, campaign_id: campaign.id)
     assert recipient.status == "sent"
     assert is_nil(recipient.user_id)
+
+    Repo.insert!(%ClippsterServer.PromoCodes.PromoCode{
+      code: "MANUAL",
+      created_by_admin_id: sender.id,
+      percent_off: 20,
+      duration_kind: "once",
+      allowed_tiers: ["creator"]
+    })
+
+    assert [manual] = PromoCodes.list_promo_codes(%{search: "MANUAL"})
+    refute manual.unclaimed
+    assert manual.is_active
+    assert [pending] = PromoCodes.list_promo_codes(%{search: recipient.offer_code})
+    assert pending.unclaimed
+    refute pending.is_active
+    assert pending.recipient_email == recipient.email
+    assert pending.created_by_admin.id == sender.id
+    assert pending.percent_off == 30
+    assert pending.redemption_count == 0
     refute_received {:stripe_request, :post, "/v1/promotion_codes", _}
 
     wrong_user = google_user_fixture()
@@ -236,6 +259,10 @@ defmodule ClippsterServer.SubscriptionOffersTest do
     Repo.update!(Ecto.Changeset.change(unverified, email_verified: true))
     assert {:ok, offer} = PromoCodes.subscription_offer(recipient.offer_code, user.id)
     assert offer.percent == 30
+    assert [issued] = PromoCodes.list_promo_codes(%{search: recipient.email})
+    refute issued.unclaimed
+    assert issued.code == pending.code
+    assert issued.is_active
     assert Repo.get!(EmailCampaignRecipient, recipient.id).user_id == user.id
     assert_receive {:stripe_request, :post, "/v1/promotion_codes", %{"customer" => customer}}
     assert customer == "cus_#{user.id}"
@@ -260,6 +287,87 @@ defmodule ClippsterServer.SubscriptionOffersTest do
 
     assert row.previous_plan == "creator"
     assert row.ended_at == ended
+  end
+
+  test "a marketing sender leaves account verification on the support domain" do
+    original = Application.get_env(:clippster_server, :email_auth, [])
+    on_exit(fn -> Application.put_env(:clippster_server, :email_auth, original) end)
+
+    Application.put_env(
+      :clippster_server,
+      :email_auth,
+      Keyword.put(original, :marketing_from, "hello@news.example.com")
+    )
+
+    email =
+      ClippsterServer.Emails.admin_broadcast_email("user@example.com", "Test", "<p>Hello</p>")
+
+    assert {_, "hello@news.example.com"} = email.from
+    assert {_, "support@clippster.app"} = email.reply_to
+    verification = ClippsterServer.Emails.verification_email("user@example.com", "123456", "test")
+    assert {_, "support@clippster.app"} = verification.from
+  end
+
+  @endpoint ClippsterServerWeb.Endpoint
+  import Phoenix.ConnTest, only: [post: 3]
+
+  test "signed delivery, open and click events are idempotent and scoped to one message" do
+    secret = "campaign-test-key"
+    prior = System.get_env("RESEND_WEBHOOK_SECRET")
+    System.put_env("RESEND_WEBHOOK_SECRET", "whsec_" <> Base.encode64(secret))
+
+    on_exit(fn ->
+      if prior,
+        do: System.put_env("RESEND_WEBHOOK_SECRET", prior),
+        else: System.delete_env("RESEND_WEBHOOK_SECRET")
+    end)
+
+    sender = google_user_fixture()
+
+    params =
+      campaign("never_subscribed", []) |> Map.put("recipient_emails", "visitor@example.com")
+
+    assert {:ok, campaign, _} = AdminMessaging.send_campaign(params, sender.id)
+    AdminMessaging.process_queued_campaigns()
+    r = Repo.get_by!(EmailCampaignRecipient, campaign_id: campaign.id)
+
+    send_event = fn event_id, kind, offset, key ->
+      ts = Integer.to_string(System.system_time(:second) + offset)
+
+      raw =
+        Jason.encode!(%{
+          type: "email." <> kind,
+          created_at: DateTime.utc_now(),
+          data: %{
+            email_id: "message-1",
+            click: %{link: "https://clippster.app/signup?promo=private"}
+          }
+        })
+
+      sig = :crypto.mac(:hmac, :sha256, key, [event_id, ".", ts, ".", raw]) |> Base.encode64()
+
+      Phoenix.ConnTest.build_conn()
+      |> put_req_header("content-type", "application/json")
+      |> put_req_header("svix-id", event_id)
+      |> put_req_header("svix-timestamp", ts)
+      |> put_req_header("svix-signature", "v1," <> sig)
+      |> post("/api/resend/webhook", raw)
+    end
+
+    assert send_event.("fake", "opened", 0, "other").status == 401
+    assert send_event.("stale", "opened", -600, secret).status == 401
+    assert send_event.("delivery", "delivered", 0, secret).status == 204
+    Repo.update!(Ecto.Changeset.change(r, resend_id: "message-1"))
+
+    for id <- ~w(open1 open1 open2),
+        do: assert(send_event.(id, "opened", 0, secret).status == 204)
+
+    assert send_event.("clicked", "clicked", 0, secret).status == 204
+    assert {:ok, %{recipients: [row]}} = AdminMessaging.campaign_report(campaign.id)
+    assert row.delivered_at
+    assert row.open_count == 2
+    assert [%{destination: "clippster.app/signup"}] = row.clicks
+    refute row.purchased_at
   end
 
   defp campaign(audience, ids) do

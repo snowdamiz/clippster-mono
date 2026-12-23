@@ -461,6 +461,27 @@ defmodule ClippsterServer.AdminMessagingTest do
     end
   end
 
+  test "non-offer campaigns match registrations by email only inside the post-send window" do
+    campaign = insert_campaign!(insert_admin!(), %{})
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    for {days, email} <- [{1, "recent@example.com"}, {31, "late@example.com"}] do
+      r = insert_recipient!(campaign, email, "sent")
+      Repo.update!(Ecto.Changeset.change(r, sent_at: DateTime.add(now, -days, :day)))
+      Repo.insert!(%User{email: String.upcase(email), wallet_address: email})
+    end
+
+    insert_recipient!(campaign, "failed@example.com", "failed")
+
+    assert {:ok, %{recipients: [recent, late, failed]}} =
+             AdminMessaging.campaign_report(campaign.id)
+
+    assert recent.signed_up_at
+    refute recent.tracked
+    refute late.signed_up_at
+    refute failed.signed_up_at
+  end
+
   defp insert_admin! do
     Repo.insert!(%User{
       wallet_address: "admin-#{System.unique_integer([:positive])}",

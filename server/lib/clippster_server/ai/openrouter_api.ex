@@ -65,11 +65,9 @@ defmodule ClippsterServer.AI.OpenRouterAPI do
   defp missing_fields_prompt(system_prompt, []), do: system_prompt
 
   defp missing_fields_prompt(system_prompt, missing_fields) do
-    # Build field-specific retry prompt
-    field_guidance = build_field_guidance(missing_fields)
-
-    # Add field guidance to the system prompt
-    system_prompt <> "\n\n**CRITICAL FIELD REQUIREMENTS:**\n" <> field_guidance
+    system_prompt <>
+      "\nRetry: correct these response fields using the required schema: " <>
+      Enum.join(missing_fields, ", ")
   end
 
   defp build_headers(api_key) do
@@ -82,81 +80,38 @@ defmodule ClippsterServer.AI.OpenRouterAPI do
     ]
   end
 
-  defp build_user_prompt(transcript, user_prompt, attempt) do
-    try do
-      transcript_json = Jason.encode!(transcript)
+  defp build_user_prompt({:realtime, window}, prompt) do
+    """
+    Detection brief:
+    #{prompt}
 
-      retry_message =
-        if attempt > 0 do
-          """
+    #{window}
+    """
+  end
 
-          **⚠️ RETRY NOTICE:** Previous response was missing required fields. Please ensure ALL required fields are included in your response, especially the socialMediaPost field for each clip.
-          """
-        else
-          ""
-        end
+  defp build_user_prompt(transcript, prompt) do
+    """
+    Detection brief:
+    #{prompt}
 
-      """
-      **USER INSTRUCTIONS:**
+    Timestamped transcript:
+    #{encode_transcript(transcript)}
+    """
+  end
 
-      #{user_prompt}
+  defp encode_transcript(transcript) do
+    Jason.encode!(transcript)
+  rescue
+    _ ->
+      segments =
+        transcript
+        |> Map.get("segments", [])
+        |> Enum.map(&Map.take(&1, ~w(id start end text speaker)))
 
-      **TRANSCRIPT:**
-
-      #{transcript_json}
-
-      Please analyze this transcript and generate viral clips according to the user instructions and system prompt.#{retry_message}
-
-      Return compact valid JSON only. Keep titles, reasons, transcripts, and social captions concise.
-      """
-    rescue
-      e ->
-        IO.puts("[OpenRouterAPI] Error encoding transcript: #{inspect(e)}")
-
-        # Fallback: try to encode just the essential parts
-        simplified_transcript = %{
-          "duration" => Map.get(transcript, "duration"),
-          "language" => Map.get(transcript, "language"),
-          "text" => Map.get(transcript, "text"),
-          "segments" =>
-            Map.get(transcript, "segments", [])
-            |> Enum.map(fn segment ->
-              %{
-                "id" => Map.get(segment, "id"),
-                "start" => Map.get(segment, "start"),
-                "end" => Map.get(segment, "end"),
-                "text" => Map.get(segment, "text"),
-                "speaker" => Map.get(segment, "speaker")
-              }
-            end)
-        }
-
-        transcript_json = Jason.encode!(simplified_transcript)
-
-        retry_message =
-          if attempt > 0 do
-            """
-
-            **⚠️ RETRY NOTICE:** Previous response was missing required fields. Please ensure ALL required fields are included in your response, especially the socialMediaPost field for each clip.
-            """
-          else
-            ""
-          end
-
-        """
-        **USER INSTRUCTIONS:**
-
-        #{user_prompt}
-
-        **TRANSCRIPT:**
-
-        #{transcript_json}
-
-        Please analyze this transcript and generate viral clips according to the user instructions and system prompt.#{retry_message}
-
-        Return compact valid JSON only. Keep titles, reasons, transcripts, and social captions concise.
-        """
-    end
+      transcript
+      |> Map.take(~w(duration language text))
+      |> Map.put("segments", segments)
+      |> Jason.encode!()
   end
 
   # Validate clips response structure
@@ -224,83 +179,6 @@ defmodule ClippsterServer.AI.OpenRouterAPI do
     end
   end
 
-  # Build field-specific guidance for missing fields
-  defp build_field_guidance(missing_fields) do
-    field_guidance =
-      Enum.map(missing_fields, fn field ->
-        case field do
-          "socialMediaPost" ->
-            """
-            **socialMediaPost (REQUIRED):** Each clip MUST include a "socialMediaPost" field with:
-            - An engaging caption (15-30 words)
-            - 2-4 relevant hashtags (e.g., #trading, #crypto, #memes)
-            - 2-3 appropriate emojis
-            - Example: "🚀 Just made the most insane market call of my life! Could this be the next 100x? 📈 #trading #crypto #investing #memes"
-            """
-
-          "reason" ->
-            """
-            **reason (REQUIRED):** Each clip MUST include a "reason" field explaining:
-            - Why this clip could go viral
-            - What makes it engaging or noteworthy
-            - The key emotional hook or moment
-            - Example: "Perfect timing on a controversial market prediction with high conviction"
-            """
-
-          "virality_score" ->
-            """
-            **virality_score (REQUIRED):** Each clip MUST include a "virality_score" field:
-            - Number from 0-100 (weighted composite score)
-            - **Hook Power (30%)**: Does the first 1-2 seconds STOP THE SCROLL? No hook = cap at 40.
-            - **Emotional Arousal (25%)**: High-arousal only (anger, awe, humor, outrage, surprise, cringe). Monotone/calm = low.
-            - **Shareability (20%)**: Would someone send this to a friend? Quotable, meme-worthy, debate-starting.
-            - **Retention Curve (15%)**: Does tension escalate? Open loops? Satisfying payoff? Dead spots = -15 penalty.
-            - **Platform Fit (10%)**: Duration sweet spots, works on mute with captions, energy matches format.
-            """
-
-          "combined_transcript" ->
-            """
-            **combined_transcript (REQUIRED):** Each clip MUST include a "combined_transcript" field:
-            - Full text of all segments concatenated
-            - Proper spacing between segments
-            - Exact transcript from the video
-            """
-
-          "total_duration" ->
-            """
-            **total_duration (REQUIRED):** Each clip MUST include a "total_duration" field:
-            - Number (decimal) in seconds
-            - Sum of all segment durations
-            - Calculate from segments array
-            """
-
-          "filename" ->
-            """
-            **filename (REQUIRED):** Each clip MUST include a "filename" field:
-            - Descriptive filename (2-6 words)
-            - Lowercase letters, numbers, underscores only
-            - Must end with .mp4
-            - Example: "epic_market_prediction_100x.mp4"
-            """
-
-          "compact_valid_json" ->
-            """
-            **compact valid JSON (REQUIRED):**
-            - Return ONLY a single JSON object: {"clips":[...]}
-            - Do not use markdown fences or commentary.
-            - Return at most 4 clips for this retry.
-            - Keep "reason", "combined_transcript", and "socialMediaPost" concise so the response does not truncate.
-            - Every clip object must be complete and include all required fields.
-            """
-
-          _ ->
-            "**#{field} (REQUIRED):** Please ensure this field is included and properly formatted."
-        end
-      end)
-
-    Enum.join(field_guidance, "\n\n")
-  end
-
   @doc """
   Generate clips using a specific model.
   Returns {:ok, ai_response, usage} or {:error, reason}.
@@ -350,10 +228,16 @@ defmodule ClippsterServer.AI.OpenRouterAPI do
 
     IO.puts("[OpenRouterAPI] Model #{model} - Attempt #{attempt + 1}/#{max_attempts}")
 
-    user_prompt = build_user_prompt(transcript, user_prompt_input, attempt)
+    user_prompt = build_user_prompt(transcript, user_prompt_input)
 
     # Build payload - use chat completions API for broader model compatibility
-    payload = build_chat_payload(model, system_prompt, user_prompt, missing_fields)
+    retry_fields =
+      case {transcript, missing_fields} do
+        {{:realtime, _}, [_ | _]} -> ["context_change", "clip_state", "pending_clip"]
+        _ -> missing_fields
+      end
+
+    payload = build_chat_payload(model, system_prompt, user_prompt, retry_fields)
 
     json_payload = Jason.encode!(payload)
     options = [recv_timeout: @full_vod_recv_timeout_ms, timeout: @full_vod_recv_timeout_ms]
@@ -456,7 +340,6 @@ defmodule ClippsterServer.AI.OpenRouterAPI do
       build_enhanced_user_text(
         transcript,
         user_prompt_input,
-        attempt,
         chunk_start_time,
         chunk_end_time
       )
@@ -529,22 +412,9 @@ defmodule ClippsterServer.AI.OpenRouterAPI do
   defp build_enhanced_user_text(
          transcript,
          user_prompt,
-         attempt,
          chunk_start_time,
          chunk_end_time
        ) do
-    transcript_json = Jason.encode!(transcript)
-
-    retry_message =
-      if attempt > 0 do
-        """
-
-        **RETRY NOTICE:** Previous response was missing required fields. Include ALL required fields, especially socialMediaPost for each clip.
-        """
-      else
-        ""
-      end
-
     timing_context =
       if chunk_end_time > chunk_start_time do
         """
@@ -557,19 +427,8 @@ defmodule ClippsterServer.AI.OpenRouterAPI do
       end
 
     """
-    **USER INSTRUCTIONS:**
-
-    #{user_prompt}
     #{timing_context}
-
-    **TRANSCRIPT (same time range as the attached video):**
-
-    #{transcript_json}
-
-    Watch the attached video, listen to its audio, and read the transcript together.
-    Detect viral clips according to the user instructions and system prompt.#{retry_message}
-
-    Return compact valid JSON only. Keep titles, reasons, transcripts, and social captions concise.
+    #{build_user_prompt(transcript, user_prompt)}
     """
   end
 
