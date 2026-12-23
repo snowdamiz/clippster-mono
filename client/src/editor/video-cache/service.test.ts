@@ -57,6 +57,18 @@ describe("video cache catch-up policy", () => {
 });
 
 describe("bounded preview frames", () => {
+	it("drains a retiring camera iterator before disposing its input", async () => {
+		const cache = new VideoCache();
+		const calls: string[] = [];
+		const internals = cache as unknown as { sinks: Map<string, unknown> };
+		internals.sinks.set("camera", {
+			input: { dispose: () => calls.push("dispose") },
+			iterator: { return: async () => { await Promise.resolve(); calls.push("return"); } },
+		});
+		cache.clearVideo({ sinkKey: "camera" });
+		expect(internals.sinks.size).toBe(0);
+		await vi.waitFor(() => expect(calls).toEqual(["return", "dispose"]));
+	});
 	it("replaces a decoder when a compatibility file arrives for the same clip", async () => {
 		const cache = new VideoCache();
 		const original = new File(["hevc"], "original.mp4");

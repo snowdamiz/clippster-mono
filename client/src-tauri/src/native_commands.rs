@@ -28,6 +28,9 @@ macro_rules! with_native_commands {
             commands::creator_skill_sources::capture_creator_skill_page,
             commands::creator_skill_sources::capture_creator_skill_logo,
             generate_proxy_file,
+            multicam::generate_multicam_proxy,
+            multicam::cancel_multicam_proxy,
+            multicam::multicam_timecode,
 
             // File utility commands
             commands::file_utils::get_file_info,

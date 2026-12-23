@@ -6,6 +6,7 @@ import { previewDiag } from '../lib/preview-stall-diagnostics';
 const SLOW_DECODE_WARN_MS = 40;
 
 interface VideoSinkData {
+  retired?: boolean;
   file: File;
   input: Input;
   sink: CanvasSink;
@@ -657,6 +658,7 @@ export class VideoCache {
         await sinkData.iterator.return();
         sinkData.iterator = null;
       }
+      if (sinkData.retired) return null;
 
       sinkData.prefetchedFrames = [];
       // Decode from a small preroll window before the requested time. Seeking exactly
@@ -869,11 +871,18 @@ export class VideoCache {
     this.resourceVersions.set(sinkKey, (this.resourceVersions.get(sinkKey) ?? 0) + 1);
     const sinkData = this.sinks.get(sinkKey);
     if (sinkData) {
-      if (sinkData.iterator) {
-        void sinkData.iterator.return();
+      // Iterator cleanup drains pending decoded samples. Disposing its input
+      // first interrupts that cleanup during rapid multicam cuts.
+      sinkData.retired = true;
+      const iterator = sinkData.iterator;
+      sinkData.iterator = null;
+      if (iterator) {
+        void iterator.return()
+          .catch((error) => console.warn('Could not close preview iterator', error))
+          .finally(() => sinkData.input.dispose());
+      } else {
+        sinkData.input.dispose();
       }
-
-      sinkData.input.dispose();
       this.sinks.delete(sinkKey);
     }
 

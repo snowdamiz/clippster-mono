@@ -1,4 +1,6 @@
 use tauri_plugin_shell::{process::CommandEvent, ShellExt};
+#[path = "multicam_export.rs"]
+mod multicam_export;
 
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
@@ -363,6 +365,8 @@ pub struct TransitionData {
 #[derive(Debug, Deserialize)]
 
 pub struct ExportConfig {
+    #[serde(default)]
+    pub multicam: bool,
     pub video_sources: Vec<VideoSource>,
 
     pub audio_tracks: Vec<AudioTrack>,
@@ -1285,8 +1289,7 @@ fn ffmpeg_expr_or_constant(kf_expr: Option<String>, constant: f64) -> String {
 
 pub async fn export_video_editor_project(
     app: tauri::AppHandle,
-
-    config: ExportConfig,
+    mut config: ExportConfig,
 ) -> Result<(), String> {
     use std::path::Path;
 
@@ -1375,67 +1378,50 @@ pub async fn export_video_editor_project(
         0
     };
     let use_scene_video = scene_extra > 0;
+    if use_scene_video && config.video_sources.iter().all(|s| s.is_muted.unwrap_or(false)) {
+        // Composite frames already contain every angle. The master track
+        // supplies all audio, so opening thousands of muted inputs is redundant.
+        config.video_sources.clear();
+    }
+    let cameras = multicam_export::compact(&mut config);
     let scene_input_index = config.video_sources.len();
 
     let shell = app.shell();
 
-    // Probe each video source for audio streams using ffprobe
-
-    let mut source_has_audio = Vec::new();
-
-    for source in &config.video_sources {
-        if source.is_image.unwrap_or(false) {
-            // Image sources never have audio
-            println!(
-                "  Source '{}' is_image: true, has_audio: false",
-                source.source_path
-            );
-            source_has_audio.push(false);
-            continue;
-        }
-
-        let probe_output = shell
-            .sidecar("ffprobe")
-            .map_err(|e| format!("Failed to get ffprobe sidecar: {}", e))?
-            .args(&[
-                "-v",
-                "quiet",
-                "-select_streams",
-                "a",
-                "-show_entries",
-                "stream=index",
-                "-of",
-                "csv=p=0",
-                &source.source_path,
-            ])
-            .output()
-            .await
-            .map_err(|e| format!("Failed to probe {}: {}", source.source_path, e))?;
-
-        let has_audio = !String::from_utf8_lossy(&probe_output.stdout)
-            .trim()
-            .is_empty();
-
-        println!("  Source '{}' has_audio: {}", source.source_path, has_audio);
-
-        source_has_audio.push(has_audio);
-    }
-
+    // A multicam timeline can reference the same file hundreds of times.
+    let mut probes = HashMap::new();
+    let mut source_has_audio = Vec::with_capacity(config.video_sources.len());
     let mut args = vec!["-y".to_string()];
-
-    // Add video inputs (no -ss here, do all trimming in filters for better accuracy)
-
-    for source in &config.video_sources {
-        if source.is_image.unwrap_or(false) {
-            // Image sources need -loop 1 to generate a continuous video stream
-            args.push("-loop".to_string());
-            args.push("1".to_string());
+    let many_inputs = config.video_sources.len() > 4;
+    for source in &mut config.video_sources {
+        let image = source.is_image.unwrap_or(false);
+        let has_audio = if image || source.is_muted.unwrap_or(false) {
+            false
+        } else if let Some(&cached) = probes.get(&source.source_path) {
+            cached
+        } else {
+            let result = ffprobe_path_has_audio(&shell, &source.source_path).await?;
+            probes.insert(source.source_path.clone(), result);
+            result
+        };
+        source_has_audio.push(has_audio);
+        if image {
+            args.extend(["-loop".into(), "1".into()]);
+        } else {
+            // Decode only the final second of preroll plus the shot. Both the
+            // video and audio filters trim relative to the new input origin.
+            let trim = source.trim_start.unwrap_or(0.0);
+            let seek = (trim - 1.).floor();
+            if seek > 0. {
+                args.extend(["-ss".into(), seek.to_string()]);
+                source.trim_start = Some(trim - seek);
+            }
+            if many_inputs {
+                args.extend(["-threads".into(), "1".into()]);
+            }
         }
-        args.push("-i".to_string());
-
-        args.push(source.source_path.clone());
+        args.extend(["-i".to_string(), source.source_path.clone()]);
     }
-
     if let Some(ref pat) = config.scene_frame_pattern {
         args.push("-framerate".to_string());
         args.push(format!("{}", config.fps.max(1)));
@@ -2823,7 +2809,9 @@ pub async fn export_video_editor_project(
         false
     };
 
-    if config.video_sources.is_empty() {
+    if let Some(cameras) = &cameras {
+        multicam_export::filters(&config, cameras, &source_has_audio, &mut filters, build_video_transform_filter);
+    } else if config.video_sources.is_empty() {
         if use_scene_video {
             push_scene_video_filter_chain(
                 &mut filters,
@@ -3221,6 +3209,18 @@ pub async fn export_video_editor_project(
                     ",fps={},settb=AVTB,setsar=1,format=yuv420p",
                     config.fps
                 ));
+                if !has_transitions {
+                    // Round absolute boundaries once. Rounding every segment's
+                    // duration separately accumulates a frame at fractional cuts.
+                    let boundary = |t: f64| (t * f64::from(config.fps) - 1e-7).ceil() as i64;
+                    let frames = boundary(source.end_time) - boundary(source.start_time);
+                    if frames > 0 {
+                        chain.push_str(&format!(
+                            ",tpad=stop_mode=clone:stop=1,trim=end_frame={frames},setpts=N/({}*TB)",
+                            config.fps
+                        ));
+                    }
+                }
 
                 chain.push_str(&format!("[v{}]", i));
                 filters.push(chain);
@@ -3313,7 +3313,7 @@ pub async fn export_video_editor_project(
                     concat_inputs, source_count, black_padding_duration
                 ));
             } else {
-                filters.push(format!("{}concat=n={}:v=1:a=0[v]", concat_inputs, source_count));
+                filters.push(format!("{}concat=n={}:v=1:a=0,setpts=N/({}*TB)[v]", concat_inputs, source_count, config.fps));
             }
         }
         }
@@ -4164,12 +4164,23 @@ pub async fn export_video_editor_project(
         );
     }
 
-    // Add filter_complex argument
-
-    if !filters.is_empty() {
-        args.push("-filter_complex".to_string());
-
-        args.push(filters.join(";"));
+    if !config.include_audio {
+        filters.push(format!("{final_audio_map}anullsink"));
+    }
+    // Keep long edit lists out of the Windows command line.
+    let graph = filters.join(";");
+    let _graph_file = if graph.len() > 12000 {
+        let file = std::env::temp_dir().join(format!("editor-{}.ffgraph", uuid::Uuid::new_v4()));
+        let guard = multicam_export::GraphFile(file.clone());
+        std::fs::write(&file, graph).map_err(|e| format!("Cannot write export graph: {e}"))?;
+        args.extend(["-filter_complex_script".into(), file.to_string_lossy().into_owned()]);
+        Some(guard)
+    } else {
+        args.extend(["-filter_complex".into(), graph]);
+        None
+    };
+    if cameras.is_some() {
+        args.extend(["-r".into(), config.fps.to_string()]);
     }
 
     // Map output streams

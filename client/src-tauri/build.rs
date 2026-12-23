@@ -173,6 +173,12 @@ fn main() {
         tauri_build::Attributes::new().app_manifest(native_command_manifest()),
     )
     .expect("Failed to build Tauri application manifest");
+    // Tauri links its Common Controls v6 manifest only to binaries. Windows
+    // integration tests that start the desktop runtime need it as well.
+    if target_os == "windows" {
+        let resource = PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("resource.lib");
+        println!("cargo:rustc-link-arg-tests={}", resource.display());
+    }
 }
 
 #[cfg(unix)]

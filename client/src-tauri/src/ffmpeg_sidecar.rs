@@ -38,20 +38,21 @@ pub async fn run_ffmpeg(
     app: &AppHandle,
     args: &[&str],
 ) -> Result<std::process::Output, String> {
-    let ffmpeg_path = get_ffmpeg_path(app)?;
-    
-    let mut cmd = tokio::process::Command::new(&ffmpeg_path);
-    cmd.args(args);
-    cmd.kill_on_drop(true);
-    
-    #[cfg(target_os = "windows")]
-    {
-        cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
-    }
-    
-    cmd.output()
+    ffmpeg_command(app, false)?.args(args).output()
         .await
         .map_err(|e| format!("Failed to run ffmpeg: {}", e))
+}
+
+pub(crate) fn ffmpeg_command(app: &AppHandle, _background: bool) -> Result<tokio::process::Command, String> {
+    let ffmpeg_path = get_ffmpeg_path(app)?;
+    let mut cmd = tokio::process::Command::new(&ffmpeg_path);
+    cmd.kill_on_drop(true);
+    #[cfg(target_os = "windows")]
+    {
+        // CREATE_NO_WINDOW and optionally BELOW_NORMAL_PRIORITY_CLASS
+        cmd.creation_flags(0x08000000 | if _background { 0x4000 } else { 0 });
+    }
+    Ok(cmd)
 }
 
 /// Run ffprobe with arguments, hiding the console window on Windows
