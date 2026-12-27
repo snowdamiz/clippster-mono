@@ -183,6 +183,7 @@
       </div>
     </div>
 
+    <slot name="automation" />
     <!-- Live monitoring -->
     <footer v-if="live.enabled" class="mt-3 flex items-center justify-between gap-2 border-t border-line-subtle pt-3">
       <div class="min-w-0">

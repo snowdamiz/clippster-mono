@@ -713,7 +713,8 @@ export function useDownloads() {
           `Manual downloads from ${providerLabel} (${sourceLabel})`,
           undefined,
           providerLabel,
-          watermarkSettingsJson
+          watermarkSettingsJson,
+          options.creatorProfileId
         );
       }
       console.log('[Downloads] Project structure created:', {
