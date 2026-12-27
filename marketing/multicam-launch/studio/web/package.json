@@ -1,0 +1,1 @@
+{ "name": "after-hours-studio", "private": true, "type": "module", "dependencies": { "esbuild": "^0.28.2", "three": "^0.188.0", "playwright": "^1.56.0" } }

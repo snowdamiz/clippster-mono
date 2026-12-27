@@ -162,7 +162,8 @@ export function useMulticam() {
   const preview = useMosaic(
     draft,
     () => track.value?.multicam,
-    (id) => resolve(id).path
+    (id) => resolve(id).path,
+    time
   );
   watch(
     () => JSON.stringify([range.value, draft.value.angles.map((a) => [a.id, a.offset, a.micId])]),
@@ -226,9 +227,7 @@ export function useMulticam() {
   function create(cuts?: Cut[]) {
     return run(async (signal) => {
       const s = snapshot();
-      const ids = new Set(s.angles.map((a) => a.id));
-      if (s.master) ids.add(s.master.id);
-      for (const id of ids) resolve(id);
+      for (const angle of s.angles) resolve(angle.id);
       const original = editor.timeline.getTracks();
       const transitions = editor.scenes.getActiveScene().transitions;
       const replacing = !!track.value && (!!cuts || !retainsShots.value);
@@ -246,6 +245,9 @@ export function useMulticam() {
         return;
       const separate = newScene.value;
       const tracks = buildSequence(separate ? [] : original, s, cuts);
+      const program = tracks.find((t): t is VideoTrack => t.type === 'video' && !!t.multicam)!;
+      const ids = new Set(program.elements.map((e) => e.mediaId));
+      if (s.master) ids.add(s.master.id);
       editor.playback.pause();
       busy.value = 'Loading sources…';
       await editor.media.withHydratedAssets(ids, signal, () => {

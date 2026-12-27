@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { onMounted, onUnmounted, ref, watch } from 'vue';
   import { useEditor } from '../composables/useEditor';
+  defineOptions({ inheritAttrs: false });
   const props = defineProps<{ url: string; start: number }>();
   const emit = defineEmits<{ ready: []; failed: [] }>();
   const error = ref(false);
@@ -19,8 +20,9 @@
     const v = video.value,
       p = editor.playback;
     if (!v || !v.readyState || error.value) return;
-    const time = Math.min(v.duration, p.getCurrentTime() + props.start),
-      playing = p.getIsPlaying();
+    const target = p.getCurrentTime() + props.start,
+      time = Math.min(v.duration, Math.max(0, target)),
+      playing = target >= 0 && target < v.duration && p.getIsPlaying();
     if (!playing && !v.paused) v.pause();
     const drift = time - v.currentTime;
     const distance = Math.abs(drift);
@@ -48,6 +50,7 @@
 </script>
 <template>
   <video
+    v-bind="$attrs"
     ref="video"
     class="size-full object-contain"
     muted

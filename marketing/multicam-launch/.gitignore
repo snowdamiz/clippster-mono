@@ -1,0 +1,7 @@
+node_modules/
+previews/
+studio/.work/
+assets/ui/*/*.jpg
+assets/footage/.proxies/
+assets/music/premaster.wav
+.hyperframes/
