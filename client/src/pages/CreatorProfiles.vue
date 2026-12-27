@@ -1,6 +1,10 @@
 <template>
   <div class="creators">
-    <CreatorProfilesView :model="viewModel" />
+    <CreatorProfilesView :model="viewModel">
+      <template #automation="{ creator }">
+        <VodAutomation v-if="!creator.disabled && creator.platform_links.length" :creator="creator" />
+      </template>
+    </CreatorProfilesView>
 
     <!-- Creator Profile Dialog -->
     <ProfileDialog
@@ -123,6 +127,7 @@
   import RealtimeDetectionDialog from '@/components/RealtimeDetectionDialog.vue';
   import AutoDetectLimitDialog from '@/components/AutoDetectLimitDialog.vue';
   import CreatorDownloadDialog from '@/components/CreatorDownloadDialog.vue';
+  import VodAutomation from '@/components/creators/VodAutomation.vue';
   import AuthModal from '@/components/AuthModal.vue';
   import AddPostDialog from '@/components/AddPostDialog.vue';
   import ExternalPostSubmitDialog from '@/components/organization/ExternalPostSubmitDialog.vue';

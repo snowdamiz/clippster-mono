@@ -19,7 +19,8 @@
     dirty,
     message,
     replace,
-    proxy,
+    monitors,
+    activePart,
     automatic,
     state,
     failed,
@@ -167,13 +168,13 @@
           :style="{ aspectRatio: String((cols * 16) / (rows * 9)) }"
         >
           <Monitor
-            v-if="proxy"
-            :key="proxy"
-            @ready="state = 'ready'"
-            @failed="failed"
-            :class="{ invisible: state !== 'ready' }"
-            :url="proxy"
-            :start="0"
+            v-for="part in monitors"
+            :key="part.url"
+            @ready="part.ready = true"
+            @failed="failed(part)"
+            :class="{ invisible: part !== activePart || !part.ready }"
+            :url="part.url"
+            :start="-part.start"
             class="absolute inset-0"
           />
           <div

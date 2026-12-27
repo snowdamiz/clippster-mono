@@ -154,3 +154,7 @@ apps/web/playwright-report/
 scripts/streamer-outreach/config.json
 scripts/streamer-outreach/output/
 /brag-output
+
+# Keep launch footage and renders local.
+/marketing/multicam-launch/**/*.mp4
+/output/vod-automation-launch/**/*.mp4

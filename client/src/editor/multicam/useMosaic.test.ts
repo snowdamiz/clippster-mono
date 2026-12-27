@@ -35,14 +35,16 @@ function setup(count: number) {
     })),
   });
   const saved = ref<Sequence>();
+  const time = ref(0);
   const preview = scope.run(() =>
     useMosaic(
       s,
       () => saved.value,
-      (id) => 'video' + id
+      (id) => 'video' + id,
+      time
     )
   )!;
-  return { s, saved, preview };
+  return { s, saved, preview, time };
 }
 it('waits for committed geometry, ignores cuts and switches back on failure', async () => {
   const { s, saved, preview } = setup(5);
@@ -51,17 +53,17 @@ it('waits for committed geometry, ignores cuts and switches back on failure', as
   saved.value = s.value;
   await vi.advanceTimersByTimeAsync(500);
   expect(preview.state.value).toBe('loading');
-  preview.state.value = 'ready';
+  preview.activePart.value!.ready = true;
   saved.value = { ...s.value, audioId: 'other' };
   await vi.advanceTimersByTimeAsync(500);
-  expect(invoke).toHaveBeenCalledTimes(1);
-  preview.failed();
-  expect(preview.proxy.value).toBe('');
+  expect(invoke).toHaveBeenCalledTimes(2);
+  preview.failed(preview.activePart.value!);
+  expect(preview.activePart.value?.url ?? '').toBe('');
   await preview.mosaic();
-  expect(preview.proxy.value).toBe('preview');
+  expect(preview.activePart.value?.url ?? '').toBe('preview');
   s.value.angles[0].offset = 1;
   await vi.advanceTimersByTimeAsync(500);
-  expect(invoke).toHaveBeenCalledTimes(3);
+  expect(invoke).toHaveBeenCalledTimes(5);
 });
 it('leaves 4 cameras on direct playback', async () => {
   const { s, saved } = setup(4);
@@ -87,5 +89,52 @@ it('shares a pending build and ignores cancelled completions', async () => {
   finish('obsolete');
   await duplicate;
   expect(preview.state.value).toBe('direct');
-  expect(preview.proxy.value).toBe('');
+  expect(preview.activePart.value?.url ?? '').toBe('');
+});
+it('prefetches only one section, promotes it without reloading and jumps directly to distant VOD footage', async () => {
+  const { s, saved, preview, time } = setup(16);
+  for (const a of s.value.angles) a.duration = 10802;
+  s.value.angles[0].offset = 1;
+  saved.value = s.value;
+  await vi.advanceTimersByTimeAsync(30000);
+  expect(invoke).toHaveBeenCalledTimes(2);
+  const next = preview.monitors.value[1];
+  next.ready = true;
+  time.value = 6;
+  await nextTick();
+  expect(preview.activePart.value).toBe(next);
+  expect(preview.state.value).toBe('ready');
+  time.value = 8100;
+  await vi.advanceTimersByTimeAsync(500);
+  expect(invoke).toHaveBeenCalledTimes(4);
+  const request = vi.mocked(invoke).mock.calls[2][1] as {
+    angles: { start: number }[];
+    duration: number;
+  };
+  expect(request.duration).toBe(6);
+  expect(request.angles.map((a) => a.start)).toEqual([8101, ...Array(15).fill(8100)]);
+  time.value = 10800;
+  await vi.advanceTimersByTimeAsync(500);
+  expect(invoke).toHaveBeenCalledTimes(5);
+  expect(invoke).toHaveBeenLastCalledWith(
+    'generate_multicam_proxy',
+    expect.objectContaining({ duration: 1 })
+  );
+});
+it('cancels obsolete work on seek and ignores a late result', async () => {
+  let finish!: (value: string) => void;
+  vi.mocked(invoke).mockReturnValueOnce(
+    new Promise<string>((resolve) => {
+      finish = resolve;
+    })
+  );
+  const { saved, s, time, preview } = setup(8);
+  saved.value = s.value;
+  await vi.advanceTimersByTimeAsync(500);
+  time.value = 13;
+  await vi.advanceTimersByTimeAsync(500);
+  finish('obsolete');
+  await nextTick();
+  expect(invoke).toHaveBeenNthCalledWith(2, 'cancel_multicam_proxy', expect.anything());
+  expect(preview.activePart.value?.url).toBe('preview');
 });

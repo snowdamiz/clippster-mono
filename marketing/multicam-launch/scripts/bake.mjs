@@ -1,0 +1,9 @@
+/* Write every clip film.js uses into the HTML as a real <video> tag, so the renderer can extract its frames ahead of time. */
+import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { fileURLToPath } from 'node:url';
+const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); import { chromium } from 'playwright';
+const s = http.createServer((q, r) => { const f = path.join(R, q.url.split('?')[0]); fs.existsSync(f) && !f.endsWith('.mp4') ? fs.createReadStream(f).pipe(r.setHeader('content-type', { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[path.extname(f)] || 'application/octet-stream') && r || r) : r.writeHead(404).end(); }); await new Promise((r) => s.listen(0, r));
+const b = await chromium.launch({ executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined, args: ['--no-sandbox'] });
+for (const n of ['index.html', 'vertical.html']) { const f = path.join(R, n); let h = fs.readFileSync(f, 'utf8').replace(/<!--clips-->[\s\S]*<!--\/clips-->\n/, ''); fs.writeFileSync(f, h); const p = await b.newPage(); p.on('pageerror', (e) => { console.log(e.message); process.exitCode = 1; }); await p.goto(`http://localhost:${s.address().port}/${n}`);
+  const v = await p.evaluate(() => [...document.querySelectorAll('video')].map((v) => [+v.id.slice(1), `<video id="${v.id}" src="${v.getAttribute('src')}" muted playsinline preload="auto" data-start="${v.dataset.start}" data-duration="${v.dataset.duration}" data-media-start="${v.dataset.mediaStart}" data-track-index="${v.dataset.trackIndex}"></video>`]).sort((a, b) => a[0] - b[0]).map((x) => x[1]));
+  h = h.replace('</audio>\n', `</audio>\n<!--clips-->\n${v.join('\n')}\n<!--/clips-->\n`); fs.writeFileSync(f, h); console.log(n, v.length, 'clips'); await p.close(); }
+await b.close(); s.close(); process.exit();

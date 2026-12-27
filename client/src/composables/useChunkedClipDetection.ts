@@ -15,6 +15,7 @@ import api from '@/services/api';
 import { type AudioChunk } from './useAudioChunking';
 
 export interface ChunkedDetectionOptions {
+  automation?: { videoId: string; active: () => boolean };
   chunkDurationMinutes?: number;
   overlapSeconds?: number;
   forceReprocess?: boolean;
@@ -67,6 +68,7 @@ export function useChunkedClipDetection() {
 
   // AbortController for canceling API requests
   let abortController: AbortController | null = null;
+  let automation: ChunkedDetectionOptions['automation'];
 
   // Shared transcript cache instance to maintain session state across functions
   const transcriptCache = useChunkedTranscriptCache();
@@ -185,7 +187,7 @@ export function useChunkedClipDetection() {
 
   // Check if detection was cancelled
   function checkCancelled(): boolean {
-    if (isCancelled.value) {
+    if (isCancelled.value || (automation && !automation.active())) {
       throw new Error('Detection cancelled by user');
     }
     return false;
@@ -215,6 +217,7 @@ export function useChunkedClipDetection() {
 
       console.log('[ChunkedClipDetection] Options received:', JSON.stringify(options));
       currentSubtitleSettings = options.subtitleSettings ?? null;
+      automation = options.automation;
       currentCreatorSkillEnabled = options.creatorSkillEnabled === true;
       currentEnhanced = options.enhanced === true;
       currentStreamerMetadata = options.streamerMetadata ?? null;
@@ -241,6 +244,12 @@ export function useChunkedClipDetection() {
       }
 
       const projectVideo = rawVideos[0];
+      if (automation) {
+        checkCancelled();
+        if (projectVideo.id !== automation.videoId || !(endTime > startTime)) {
+          throw new Error('Cannot verify the automated detection range.');
+        }
+      }
 
       // Trigger focal point detection in background (non-blocking)
       const { detectFocalPointsBackground } = useFocalPointDetection();
@@ -252,6 +261,7 @@ export function useChunkedClipDetection() {
       const existingTranscript = await getTranscriptByRawVideoId(projectVideo.id);
 
       if (existingTranscript && !forceReprocess) {
+        if (automation) throw new Error('Video already transcribed. Skipping automatic detection.');
         return await processWithTraditionalTranscript(projectId, prompt, existingTranscript, projectVideo);
       }
 
@@ -267,6 +277,9 @@ export function useChunkedClipDetection() {
       // Check for existing cached chunks unless forcing reprocess
       if (!forceReprocess) {
         const cachedMetadata = await getCachedChunkMetadata(projectVideo.id);
+        if (automation && cachedMetadata?.hasCachedTranscript) {
+          throw new Error('Video already transcribed. Skipping automatic detection.');
+        }
 
         if (
           cachedMetadata &&
@@ -324,6 +337,10 @@ export function useChunkedClipDetection() {
 
       // Process chunks if available
       if (sessionResult.chunks && sessionResult.chunks.length > 0) {
+        if (automation && sessionResult.chunks.some(chunk =>
+          !(chunk.start_time >= startTime && chunk.end_time <= endTime + 0.001 && chunk.duration > 0 &&
+            chunk.duration <= chunk.end_time - chunk.start_time + 0.001)
+        )) throw new Error('Audio exceeds the authorized detection range.');
         // If chunks came from an existing session, we may need to skip those already transcribed.
         // sessionResult.chunks contains AudioChunk[] which is raw audio.
 
@@ -346,6 +363,7 @@ export function useChunkedClipDetection() {
       }
 
       // Fallback to traditional detection with audio extraction if no chunks
+      if (automation) throw new Error('No audio in the automated detection range.');
       progress.value = {
         stage: 'detecting_clips',
         progress: 50,
@@ -383,7 +401,7 @@ export function useChunkedClipDetection() {
       // Always kill any orphaned FFmpeg processes when detection ends (error, cancel, or success)
       try {
         const { invoke } = await import('@tauri-apps/api/core');
-        await invoke('cancel_audio_extraction');
+        if (!automation) await invoke('cancel_audio_extraction');
       } catch (_) {
         // Ignore - may not have any active processes
       }

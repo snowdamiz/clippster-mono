@@ -1,0 +1,17 @@
+{
+  "name": "clippster-multicam-launch",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "capture": "node capture/scenarios.mjs",
+    "film": "python3 scripts/waves.py && python3 scripts/prepare.py --force && python3 scripts/mix.py && node scripts/bake.mjs",
+    "still": "node scripts/still.mjs",
+    "render": "bash scripts/render.sh"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0",
+    "hyperframes": "0.10.69",
+    "playwright": "^1.56.0"
+  }
+}

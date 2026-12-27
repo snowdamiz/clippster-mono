@@ -168,7 +168,7 @@ function saveAudioRecentSearches(searches: RecentSearch[]) {
   }
 }
 
-export const usePlatformStore = defineStore('platform', {
+const definePlatformStore = <Id extends string>(id: Id) => defineStore(id, {
   state: (): PlatformState => {
     // Load existing searches or migrate old ones
     let recentSearches = loadRecentSearches();
@@ -761,20 +761,22 @@ export const usePlatformStore = defineStore('platform', {
             this.addToRecentSearches(extractedId!, trimmedInput, this.activePlatform, undefined);
           }
 
-          // Fetch metadata for PumpFun, Kick, Twitch, Rumble, or YouTube searches
-          if (this.activePlatform === 'pumpfun') {
-            this.fetchPumpFunMetadata(extractedId!);
-          } else if (this.activePlatform === 'kick') {
-            this.fetchKickMetadata(extractedId!);
-            // Align card duration with the real stream (yt-dlp) — the API list is often a few
-            // minutes longer than the IVS VOD; download uses yt-dlp duration, not RapidAPI.
-            void this.enrichKickVodDurationsWithStreamProbe(filteredClips);
-          } else if (this.activePlatform === 'twitch') {
-            this.fetchTwitchMetadata(extractedId!);
-          } else if (this.activePlatform === 'rumble') {
-            this.fetchRumbleMetadata(extractedId!);
-          } else if (this.activePlatform === 'YouTube') {
-            this.fetchYouTubeMetadata(extractedId!);
+          if (id === 'platform') {
+            // Fetch metadata for PumpFun, Kick, Twitch, Rumble, or YouTube searches
+            if (this.activePlatform === 'pumpfun') {
+              this.fetchPumpFunMetadata(extractedId!);
+            } else if (this.activePlatform === 'kick') {
+              this.fetchKickMetadata(extractedId!);
+              // Align card duration with the real stream (yt-dlp) — the API list is often a few
+              // minutes longer than the IVS VOD; download uses yt-dlp duration, not RapidAPI.
+              void this.enrichKickVodDurationsWithStreamProbe(filteredClips);
+            } else if (this.activePlatform === 'twitch') {
+              this.fetchTwitchMetadata(extractedId!);
+            } else if (this.activePlatform === 'rumble') {
+              this.fetchRumbleMetadata(extractedId!);
+            } else if (this.activePlatform === 'YouTube') {
+              this.fetchYouTubeMetadata(extractedId!);
+            }
           }
 
           return {
@@ -1030,7 +1032,7 @@ export const usePlatformStore = defineStore('platform', {
         let actualTab = tab;
         
         // If no results, automatically try the other tab
-        if (vods.length === 0 && offset === 0) {
+        if (id === 'platform' && vods.length === 0 && offset === 0) {
           const fallbackTab = tab === 'streams' ? 'videos' : 'streams';
           console.log('[Platform Store] No results in', tab, 'tab, trying', fallbackTab, 'tab');
           vods = fallbackTab === 'videos'
@@ -1305,3 +1307,6 @@ export const usePlatformStore = defineStore('platform', {
     },
   },
 });
+
+export const usePlatformStore = definePlatformStore('platform');
+export const useVodAutomationSearch = definePlatformStore('vod-automation-search');

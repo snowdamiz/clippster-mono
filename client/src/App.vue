@@ -29,6 +29,7 @@
   import { initClipBuildEventHandler, cleanupClipBuildEventHandler } from '@/services/clipBuildEventHandler';
   import { useWindowClose } from '@/composables/useWindowClose';
   import { useAuthStore } from '@/stores/auth';
+  import { startVodAutomation } from '@/services/vodAutomation';
   import { subscriptionStillCoversAccess } from '@/composables/useSubscription';
   import { useLivestreamStore } from '@/stores/livestream';
   import { useFeatureFlags } from '@/composables/useFeatureFlags';
@@ -174,6 +175,12 @@
 
   // Check if this is the PIP window (no title bar needed)
   const isPipWindow = computed(() => window.location.pathname === '/pip-controls');
+  watch(
+    () => !isLoading.value && !isPipWindow.value && authStore.isAuthenticated && authStore.user?.id,
+    (id, _, cleanup) => {
+      if (id) cleanup(startVodAutomation(Number(id)));
+    }
+  );
 
   let creatorSyncTimer: ReturnType<typeof setInterval> | undefined;
   async function syncAccountCreators() {

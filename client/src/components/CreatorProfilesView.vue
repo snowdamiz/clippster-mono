@@ -115,7 +115,9 @@
                 @auto-detect="onCreatorAutoDetectClick(creator)"
                 @stop="stopCreatorMonitoring(creator)"
                 @watch="watchCreator(creator)"
-              />
+              >
+                <template #automation><slot name="automation" :creator="creator" /></template>
+              </CreatorCard>
             </div>
           </section>
 
