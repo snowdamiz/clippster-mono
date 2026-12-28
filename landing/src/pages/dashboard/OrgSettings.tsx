@@ -28,7 +28,7 @@ import {
 } from 'lucide-react'
 import type { OrganizationRestrictionDefaults } from '@/types/organization'
 import { SPECIALTY_TAGS } from '@/services/clipperApi'
-import { useAppTour } from '@/hooks/useAppTour'
+import { restartTour } from '@/hooks/useAppTour'
 
 interface EditData {
   name: string
@@ -64,8 +64,6 @@ export function OrgSettings() {
   const { loading, organization, isOwner, loadOrganization, updateOrganization, uploadLogo, deleteOrganization } =
     useOrganization()
   const navigate = useNavigate()
-  const { restartTour } = useAppTour()
-  const [restartingTour, setRestartingTour] = useState(false)
 
   const logoInputRef = useRef<HTMLInputElement>(null)
   const [uploadingLogo, setUploadingLogo] = useState(false)
@@ -432,22 +430,13 @@ export function OrgSettings() {
                         Restart the guided walkthrough of Hub, Members, Creators, and more.
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      disabled={restartingTour}
-                      onClick={async () => {
-                        setRestartingTour(true)
-                        try {
-                          await restartTour('landing_org')
-                        } finally {
-                          setRestartingTour(false)
-                        }
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-border bg-transparent text-foreground cursor-pointer hover:border-cyan-500/50 hover:text-cyan-400 transition-colors disabled:opacity-50"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${restartingTour ? 'animate-spin' : ''}`} />
-                      Restart tour
-                    </button>
+                    {(['landing_org', 'team_shortcuts'] as const).map(id => (
+                      <button key={id} type="button" onClick={() => restartTour(id)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-border text-foreground cursor-pointer hover:text-cyan-400">
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        {id === 'landing_org' ? 'Restart tour' : 'Team shortcuts'}
+                      </button>
+                    ))}
                   </div>
                 </div>
               </section>

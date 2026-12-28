@@ -47,7 +47,7 @@
             <EmptyState
               :icon="Clapperboard"
               title="Your video will appear here"
-              description="Chat through the idea on the left. When the plan looks right, press Build. Planning is free; you only use credits when it builds."
+              description="Chat through the idea on the left. When the plan looks right, press Build. Planning requires a balance. Credits are charged when you build."
             />
           </div>
         </main>

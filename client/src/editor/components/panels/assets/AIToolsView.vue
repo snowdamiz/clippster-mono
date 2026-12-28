@@ -11,13 +11,13 @@
   import { TIMELINE_CONSTANTS } from '@/editor/constants/timeline-constants';
   import { useEditor } from '@/editor/composables/useEditor';
   import { useAuthStore } from '@/stores/auth';
-  import { canAccessAIVideo } from '@/utils/aiVideoAccess';
+  import { canAccessCreatorTools } from '@/utils/aiVideoAccess';
 
   const router = useRouter();
   const authStore = useAuthStore();
   const { editor } = useEditor();
 
-  const hasThumbnailAccess = computed(() => canAccessAIVideo(authStore.user));
+  const hasImageAccess = computed(() => canAccessCreatorTools(authStore.user));
 
   const quickTexts = ['MAKE IT HAPPEN', 'THE FUTURE IS NOW', 'LEVEL UP', 'BREAKING', 'WATCH THIS'];
 
@@ -33,8 +33,8 @@
     editor.timeline.insertElement({ element, placement: { mode: 'auto' } });
   }
 
-  function openThumbnailGenerator() {
-    if (!hasThumbnailAccess.value) return;
+  function openImageCreator() {
+    if (!hasImageAccess.value) return;
     router.push('/ai-image');
   }
 </script>
@@ -44,19 +44,18 @@
     <!-- AI Image Creator -->
     <div
       class="space-y-3 rounded-lg border border-line-subtle bg-surface-raised p-3"
-      :class="!hasThumbnailAccess && 'opacity-60'"
+      :class="!hasImageAccess && 'opacity-60'"
     >
       <div class="flex items-center gap-2">
-        <IconTile :icon="Sparkles" :tone="hasThumbnailAccess ? 'ai' : 'neutral'" size="sm" />
+        <IconTile :icon="Sparkles" :tone="hasImageAccess ? 'ai' : 'neutral'" size="sm" />
         <h3 class="min-w-0 flex-1 truncate text-xs font-semibold text-fg">AI Image Creator</h3>
-        <Badge v-if="!hasThumbnailAccess" variant="neutral">Coming soon</Badge>
+        <Badge v-if="!hasImageAccess" variant="neutral">Creator</Badge>
       </div>
       <p class="text-xs leading-relaxed text-fg-muted">
-        Open the Thumbnail section for chat-based creation with Quick or Editable workflows, references, and refinement
-        rounds.
+        Create and revise images in a conversation. Included with Creator.
       </p>
-      <Button variant="primary" size="sm" block :disabled="!hasThumbnailAccess" @click="openThumbnailGenerator">
-        Open thumbnail creator
+      <Button variant="primary" size="sm" block :disabled="!hasImageAccess" @click="openImageCreator">
+        Open AI Image Creator
         <ExternalLink />
       </Button>
     </div>

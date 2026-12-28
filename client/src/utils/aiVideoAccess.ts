@@ -1,12 +1,14 @@
-import { featureFlags } from '@/composables/featureFlagState';
-
-export function canAccessAIVideo(
-  user: any,
-  globallyEnabled = featureFlags.isAIVideoEnabled.value
-): boolean {
+import { subscriptionCoversAccess, type PlanAccount } from '@clippster/shared-types';
+type Subscriber = Pick<PlanAccount, 'subscription'> | null | undefined;
+export function canAccessAIVideo(user: Subscriber): boolean {
+  const s = user?.subscription;
   return (
-    globallyEnabled ||
-    user?.is_admin === true ||
-    (user?.ai_editor_enabled === true && ['creator', 'pro'].includes(user?.subscription?.tier))
+    !!s &&
+    ['basic', 'starter', 'creator', 'pro'].includes(s.tier ?? '') &&
+    !!s.end_date &&
+    subscriptionCoversAccess(s)
   );
+}
+export function canAccessCreatorTools(user: Subscriber): boolean {
+  return user?.subscription?.tier === 'creator' && canAccessAIVideo(user);
 }

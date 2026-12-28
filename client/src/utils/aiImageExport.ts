@@ -9,12 +9,7 @@ import {
 } from '@/services/thumbnailRecipeAssemble';
 import { flushAndSerializeActiveImageProject } from '@/editor/bridge/image-project-document';
 
-function isDesktopRuntime(): boolean {
-  if (typeof window === 'undefined') return false;
-  const candidate = window as unknown as Record<string, unknown>;
-  return '__TAURI_INTERNALS__' in candidate || '__TAURI__' in candidate;
-}
-
+import {writeBytesToDisk} from './writeBytesToDisk'
 function sanitizeFilename(name: string, ext: string): string {
   const base = name.replace(/[^\w.\-]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '') || 'ai-image';
   return base.toLowerCase().endsWith(`.${ext}`) ? base : `${base}.${ext}`;
@@ -24,32 +19,6 @@ async function fetchBlob(url: string): Promise<Blob> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Failed to fetch image (${response.status})`);
   return response.blob();
-}
-
-async function writeBytesToDisk(bytes: Uint8Array, defaultPath: string, filters: { name: string; extensions: string[] }[]) {
-  if (isDesktopRuntime()) {
-    const { save } = await import('@tauri-apps/plugin-dialog');
-    const { writeFile } = await import('@tauri-apps/plugin-fs');
-    const path = await save({
-      title: 'Save file',
-      defaultPath,
-      filters,
-    });
-    if (!path) return null;
-    await writeFile(path, bytes);
-    return path;
-  }
-
-  const blobForBrowser = new Blob([bytes]);
-  const objectUrl = URL.createObjectURL(blobForBrowser);
-  const link = document.createElement('a');
-  link.href = objectUrl;
-  link.download = defaultPath;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(objectUrl);
-  return defaultPath;
 }
 
 export async function exportImageToDisk(opts: {

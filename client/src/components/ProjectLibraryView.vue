@@ -71,11 +71,11 @@
                 <p class="text-xs text-fg-muted">Sample project for the tour</p>
               </div>
               <div class="flex flex-wrap gap-1.5">
-                <Button variant="secondary" size="xs" data-tour-id="tour-mock-detect" @click.prevent>
+                <Button v-if="isAIAllowed" variant="secondary" size="xs" data-tour-id="tour-mock-detect" @click.prevent>
                   <Sparkles />
                   Detect clips
                 </Button>
-                <Button variant="secondary" size="xs" data-tour-id="tour-mock-transcribe" @click.prevent>
+                <Button v-if="isAIAllowed" variant="secondary" size="xs" data-tour-id="tour-mock-transcribe" @click.prevent>
                   <FileText />
                   Transcribe
                 </Button>

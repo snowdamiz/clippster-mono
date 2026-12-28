@@ -1,0 +1,55 @@
+@font-face{font-family:Inter;src:url(../assets/fonts/inter-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Inter;src:url(../assets/fonts/inter-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(../assets/fonts/inter-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Inter;src:url(../assets/fonts/inter-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:'JetBrains Mono';src:url(../assets/fonts/jetbrains-mono-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:'Inter Display';src:url(../assets/fonts/InterDisplay-Medium.otf);font-weight:500}
+@font-face{font-family:'Inter Display';src:url(../assets/fonts/InterDisplay-SemiBold.otf);font-weight:600}
+html,body{margin:0;width:1920px!important;height:1080px!important;overflow:hidden;background:#0a0c10}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0a0c10;perspective:2400px;color:var(--fg)}
+#root *{animation:none!important;transition:none!important}
+.abs{position:absolute;left:0;top:0}
+.o0{transform-origin:0 0}
+#bg{inset:0;width:1920px;height:1080px}
+.lamp{position:absolute;border-radius:50%}
+#grain{inset:0;width:1920px;height:1080px;background:url(../assets/media/grain.png);opacity:.028;mix-blend-mode:screen;z-index:90;pointer-events:none}
+/* headlines */
+.h{position:absolute;font-family:'Inter Display',Inter,sans-serif;font-weight:600;letter-spacing:-.036em;line-height:1.04;color:#eef0f4;white-space:nowrap;z-index:60}
+.h .w{display:inline-block;white-space:pre}
+.h .l{display:block}
+.s{position:absolute;font-family:Inter,sans-serif;font-weight:500;letter-spacing:-.014em;color:#959dab;white-space:nowrap;z-index:60;line-height:1.35}
+.num{font-variant-numeric:tabular-nums}
+/* app window */
+#win{width:1152px;height:648px;left:384px;top:216px;border-radius:12px;overflow:hidden;background:var(--canvas);box-shadow:0 0 0 1px rgba(255,255,255,.09),0 50px 120px -20px rgba(0,0,0,.8)}
+#win .app-container{height:648px!important;position:relative}
+#win .main-content{height:auto!important}
+#win>div{height:100%;transform:translateZ(0)}
+#ovl{inset:0;width:1920px;height:1080px;background:rgba(4,5,8,.72)}
+/* dialog */
+#dlg{width:480px}
+#dlg>[data-state],#dlg>div:first-child{position:relative!important;left:0!important;top:0!important;translate:none!important;transform:none!important;width:480px!important;max-height:none!important;z-index:0!important}
+.menu{position:absolute!important;transform-origin:20px 0}
+.menu>div{translate:none!important;transform:none!important;opacity:1!important}
+.menu [data-reka-collection-item],.menu .it{outline:none}
+.cur{position:absolute;left:0;top:0;z-index:80;width:30px;height:36px;transform-origin:4px 3px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55))}
+.ring{position:absolute;border-radius:14px;box-shadow:0 0 0 2px #38bdf8,0 0 0 7px rgba(56,189,248,.18);pointer-events:none;z-index:20}
+/* strip */
+.lane{position:absolute;overflow:hidden;border-radius:12px;background:#0b0d11}
+.lane img{position:absolute;top:0;object-fit:cover}
+.tick{position:absolute;font:400 24px 'JetBrains Mono',monospace;color:#697181;white-space:nowrap}
+.tick i{position:absolute;left:0;top:32px;width:2px;height:12px;background:#343944}
+.pt{position:absolute;font:500 30px Inter;letter-spacing:-.012em;white-space:nowrap}
+.node{position:absolute;width:132px;height:132px;border-radius:30px;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.085);background:#13161c;color:#4a505c}
+.node svg{width:56px;height:56px;stroke-width:1.75}
+.nl{position:absolute;width:420px;text-align:center;font:600 34px 'Inter Display',Inter;letter-spacing:-.02em;color:#697181}
+.fly{position:absolute;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.16),0 30px 70px -14px rgba(0,0,0,.75);background:#0b0d11}
+.fly img{width:100%;height:100%;object-fit:cover;display:block}
+.fly{will-change:auto}.fly b{position:absolute;right:12px;bottom:12px;padding:0 9px;border-radius:7px;background:rgba(0,0,0,.7);font:500 22px/34px Inter;color:#fff}
+#proj{width:1220px;height:720px}
+#proj>div{z-index:0}
+#proj .workspace-dialog{margin:0!important;width:1220px!important;height:720px!important}
+.vslot,.vslot video{width:100%;height:100%}
+.vslot video{object-fit:cover;display:block}
+.video-crop-container{width:100%}
+#proj .fixed{translate:-30px -54px}
+#proj .workspace-dialog{position:relative}

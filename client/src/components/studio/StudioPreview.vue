@@ -51,10 +51,12 @@
 
 <script setup lang="ts">
   import { computed, nextTick, ref, onMounted, onUnmounted, watch } from 'vue';
+  import { drawVideoCover, drawVideoContain } from './drawVideo';
   import { convertFileSrc } from '@tauri-apps/api/core';
   import { Monitor, Film } from 'lucide-vue-next';
   import type {
     StudioRect,
+    StudioOverlaySource,
     StudioAspectRatio,
     StudioRecordingMode,
     StudioBackgroundSourceType,
@@ -66,6 +68,7 @@
   import { isTransformableLayer, sortedLayers } from '@/composables/studio/useStudioLayout';
 
   const props = defineProps<{
+    overlay?: StudioOverlaySource | null;
     mode: StudioRecordingMode;
     aspectRatio: StudioAspectRatio;
     layout: StudioLayout;
@@ -129,6 +132,7 @@
   const backgroundSourceType = computed(() => props.backgroundSourceType ?? 'none');
 
   const showPlaceholder = computed(() => {
+    if (props.overlay) return false;
     if (props.mode === 'camera') return !cameraStream.value;
     if (backgroundSourceType.value === 'display') return !props.screenPreviewStream;
     if (backgroundSourceType.value === 'media') return !props.mediaSource;
@@ -165,7 +169,7 @@
     const screenActive = hasScreenSource();
 
     return sortedLayers(props.layout).filter((layer) => {
-      if (!isTransformableLayer(layer, props.mode)) return false;
+      if (props.overlay?.assigned(layer.kind) || !isTransformableLayer(layer, props.mode)) return false;
       if (layer.kind === 'screen') return screenActive;
       if (layer.kind === 'camera') return props.mode === 'screen_camera' || props.mode === 'camera';
       return true;
@@ -304,44 +308,6 @@
     document.removeEventListener('mouseup', endDrag);
   }
 
-  function drawVideoCover(
-    ctx: CanvasRenderingContext2D,
-    video: HTMLVideoElement,
-    x: number,
-    y: number,
-    w: number,
-    h: number
-  ) {
-    const vw = video.videoWidth;
-    const vh = video.videoHeight;
-    if (!vw || !vh) return;
-    const scale = Math.max(w / vw, h / vh);
-    const sw = vw * scale;
-    const sh = vh * scale;
-    const dx = x + (w - sw) / 2;
-    const dy = y + (h - sh) / 2;
-    ctx.drawImage(video, dx, dy, sw, sh);
-  }
-
-  function drawVideoContain(
-    ctx: CanvasRenderingContext2D,
-    video: HTMLVideoElement,
-    x: number,
-    y: number,
-    w: number,
-    h: number
-  ) {
-    const vw = video.videoWidth;
-    const vh = video.videoHeight;
-    if (!vw || !vh) return;
-    const scale = Math.min(w / vw, h / vh);
-    const sw = vw * scale;
-    const sh = vh * scale;
-    const dx = x + (w - sw) / 2;
-    const dy = y + (h - sh) / 2;
-    ctx.drawImage(video, dx, dy, sw, sh);
-  }
-
   function drawVideoInRect(
     ctx: CanvasRenderingContext2D,
     video: HTMLVideoElement,
@@ -349,13 +315,16 @@
     canvasW: number,
     canvasH: number
   ) {
-    const x = layer.rect.x * canvasW;
-    const y = layer.rect.y * canvasH;
-    const w = layer.rect.width * canvasW;
-    const h = layer.rect.height * canvasH;
+    ctx.save();
+    const slot = props.overlay?.place(ctx, layer.kind);
+    const x = slot?.x ?? layer.rect.x * canvasW;
+    const y = slot?.y ?? layer.rect.y * canvasH;
+    const w = slot?.width ?? layer.rect.width * canvasW;
+    const h = slot?.height ?? layer.rect.height * canvasH;
     const fit = layer.fit ?? 'cover';
     if (fit === 'contain') drawVideoContain(ctx, video, x, y, w, h);
     else drawVideoCover(ctx, video, x, y, w, h);
+    ctx.restore();
   }
 
   function drawRoundedRectPath(
@@ -478,6 +447,7 @@
     const mediaVideo = mediaVideoRef.value;
 
     const layers = sortedLayers(props.layout);
+    props.overlay?.begin(w, h);
     let drewScreen = false;
 
     for (const layer of layers) {
@@ -518,9 +488,10 @@
       }
     }
 
-    if (!drewScreen && props.mode === 'screen_camera' && cameraVideo && cameraVideo.readyState >= 2) {
+    if (!props.overlay?.assigned('camera') && !drewScreen && props.mode === 'screen_camera' && cameraVideo && cameraVideo.readyState >= 2) {
       drawVideoCover(ctx, cameraVideo, 0, 0, w, h);
     }
+    props.overlay?.composite(ctx);
   }
 
   function loadImageForLayer(layer: StudioLayer) {
@@ -666,7 +637,7 @@
   );
 
   watch(
-    () => [props.mode, props.aspectRatio, props.layout],
+    () => [props.mode, props.aspectRatio, props.layout, props.overlay],
     () => drawFrame(),
     { deep: true }
   );

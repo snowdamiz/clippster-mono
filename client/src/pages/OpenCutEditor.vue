@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, nextTick } from "vue";
+import { ref, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import EditorLayout from "@/editor/components/EditorLayout.vue";
 import { EditorCore } from "@/editor/core";
@@ -7,11 +7,9 @@ import { loadClippsterProject } from "@/editor/bridge/project-loader";
 import { AlertTriangle, ArrowLeft, Loader2, RotateCcw } from "lucide-vue-next";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { useAppTour } from "@/composables/useAppTour";
 
 const route = useRoute();
 const router = useRouter();
-const { notifyEditorReadyForTour } = useAppTour();
 
 const isLoading = ref(true);
 const error = ref<string | null>(null);
@@ -55,10 +53,6 @@ async function loadProject() {
 
 		console.log('[OpenCutEditor] Project fully loaded and ready');
 		isLoading.value = false;
-		await nextTick();
-		await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
-
-		notifyEditorReadyForTour(route.query.tour === '1' ? 'page_video_editor' : undefined);
 	} catch (err) {
 		if (controller.signal.aborted) return;
 		console.error('[OpenCutEditor] Failed to load project into editor:', err);

@@ -5,7 +5,7 @@ import { DashboardSidebar } from '@/components/dashboard/DashboardSidebar'
 import { useOrganization } from '@/hooks/useOrganization'
 import { OrganizationSetupDialog } from '@/components/organization/OrganizationSetupDialog'
 import { AppTourOverlay } from '@/components/tour/AppTourOverlay'
-import { useAppTour } from '@/hooks/useAppTour'
+import { useAuth } from '@/hooks/useAuth'
 import { api } from '@/lib/api'
 import './DashboardLayout.css'
 
@@ -17,7 +17,7 @@ export function DashboardLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isReady, setIsReady] = useState(false)
   const initDone = useRef(false)
-  const { maybeStartLandingOrgTour, prefsLoaded } = useAppTour()
+  const { user } = useAuth()
 
   useEffect(() => {
     setMobileMenuOpen(false)
@@ -78,10 +78,6 @@ export function DashboardLayout() {
     if (needsSetup) setShowSetupDialog(true)
   }, [needsSetup, isReady])
 
-  useEffect(() => {
-    if (!isReady || showSetupDialog || isSubscriptionBlocked || !prefsLoaded) return
-    maybeStartLandingOrgTour()
-  }, [isReady, showSetupDialog, isSubscriptionBlocked, prefsLoaded, maybeStartLandingOrgTour])
 
   const handleSetupComplete = async () => {
     setShowSetupDialog(false)
@@ -134,7 +130,9 @@ export function DashboardLayout() {
         onSetupComplete={handleSetupComplete}
       />
 
-      <AppTourOverlay />
+      {isReady && !showSetupDialog && !needsSetup && !isSubscriptionBlocked && organization && role && (
+        <AppTourOverlay key={[user?.id, id, role].join('-')} admin={isAdmin} />
+      )}
     </div>
   )
 }

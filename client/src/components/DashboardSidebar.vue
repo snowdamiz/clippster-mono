@@ -51,7 +51,6 @@
                           : 0
                   "
                   :count-tone="item.name === 'Messages' ? 'brand' : 'live'"
-                  @click="(e: MouseEvent) => !item.disabled && onNavClick(e, item)"
                 />
               </li>
             </ul>
@@ -170,9 +169,9 @@
     DropdownMenuTrigger,
   } from '@/components/ui/dropdown-menu';
   import api from '@/services/api';
-  import { canAccessAIVideo } from '@/utils/aiVideoAccess';
+  import { canAccessAIVideo, canAccessCreatorTools } from '@/utils/aiVideoAccess';
   import { canAccessCampaigns, canAccessImageEditor } from '@/utils/featureAccess';
-  import { useAppTour, useTourFlags } from '@/composables/useAppTour';
+  import { useTourFlags } from '@/composables/useAppTour';
   import { Avatar } from '@/components/ui/avatar';
   import { Button } from '@/components/ui/button';
   import {
@@ -214,7 +213,6 @@
   const { isAIAllowed } = useAIPermission();
   const { isLiveClipEnabled, initialize: initFeatureFlags } = useFeatureFlags();
   const { isCollapsed: sidebarCollapsed } = useSidebarState();
-  const { handleEditorNavClick, shouldInterceptEditorNav } = useAppTour();
   const { forceSidebarExpanded } = useTourFlags();
 
   const isCollapsed = computed(() => {
@@ -226,23 +224,6 @@
     if (item.tourId) return item.tourId;
     const slug = item.path.replace(/^\//, '').replace(/\//g, '-');
     return `nav-${slug}`;
-  }
-
-  async function onNavClick(e: MouseEvent, item: NavigationItem) {
-    if (item.path === '/video-editor') {
-      // Must preventDefault sync — awaiting first lets router-link win and skip the tour
-      if (!shouldInterceptEditorNav('video')) return;
-      e.preventDefault();
-      e.stopPropagation();
-      await handleEditorNavClick('video', router);
-      return;
-    }
-    if (item.path === '/design-studio') {
-      if (!shouldInterceptEditorNav('image')) return;
-      e.preventDefault();
-      e.stopPropagation();
-      await handleEditorNavClick('image', router);
-    }
   }
 
   // ===== Nav overflow hint (fade edges when the list scrolls) =====
@@ -491,10 +472,14 @@
           return {
             ...item,
             disabled: !hasAccess,
-            badge: hasAccess ? item.badge : 'Coming Soon',
+            badge: hasAccess ? item.badge : 'Paid plan',
           };
         }
-        if (item.path === '/design-studio' || item.path === '/ai-image') {
+        if (item.path === '/overlay-creator' || item.path === '/ai-image') {
+          const allowed = canAccessCreatorTools(authStore.user);
+          return { ...item, disabled: !allowed, badge: allowed ? item.badge : 'Creator' };
+        }
+        if (item.path === '/design-studio') {
           const hasAccess = canAccessImageEditor(authStore.user);
           return {
             ...item,

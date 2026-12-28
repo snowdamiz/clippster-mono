@@ -1,0 +1,22 @@
+{
+  "name": "clippster-vod-automation-launch",
+  "version": "1.0.0",
+  "description": "VOD Automation launch film",
+  "scripts": {
+    "check": "hyperframes check .",
+    "preview": "hyperframes preview .",
+    "render": "hyperframes render . --fps 60 --crf 13 -o renders/master.mp4"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "hyperframes": "^0.10.79",
+    "lucide-static": "^1.96.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  },
+  "private": true
+}

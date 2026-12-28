@@ -58,6 +58,7 @@
                   variant="secondary"
                   size="sm"
                   class="-ml-px rounded-l-none"
+                  v-if="mockAutoActive"
                   data-tour-id="tour-mock-auto"
                   @click.prevent
                 >
@@ -659,7 +660,7 @@
 
   const liveStatusInterval = ref<number | null>(null);
   const { maybeStartPageTour } = useAppTour();
-  const { mockStreamerActive } = useTourFlags();
+  const { mockStreamerActive, mockAutoActive } = useTourFlags();
 
   onMounted(async () => {
     await loadStreamers();

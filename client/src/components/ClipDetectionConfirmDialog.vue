@@ -11,6 +11,10 @@
     @close="close"
   >
     <div class="flex flex-col gap-4">
+      <Button v-if="!isProcessing && tourRestartOptions.some(t => t.id === 'detection')"
+        class="self-start" size="sm" variant="link" @click="restartTour('detection')">
+        <Info /> How detection and credits work
+      </Button>
       <InfoList v-if="summaryRows.length" compact class="border-b border-line-subtle pb-4" :rows="summaryRows" />
 
       <!-- Time range (single video only, not multi-segment) -->
@@ -20,7 +24,7 @@
 
       <Field label="Detection prompt">
         <Select :model-value="selectedPromptId" @update:model-value="onPromptSelected">
-          <SelectTrigger>
+          <SelectTrigger data-tour-id="detection-prompt">
             <SelectValue placeholder="Select a prompt...">{{ selectedPromptName || 'Select a prompt...' }}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -33,7 +37,7 @@
 
       <!-- Options -->
       <div class="flex flex-col divide-y divide-line-subtle border-y border-line-subtle">
-        <label class="flex cursor-pointer items-center gap-3 py-2.5">
+        <label data-tour-id="detection-enhanced" class="flex cursor-pointer items-center gap-3 py-2.5">
           <span class="min-w-0 flex-1">
             <span class="flex items-center gap-2 text-sm font-medium text-fg">
               Enhanced detection
@@ -52,7 +56,7 @@
           </span>
           <Switch v-model="subtitlesEnabled" />
         </label>
-        <label class="flex cursor-pointer items-center gap-3 py-2.5">
+        <label data-tour-id="detection-skill" class="flex cursor-pointer items-center gap-3 py-2.5">
           <span class="min-w-0 flex-1">
             <span class="block text-sm font-medium text-fg">Pre-edit clips using Clippster Skill <Badge variant="ai">3× total</Badge></span>
             <span class="mt-0.5 block text-xs text-fg-muted">Prepare an AI edit and publishing drafts for every detected clip. Raw remains available. The total is 5× with Enhanced detection; retries add no credits.</span>
@@ -106,7 +110,7 @@
         <div class="flex justify-between"><span>Standard detection</span><span>{{ standardCredits }} credits</span></div>
         <div v-if="enhancedDetection" class="mt-1 flex justify-between"><span>Enhanced detection</span><span>2× total</span></div>
         <div v-if="creatorSkillEnabled" class="mt-1 flex justify-between"><span>Clippster Skill pre-edits</span><span>{{ enhancedDetection ? '5× combined total' : '3× total' }}</span></div>
-        <div class="mt-2 flex justify-between border-t border-line-subtle pt-2 font-semibold text-fg"><span>Total for this detection job</span><span>{{ isAdmin ? 'Free (Admin)' : `${calculatedCredits} credits` }}</span></div>
+        <div data-tour-id="detection-total" class="mt-2 flex justify-between border-t border-line-subtle pt-2 font-semibold text-fg"><span>Total for this detection job</span><span>{{ isAdmin ? 'Free (Admin)' : `${calculatedCredits} credits` }}</span></div>
         <p v-if="creatorSkillEnabled" class="mt-1 text-fg-subtle">Includes every detected clip and free retries. No per-clip AI charge.</p>
       </div>
 
@@ -158,6 +162,10 @@
   import { useAuthStore } from '@/stores/auth';
   import { getAllPrompts } from '@/services/workspaceRuntime';
   import TimeRangePicker from '@/components/TimeRangePicker.vue';
+
+  import { useAppTour } from '@/services/settingsRuntime';
+
+  const { restartTour, tourRestartOptions } = useAppTour();
 
   interface Prompt {
     id: string;

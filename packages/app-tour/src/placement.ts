@@ -1,4 +1,4 @@
-import type { TourPlacement, TourStep, TourContext } from './types';
+import type { TourPlacement } from './types';
 
 export interface RectBox {
   left: number;
@@ -33,21 +33,22 @@ export function computeTooltipLayout(
   vw = typeof window !== 'undefined' ? window.innerWidth : 1280,
   vh = typeof window !== 'undefined' ? window.innerHeight : 800
 ): TooltipLayout {
-  const pad = 12;
+  const pad = 10;
   const order = placementFallbacks(preferred);
 
   for (const placement of order) {
     const pos = rawPosition(hot, placement, tipW, tipH, gap);
     const fitsX = pos.left >= pad && pos.left + tipW <= vw - pad;
     const fitsY = pos.top >= pad && pos.top + tipH <= vh - pad;
-    if (fitsX && fitsY) {
+    if (placement === 'left' || placement === 'right' ? fitsX : fitsY) {
       return finalize(hot, pos.left, pos.top, placement, tipW, tipH, pad, vw, vh);
     }
   }
 
-  // Last resort: clamp preferred placement into the viewport
-  const fallback = rawPosition(hot, preferred, tipW, tipH, gap);
-  return finalize(hot, fallback.left, fallback.top, preferred, tipW, tipH, pad, vw, vh);
+  // A large canvas can fill both axes. Cover the edge furthest from its center.
+  const side = hot.left > vw - hot.left - hot.width ? 'left' : 'right';
+  return finalize(hot, side === 'left' ? pad : vw - tipW - pad,
+    hot.top + (hot.height - tipH) / 2, side, tipW, tipH, pad, vw, vh);
 }
 
 function placementFallbacks(preferred: TourPlacement): TourPlacement[] {
@@ -169,8 +170,4 @@ export function scrollTourTargetIntoView(el: HTMLElement): void {
   for (const { node, scrollLeft } of ancestors) {
     node.scrollLeft = scrollLeft;
   }
-}
-
-export function filterVisibleSteps(steps: TourStep[], ctx: TourContext): TourStep[] {
-  return steps.filter((s) => (s.visible ? s.visible(ctx) : true));
 }

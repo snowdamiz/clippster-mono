@@ -1,7 +1,7 @@
 <template>
   <PageLayout
     title="AI Video Editor"
-    description="Motion graphics videos from a description, an example, your clips, or all three"
+    description="A credit balance is required to start. Planning is free. Basic includes no monthly credits."
     :show-header="true"
     :icon="Wand2"
   >

@@ -34,6 +34,7 @@
 
     <!-- Right cluster: utilities + window controls (Windows/Linux) -->
     <div class="no-drag relative z-10 ml-auto flex h-full items-center">
+      <TourLauncher />
       <ChatFab v-if="showChatButton" compact class="mr-0.5" />
       <button
         v-if="!isFullScreenEditor"
@@ -70,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+  import TourLauncher from './tour/TourLauncher.vue';
   import AppBrand from './AppBrand.vue';
   import { ref, computed, onMounted, onUnmounted } from 'vue';
   import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';

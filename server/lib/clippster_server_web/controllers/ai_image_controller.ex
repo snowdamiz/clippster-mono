@@ -3,12 +3,10 @@ defmodule ClippsterServerWeb.AIImageController do
 
   alias ClippsterServer.AI.{
     ImageComposer,
-    ImageGenerationPolicy,
     ImageGenerationReadiness,
     ThumbnailSessions
   }
 
-  alias ClippsterServer.Credits
   alias ClippsterServer.Storage
   alias ClippsterServer.AI.EditorAccess
 
@@ -66,11 +64,8 @@ defmodule ClippsterServerWeb.AIImageController do
   end
 
   def get_session(conn, %{"id" => id}) do
-    user = conn.assigns.current_user
-    policy = ImageGenerationPolicy.resolve(:create, false)
-
     with {:ok, session} <- get_image_session(conn, id),
-         {:ok, session} <- recover_stuck_generation(session, user.id, policy.credit_cost) do
+         {:ok, session} <- recover_stuck_generation(session) do
       session = ThumbnailSessions.get_session_with_messages(session.id)
       json(conn, ThumbnailSessions.serialize_session(session))
     else
@@ -116,11 +111,9 @@ defmodule ClippsterServerWeb.AIImageController do
 
   def send_message(conn, %{"id" => id, "message" => message}) do
     api_key = get_api_key()
-    user = conn.assigns.current_user
-    policy = ImageGenerationPolicy.resolve(:create, false)
 
     with {:ok, session} <- get_image_session(conn, id),
-         {:ok, session} <- recover_stuck_generation(session, user.id, policy.credit_cost),
+         {:ok, session} <- recover_stuck_generation(session),
          :ok <- validate_chat_status(session),
          {:ok, session} <- clear_pending_action_prompt(session),
          {:ok, user_message} <- ThumbnailSessions.create_message(session.id, "user", message) do
@@ -162,11 +155,9 @@ defmodule ClippsterServerWeb.AIImageController do
 
   def prepare_prompt(conn, %{"id" => id}) do
     api_key = get_api_key()
-    user = conn.assigns.current_user
-    policy = ImageGenerationPolicy.resolve(:create, false)
 
     with {:ok, session} <- get_image_session(conn, id),
-         {:ok, session} <- recover_stuck_generation(session, user.id, policy.credit_cost),
+         {:ok, session} <- recover_stuck_generation(session),
          :ok <- validate_discovery_status(session),
          :ok <- validate_ready_to_generate(session),
          {:ok, prepared} <- ImageComposer.prepare_prompt(session, api_key),
@@ -248,15 +239,12 @@ defmodule ClippsterServerWeb.AIImageController do
   end
 
   def trigger_generation(conn, %{"id" => id}) do
-    user = conn.assigns.current_user
-    policy = ImageGenerationPolicy.resolve(:create, false)
-
     with {:ok, session} <- get_image_session(conn, id),
-         {:ok, session} <- recover_stuck_generation(session, user.id, policy.credit_cost),
+         {:ok, session} <- recover_stuck_generation(session),
          :ok <- validate_discovery_status(session),
          :ok <- validate_ready_to_generate(session),
          {:ok, prompt, aspect_ratio} <- prepared_prompt(session),
-         {:ok, session} <- claim_and_charge(session, user.id, policy.credit_cost) do
+         {:ok, session} <- ThumbnailSessions.claim_generation(session) do
       try do
         case ImageComposer.generate(session, prompt, aspect_ratio, get_api_key()) do
           {:ok, generated} ->
@@ -276,19 +264,17 @@ defmodule ClippsterServerWeb.AIImageController do
                 json(conn, ThumbnailSessions.serialize_session(saved))
 
               {:error, reason} ->
-                generation_failed(conn, session, user.id, policy.credit_cost, reason, "discovery")
+                generation_failed(conn, session, reason, "discovery")
             end
 
           {:error, reason} ->
-            generation_failed(conn, session, user.id, policy.credit_cost, reason, "discovery")
+            generation_failed(conn, session, reason, "discovery")
         end
       rescue
         error ->
           generation_failed(
             conn,
             session,
-            user.id,
-            policy.credit_cost,
             Exception.message(error),
             "discovery"
           )
@@ -313,29 +299,17 @@ defmodule ClippsterServerWeb.AIImageController do
         |> put_status(:conflict)
         |> json(%{error: "Answer the assistant's follow-up question before generating"})
 
-      {:error, :insufficient_credits, remaining} ->
-        conn
-        |> put_status(:payment_required)
-        |> json(%{
-          error: "Insufficient credits",
-          required: policy.credit_cost,
-          remaining: remaining
-        })
-
       {:error, reason} ->
         conn |> put_status(:unprocessable_entity) |> json(%{error: inspect(reason)})
     end
   end
 
   def trigger_revision(conn, %{"id" => id}) do
-    user = conn.assigns.current_user
-    policy = ImageGenerationPolicy.resolve(:edit, true)
-
     with {:ok, session} <- get_image_session(conn, id),
          :ok <- validate_revision_status(session),
          :ok <- validate_ready_to_edit(session),
          {:ok, prompt, aspect_ratio} <- prepared_edit_prompt(session),
-         {:ok, session} <- claim_revision_and_charge(session, user.id, policy.credit_cost) do
+         {:ok, session} <- ThumbnailSessions.claim_revision(session) do
       try do
         case ImageComposer.edit(session, prompt, aspect_ratio, get_api_key()) do
           {:ok, edited} ->
@@ -355,19 +329,17 @@ defmodule ClippsterServerWeb.AIImageController do
                 json(conn, ThumbnailSessions.serialize_session(saved))
 
               {:error, reason} ->
-                generation_failed(conn, session, user.id, policy.credit_cost, reason, "generated")
+                generation_failed(conn, session, reason, "generated")
             end
 
           {:error, reason} ->
-            generation_failed(conn, session, user.id, policy.credit_cost, reason, "generated")
+            generation_failed(conn, session, reason, "generated")
         end
       rescue
         error ->
           generation_failed(
             conn,
             session,
-            user.id,
-            policy.credit_cost,
             Exception.message(error),
             "generated"
           )
@@ -391,15 +363,6 @@ defmodule ClippsterServerWeb.AIImageController do
         conn
         |> put_status(:conflict)
         |> json(%{error: "Describe the changes you want before applying an edit"})
-
-      {:error, :insufficient_credits, remaining} ->
-        conn
-        |> put_status(:payment_required)
-        |> json(%{
-          error: "Insufficient credits",
-          required: policy.credit_cost,
-          remaining: remaining
-        })
 
       {:error, reason} ->
         conn |> put_status(:unprocessable_entity) |> json(%{error: inspect(reason)})
@@ -448,12 +411,8 @@ defmodule ClippsterServerWeb.AIImageController do
     end
   end
 
-  # A crashed generate can leave status=generating with credits already deducted.
-  # Recover empty failed attempts so the user can retry without being stuck.
-  defp recover_stuck_generation(%{status: "generating"} = session, user_id, credit_cost) do
+  defp recover_stuck_generation(%{status: "generating"} = session) do
     if stuck_failed_generation?(session) do
-      _ = Credits.add_credits(user_id, credit_cost)
-
       case ThumbnailSessions.update_session_status(session, "discovery") do
         {:ok, recovered} -> {:ok, recovered}
         {:error, reason} -> {:error, reason}
@@ -463,16 +422,18 @@ defmodule ClippsterServerWeb.AIImageController do
     end
   end
 
-  defp recover_stuck_generation(session, _user_id, _credit_cost), do: {:ok, session}
+  defp recover_stuck_generation(session), do: {:ok, session}
 
   defp stuck_failed_generation?(session) do
-    blank_url?(session.thumbnail_url) and blank_candidates?(session.candidates)
+    DateTime.diff(DateTime.utc_now(), session.updated_at) >= 900 and
+      blank_url?(session.thumbnail_url) and blank_candidates?(session.candidates)
   end
 
   defp blank_url?(url) when url in [nil, ""], do: true
   defp blank_url?(_), do: false
 
   defp blank_candidates?(candidates) when candidates in [nil, []], do: true
+
   defp blank_candidates?(candidates) when is_list(candidates) do
     Enum.all?(candidates, fn
       %{"url" => url} -> blank_url?(url)
@@ -480,6 +441,7 @@ defmodule ClippsterServerWeb.AIImageController do
       _ -> true
     end)
   end
+
   defp blank_candidates?(_), do: true
 
   defp prepared_prompt(session) do
@@ -556,116 +518,44 @@ defmodule ClippsterServerWeb.AIImageController do
     })
   end
 
-  defp check_credits(user_id, needed) do
-    case Credits.get_user_balance(user_id) do
-      {:ok, %{hours_remaining: remaining}} ->
-        if Decimal.compare(remaining, Decimal.new(to_string(needed))) != :lt do
-          :ok
-        else
-          {:error, :insufficient_credits, Decimal.to_float(remaining)}
-        end
+  defp generation_failed(conn, session, reason, reset_status) do
+    case ThumbnailSessions.update_session_status(session, reset_status) do
+      {:ok, _} ->
+        conn |> put_status(:unprocessable_entity) |> json(%{error: format_error(reason)})
 
-      _ ->
-        {:error, :insufficient_credits, 0}
-    end
-  end
-
-  defp claim_and_charge(session, user_id, credit_cost) do
-    case ThumbnailSessions.claim_generation(session) do
-      {:ok, claimed} ->
-        case check_credits(user_id, credit_cost) do
-          :ok ->
-            case Credits.deduct_credits(user_id, credit_cost) do
-              {:ok, _balance} ->
-                {:ok, claimed}
-
-              {:error, reason} ->
-                ThumbnailSessions.update_session_status(claimed, "discovery")
-                credit_deduction_error(user_id, credit_cost, reason)
-            end
-
-          error ->
-            ThumbnailSessions.update_session_status(claimed, "discovery")
-            error
-        end
-
-      error ->
-        error
-    end
-  end
-
-  defp claim_revision_and_charge(session, user_id, credit_cost) do
-    case ThumbnailSessions.claim_revision(session) do
-      {:ok, claimed} ->
-        case check_credits(user_id, credit_cost) do
-          :ok ->
-            case Credits.deduct_credits(user_id, credit_cost) do
-              {:ok, _balance} ->
-                {:ok, claimed}
-
-              {:error, reason} ->
-                ThumbnailSessions.update_session_status(claimed, "generated")
-                credit_deduction_error(user_id, credit_cost, reason)
-            end
-
-          error ->
-            ThumbnailSessions.update_session_status(claimed, "generated")
-            error
-        end
-
-      error ->
-        error
-    end
-  end
-
-  defp generation_failed(conn, session, user_id, credit_cost, reason, reset_status) do
-    refund_result = Credits.add_credits(user_id, credit_cost)
-    reset_result = ThumbnailSessions.update_session_status(session, reset_status)
-
-    error =
-      case {refund_result, reset_result} do
-        {{:ok, _credit}, {:ok, _session}} -> inspect(reason)
-        other -> "#{inspect(reason)}; compensation failed: #{inspect(other)}"
-      end
-
-    conn
-    |> put_status(:unprocessable_entity)
-    |> json(%{error: error})
-  end
-
-  defp credit_deduction_error(user_id, credit_cost, reason) do
-    case check_credits(user_id, credit_cost) do
-      {:error, :insufficient_credits, remaining} ->
-        {:error, :insufficient_credits, remaining}
-
-      _ ->
-        {:error, {:credit_deduction_failed, reason}}
+      {:error, _} ->
+        conn
+        |> put_status(:internal_server_error)
+        |> json(%{error: "Failed to reset image session"})
     end
   end
 
   defp require_ai_editor_access(conn, _opts) do
-    if EditorAccess.can_access_image_editor?(conn.assigns.current_user) do
+    if EditorAccess.can_access_creator_tools?(conn.assigns.current_user) do
       conn
     else
       conn
       |> put_status(:forbidden)
-      |> json(%{error: "AI Image Creator requires access on a Creator or Pro plan."})
+      |> json(%{error: "AI Image Creator requires an active Creator plan."})
       |> halt()
     end
   end
-
 
   defp parse_candidate_index(params) do
     raw = Map.get(params, "candidate_index", Map.get(params, "index", 0))
 
     cond do
-      is_integer(raw) and raw >= 0 -> {:ok, raw}
+      is_integer(raw) and raw >= 0 ->
+        {:ok, raw}
+
       is_binary(raw) ->
         case Integer.parse(raw) do
           {index, ""} when index >= 0 -> {:ok, index}
           _ -> {:error, :invalid_candidate_index}
         end
-      true -> {:error, :invalid_candidate_index}
+
+      true ->
+        {:error, :invalid_candidate_index}
     end
   end
 

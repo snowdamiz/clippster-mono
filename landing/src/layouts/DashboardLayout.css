@@ -154,3 +154,9 @@
     width: 220px;
   }
 }
+
+/* The compact dashboard normally keeps the sidebar outside the viewport. */
+.dashboard-sidebar-wrapper.show-for-tour {
+  transform: none;
+  transition: none;
+}
