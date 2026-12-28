@@ -4,7 +4,7 @@ defmodule ClippsterServerWeb.AIVideoControllerTest do
   import ClippsterServer.AccountsFixtures
 
   alias ClippsterServer.Auth.TokenGenerator
-  alias ClippsterServer.{Credits, Repo}
+  alias ClippsterServer.Credits
 
   defp auth_conn(conn, user) do
     {:ok, token} =
@@ -31,11 +31,7 @@ defmodule ClippsterServerWeb.AIVideoControllerTest do
   @files %{"compositions/title.html" => "<html></html>"}
 
   setup %{conn: conn} do
-    user =
-      email_user_fixture()
-      |> Ecto.Changeset.change(is_admin: true)
-      |> Repo.update!()
-      |> with_credits!(50)
+    user = active_creator_fixture() |> with_credits!(50)
 
     %{conn: auth_conn(conn, user), user: user}
   end
@@ -117,7 +113,7 @@ defmodule ClippsterServerWeb.AIVideoControllerTest do
     %{"run" => run} =
       conn |> post(~p"/api/ai/video/sessions/#{id}/runs", %{kind: "generate", request: "Go"}) |> json_response(200)
 
-    assert balance(user) == 50.0
+    assert balance(user) == 40.0
 
     busy = conn |> patch(~p"/api/ai/video/sessions/#{id}", %{document: @document})
     assert json_response(busy, 409)
@@ -135,7 +131,7 @@ defmodule ClippsterServerWeb.AIVideoControllerTest do
     %{"run" => revise} =
       conn |> post(~p"/api/ai/video/sessions/#{id}/runs", %{kind: "revise", request: "No change"}) |> json_response(200)
 
-    assert balance(user) == 50.0
+    assert balance(user) == 35.0
 
     %{"run" => revised} =
       conn
@@ -143,7 +139,7 @@ defmodule ClippsterServerWeb.AIVideoControllerTest do
       |> json_response(200)
 
     assert revised["refunded"]
-    assert balance(user) == 50.0
+    assert balance(user) == 40.0
   end
 
   test "the compose-music choice is saved and a run can add the music it composed", %{conn: conn} do
@@ -194,15 +190,19 @@ defmodule ClippsterServerWeb.AIVideoControllerTest do
       conn |> post(~p"/api/ai/video/sessions/#{id}/runs", %{kind: "generate", request: "Go"}) |> json_response(200)
 
     failed = conn |> post(~p"/api/ai/video/runs/#{run["id"]}/fail", %{reason: "Cancelled"}) |> json_response(200)
-    refute failed["run"]["refunded"]
+    assert failed["run"]["refunded"]
     assert balance(user) == 50.0
 
     session = conn |> get(~p"/api/ai/video/sessions/#{id}") |> json_response(200)
     assert session["status"] == "draft"
     assert session["running_run"] == nil
-    assert [%{"role" => "user", "content" => "Go"}, %{"role" => "assistant", "content" => "Stopped."}] = session["messages"]
+    assert [
+             %{"role" => "user", "content" => "Go"},
+             %{"role" => "assistant", "content" => "Stopped. You weren't charged."}
+           ] = session["messages"]
 
     conn |> post(~p"/api/ai/video/runs/#{run["id"]}/fail", %{reason: "Cancelled"}) |> json_response(200)
+    assert balance(user) == 50.0
     assert length((conn |> get(~p"/api/ai/video/sessions/#{id}") |> json_response(200))["messages"]) == 2
   end
 end

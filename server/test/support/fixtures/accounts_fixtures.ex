@@ -63,6 +63,16 @@ defmodule ClippsterServer.AccountsFixtures do
     user
   end
 
+  def active_creator_fixture do
+    email_user_fixture()
+    |> Ecto.Changeset.change(
+      subscription_tier: "creator",
+      subscription_status: "active",
+      subscription_end_date: DateTime.utc_now() |> DateTime.add(30, :day) |> DateTime.truncate(:second)
+    )
+    |> Repo.update!()
+  end
+
   @doc """
   Builds oauth_info attrs as returned from Google userinfo.
   """
