@@ -1,37 +1,26 @@
 defmodule ClippsterServer.AI.EditorAccessTest do
-  use ClippsterServer.DataCase, async: true
-
+  use ExUnit.Case, async: true
   alias ClippsterServer.AI.EditorAccess
 
-  test "allows admins or explicitly enabled Creator and Pro users only" do
-    assert EditorAccess.can_access_video_editor?(%{
-             is_admin: true,
-             ai_editor_enabled: false,
-             subscription_tier: "basic"
-           })
+  test "video requires a paid plan, image and overlay require Creator" do
+    for tier <- ["basic", "starter", "creator", "pro"], status <- ["active", "cancelled"] do
+      user = %{
+        subscription_tier: tier,
+        subscription_status: status,
+        subscription_end_date: DateTime.add(DateTime.utc_now(), 3600)
+      }
 
-    assert EditorAccess.can_access_video_editor?(%{
-             is_admin: false,
-             ai_editor_enabled: true,
-             subscription_tier: "creator"
-           })
+      assert EditorAccess.can_access_video_editor?(user)
+      assert EditorAccess.can_access_creator_tools?(user) == (tier == "creator")
+      refute EditorAccess.can_access_video_editor?(%{user | subscription_status: "expired"})
 
-    assert EditorAccess.can_access_video_editor?(%{
-             is_admin: false,
-             ai_editor_enabled: true,
-             subscription_tier: "pro"
-           })
+      refute EditorAccess.can_access_video_editor?(%{
+               user
+               | subscription_end_date: DateTime.add(DateTime.utc_now(), -10)
+             })
+    end
 
-    refute EditorAccess.can_access_video_editor?(%{
-             is_admin: false,
-             ai_editor_enabled: true,
-             subscription_tier: "starter"
-           })
-
-    refute EditorAccess.can_access_video_editor?(%{
-             is_admin: false,
-             ai_editor_enabled: false,
-             subscription_tier: "pro"
-           })
+    refute EditorAccess.can_access_creator_tools?(nil)
+    refute EditorAccess.can_access_video_editor?(%{subscription_tier: "free", is_admin: true})
   end
 end

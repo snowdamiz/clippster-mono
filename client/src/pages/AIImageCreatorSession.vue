@@ -34,9 +34,9 @@
           <Sparkles class="size-3.5 shrink-0 text-ai" />
           <span class="truncate">
             <template v-if="hasGeneratedImage">
-              Revisions · {{ IMAGE_EDIT_CREDIT_COST }} credits each · chat is free
+              Revisions included with Creator
             </template>
-            <template v-else>True image creation · {{ IMAGE_CREATION_CREDIT_COST }} credits</template>
+            <template v-else>Image creation included with Creator</template>
           </span>
         </div>
 
@@ -80,8 +80,8 @@
             <Sparkles />
             {{
               session?.status === 'generating'
-                ? `Retry create · ${IMAGE_CREATION_CREDIT_COST} credits`
-                : `Create image · ${IMAGE_CREATION_CREDIT_COST} credits`
+                ? `Retry create`
+                : `Create image`
             }}
           </Button>
           <Button
@@ -92,7 +92,7 @@
             @click="onRevise"
           >
             <Sparkles />
-            Apply changes · {{ IMAGE_EDIT_CREDIT_COST }} credits
+            Apply changes
           </Button>
           <ChatComposer
             ref="inputEl"
@@ -203,7 +203,6 @@
   import { IconTile } from '@/components/ui/icon-tile';
   import { useAIImageSession } from '@/composables/useAIImageSession';
   import type { AIChatMessage } from '@/types/ai-chat';
-  import { IMAGE_CREATION_CREDIT_COST, IMAGE_EDIT_CREDIT_COST } from '@/utils/imageGenerationPolicy';
   import {
     createWorkableImageProject,
     exportImageToDisk,

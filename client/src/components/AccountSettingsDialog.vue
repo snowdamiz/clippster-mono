@@ -296,7 +296,7 @@
           </SettingsSection>
 
           <SettingsSection
-            v-if="desktopToolsAvailable"
+            v-if="desktopToolsAvailable && tourRestartOptions.length"
             title="App tours"
             description="Restart a guided tour anytime. Skip or finish marks it complete."
           >
@@ -433,18 +433,8 @@
 
   const authStore = useAuthStore();
   const prefsStore = useUserPreferencesStore();
-  const { restartTour } = useAppTour();
+  const { restartTour, tourRestartOptions } = useAppTour();
   const restartingTour = ref<TourId | null>(null);
-
-  const tourRestartOptions: { id: TourId; label: string; desc: string }[] = [
-    { id: 'desktop_sidebar', label: 'Sidebar overview', desc: 'Browse, Library, Create, Manage' },
-    { id: 'page_creators', label: 'My Creators', desc: 'Add creator and profile tabs' },
-    { id: 'page_live_clip', label: 'Live Streams', desc: 'Track, Watch, Rec, Auto' },
-    { id: 'page_vods', label: 'Download Video', desc: 'Platforms and VOD search' },
-    { id: 'page_projects', label: 'Video library', desc: 'Detect, Transcribe, Pre-Edit' },
-    { id: 'page_video_editor', label: 'Video Editor', desc: 'Timeline editor overview' },
-    { id: 'page_image_editor', label: 'Image Editor', desc: 'Canvas editor overview' },
-  ];
 
   async function onRestartTour(tourId: TourId) {
     restartingTour.value = tourId;

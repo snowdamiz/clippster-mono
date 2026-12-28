@@ -84,12 +84,24 @@ jobs:
         with:
           node-version-file: '.node-version'
       - name: Deploy server to Cloudflare
+        shell: bash
         working-directory: server/cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           npm ci
-          npx wrangler deploy
+          log=$(mktemp)
+          for attempt in 1 2 3; do
+            if npx wrangler deploy 2>&1 | tee "$log"; then
+              break
+            fi
+            # Retry only registry failures before the container was built.
+            if (( attempt == 3 )) || ! grep -Eq 'failed to resolve source metadata for .*: 5[0-9]{2} ' "$log"; then
+              exit 1
+            fi
+            echo "::warning::Registry unavailable. Retrying server build in $((attempt * 15)) seconds."
+            sleep "$((attempt * 15))"
+          done
 
   deploy-web:
     needs: [verify-web, deploy-server]

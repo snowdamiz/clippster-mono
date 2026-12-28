@@ -22,8 +22,6 @@
     </main>
     <!-- Authentication Modal -->
     <AuthModal v-model="showAuthModal" />
-    <!-- App tour -->
-    <AppTourWelcomeDialog :show="showWelcome" @take="acceptWelcome" @skip="skipWelcome" />
   </div>
 </template>
 
@@ -32,7 +30,6 @@
   import { useRoute } from 'vue-router';
   import DashboardSidebar from '@/components/DashboardSidebar.vue';
   import AuthModal from '@/components/AuthModal.vue';
-  import AppTourWelcomeDialog from '@/components/tour/AppTourWelcomeDialog.vue';
   import { useAuthStore } from '@/stores/auth';
   import { useUserPreferencesStore } from '@/stores/userPreferences';
   import { subscriptionStillCoversAccess } from '@/composables/useSubscription';
@@ -42,7 +39,7 @@
   const route = useRoute();
   const authStore = useAuthStore();
   const { expand } = useSidebarState();
-  const { showWelcome, acceptWelcome, skipWelcome, maybeShowSidebarWelcome } = useAppTour();
+  const { maybeShowSidebarWelcome } = useAppTour();
   const preferencesStore = useUserPreferencesStore();
   const { forceSidebarExpanded } = useTourFlags();
   const showAuthModal = ref(false);

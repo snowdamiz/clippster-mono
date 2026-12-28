@@ -50,6 +50,7 @@
       <section class="flex min-h-0 min-w-0 items-center justify-center overflow-hidden bg-surface-sunken p-4">
         <StudioPreview
           ref="previewRef"
+          :overlay="hasOverlays ? overlay : null"
           :mode="recorder.mode.value"
           :aspect-ratio="recorder.aspectRatio.value"
           :layout="studioLayout.layout.value"
@@ -67,6 +68,7 @@
       <!-- Right rail: branding, templates, record controls -->
       <aside class="flex min-h-0 min-w-0 flex-col border-l border-line-subtle bg-surface">
         <div class="min-h-0 flex-1 divide-y divide-line-subtle overflow-y-auto">
+          <StudioOverlay v-if="hasOverlays" :disabled="isRecordingActive" @change="overlay = $event" />
           <StudioBrandingPanel
             v-model:selected-profile-id="selectedProfileId"
             :profiles="personalProfiles"
@@ -149,7 +151,11 @@
 
 <script setup lang="ts">
   import { promptDialog } from '@/composables/useDialogs';
-  import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+  import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
+  import { useAuthStore } from '@/stores/auth';
+  import { canAccessCreatorTools } from '@/utils/aiVideoAccess';
+  import StudioOverlay from '@/overlay/StudioOverlay.vue';
+  import type { StudioOverlaySource } from '@/types/studio';
   import { useRouter } from 'vue-router';
   import { open as openFileDialog } from '@tauri-apps/plugin-dialog';
   import { Circle, Disc, Maximize2, Minimize2, Square } from 'lucide-vue-next';
@@ -202,6 +208,9 @@
   import type { CreatorWatermarkSettings } from '@/components/WatermarkPositionPicker.vue';
 
   const router = useRouter();
+  const auth = useAuthStore();
+  const hasOverlays = computed(() => canAccessCreatorTools(auth.user));
+  const overlay = shallowRef<StudioOverlaySource | null>(null);
   const { success, error: showError } = useToast();
   const recorder = useStudioRecorder();
   const canvasRecorder = useStudioCanvasRecorder();

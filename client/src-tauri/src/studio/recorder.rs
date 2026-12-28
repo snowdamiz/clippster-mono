@@ -291,18 +291,20 @@ pub async fn save_recording_bytes(
     bytes: Vec<u8>,
 ) -> Result<StudioRecordingResult, String> {
     let dir = studio_output_dir(app)?;
-    let filename = format!(
-        "studio_{}.webm",
-        chrono::Utc::now().format("%Y%m%d_%H%M%S")
+    let stem = format!(
+        "studio_{}_{}",
+        chrono::Utc::now().format("%Y%m%d_%H%M%S"),
+        uuid::Uuid::new_v4().simple()
     );
-    let path = dir.join(filename);
+    let mut ffmpeg = crate::ffmpeg_sidecar::ffmpeg_command(app, false)?.into_std();
+    let path = tokio::task::spawn_blocking(move || {
+        super::webm::save(&dir, &stem, &bytes, &mut ffmpeg)
+    })
+    .await
+    .map_err(|e| format!("Recording task failed: {e}"))??;
     let output_path = path.to_string_lossy().to_string();
-
-    std::fs::write(&path, &bytes).map_err(|e| format!("Failed to write recording: {}", e))?;
-
     let metadata = crate::storage::get_video_metadata(app.clone(), output_path.clone()).await?;
-
-    let file_size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(bytes.len() as u64);
+    let file_size = std::fs::metadata(&path).map_err(|e| e.to_string())?.len();
 
     Ok(StudioRecordingResult {
         file_path: output_path,

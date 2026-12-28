@@ -1,182 +1,64 @@
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
-import {
-  type TourId,
-  type TourStep,
-  type CompletedTours,
-  TOUR_VERSION,
-  landingOrgTour,
-  filterVisibleSteps,
-} from '@clippster/app-tour'
+import { useEffect, useState } from 'react'
+import { guides, TOUR_VERSION, tourTarget, type CompletedTours } from '@clippster/app-tour'
 import { api } from '@/lib/api'
 import { useAuth } from '@/hooks/useAuth'
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10)
+type WebTour = 'landing_org' | 'team_shortcuts'
+const replayEvent = 'clippster:replay-tour'
+
+export function restartTour(id: WebTour) {
+  window.dispatchEvent(new CustomEvent(replayEvent, { detail: id }))
 }
 
-type TourStore = {
-  activeTourId: TourId | null
-  currentStepIndex: number
-  completedTours: CompletedTours
-  prefsLoaded: boolean
-}
-
-let store: TourStore = {
-  activeTourId: null,
-  currentStepIndex: 0,
-  completedTours: {},
-  prefsLoaded: false,
-}
-
-const listeners = new Set<() => void>()
-
-function emit() {
-  listeners.forEach((l) => l())
-}
-
-function setStore(partial: Partial<TourStore>) {
-  store = { ...store, ...partial }
-  emit()
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-function getSnapshot() {
-  return store
-}
-
-export function useAppTour() {
-  const { user, refreshUserData } = useAuth()
-  const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+export function useAppTour(admin: boolean) {
+  const { user } = useAuth()
+  const [completed, setCompleted] = useState<CompletedTours>()
+  const [active, setActive] = useState<WebTour>()
+  const [index, setIndex] = useState(0)
 
   useEffect(() => {
     let cancelled = false
-    async function load() {
-      try {
-        const res = await api.get<{ success: boolean; preferences?: { completed_tours?: CompletedTours } }>(
-          '/user/preferences'
-        )
-        if (!cancelled && res.success) {
-          setStore({
-            completedTours: res.preferences?.completed_tours || {},
-            prefsLoaded: true,
-          })
-          return
-        }
-      } catch {
-        /* ignore */
-      }
-      if (!cancelled) setStore({ prefsLoaded: true })
-    }
-    if (user) load()
-    else setStore({ prefsLoaded: true })
-    return () => {
-      cancelled = true
-    }
+    if (!user) return
+    api.get<{success: boolean; preferences?: {completed_tours?: CompletedTours}}>('/user/preferences')
+      .then(res => {
+        if (cancelled || !res.success) return
+        const done = res.preferences?.completed_tours || {}
+        setCompleted(done)
+        if (!done.landing_org) setActive(current => current ?? 'landing_org')
+      }).catch(() => {/* Wait for a successful preferences load before auto-starting. */})
+    return () => { cancelled = true }
   }, [user?.id])
 
-  const hasCompleted = useCallback(
-    (tourId: TourId) => !!snapshot.completedTours[tourId],
-    [snapshot.completedTours]
-  )
-
-  const activeSteps = useMemo<TourStep[]>(() => {
-    if (!snapshot.activeTourId) return []
-    if (snapshot.activeTourId !== 'landing_org') return []
-    return filterVisibleSteps(landingOrgTour.steps, {
-      isAdmin: !!user?.is_admin,
-      completedTours: snapshot.completedTours,
-      isTourActive: true,
-    })
-  }, [snapshot.activeTourId, snapshot.completedTours, user?.is_admin])
-
-  const currentStep = activeSteps[snapshot.currentStepIndex] ?? null
-  const progress = {
-    current: snapshot.currentStepIndex + 1,
-    total: Math.max(activeSteps.length, 1),
-  }
-
-  const markTourComplete = useCallback(
-    async (tourId: TourId) => {
-      const next = { ...store.completedTours, [tourId]: todayIso() }
-      setStore({ completedTours: next })
-      try {
-        await api.patch('/user/preferences', {
-          completed_tours: next,
-          tour_version_seen: TOUR_VERSION,
-        })
-        await refreshUserData?.()
-      } catch {
-        /* ignore */
-      }
-    },
-    [refreshUserData]
-  )
-
-  const startTour = useCallback((tourId: TourId) => {
-    setStore({ activeTourId: tourId, currentStepIndex: 0 })
-  }, [])
-
-  const clearTour = useCallback(() => {
-    setStore({ activeTourId: null, currentStepIndex: 0 })
-  }, [])
-
-  const finishTour = useCallback(async () => {
-    const id = store.activeTourId
-    clearTour()
-    if (id) await markTourComplete(id)
-  }, [clearTour, markTourComplete])
-
-  const nextStep = useCallback(async () => {
-    if (store.currentStepIndex >= activeSteps.length - 1) {
-      await finishTour()
-      return
+  useEffect(() => {
+    function replay(event: Event) {
+      const id = (event as CustomEvent).detail
+      if (id !== 'landing_org' && id !== 'team_shortcuts') return
+      setIndex(0)
+      setActive(id)
     }
-    setStore({ currentStepIndex: store.currentStepIndex + 1 })
-  }, [activeSteps.length, finishTour])
+    window.addEventListener(replayEvent, replay)
+    return () => window.removeEventListener(replayEvent, replay)
+  }, [])
 
-  const skipTour = useCallback(async () => {
-    await finishTour()
-  }, [finishTour])
-
-  const restartTour = useCallback(
-    async (tourId: TourId) => {
-      const next = { ...store.completedTours }
-      delete next[tourId]
-      setStore({ completedTours: next })
-      try {
-        await api.patch('/user/preferences', { completed_tours: next })
-      } catch {
-        /* ignore */
-      }
-      startTour(tourId)
-    },
-    [startTour]
-  )
-
-  const maybeStartLandingOrgTour = useCallback(() => {
-    if (!store.prefsLoaded) return
-    if (store.completedTours.landing_org) return
-    if (store.activeTourId) return
-    startTour('landing_org')
-  }, [startTour, snapshot.prefsLoaded, snapshot.completedTours, snapshot.activeTourId])
-
+  if (!active || !user) return
+  const guide = guides[active]
+  const steps = guide.steps.filter(step =>
+    (admin || !['nav-members', 'nav-social', 'nav-billing', 'nav-settings'].includes(step.target))
+    && tourTarget(step))
+  const step = steps[index]
+  if (!step) return
+  function finish() {
+    setActive(undefined)
+    if (!completed || !active) return
+    const next = { ...completed, [active]: new Date().toISOString().slice(0,10) }
+    setCompleted(next)
+    void api.patch('/user/preferences', { completed_tours: next, tour_version_seen: TOUR_VERSION })
+      .catch(() => console.warn('Could not sync tour progress'))
+  }
   return {
-    activeTourId: snapshot.activeTourId,
-    currentStep,
-    progress,
-    isTourActive: snapshot.activeTourId !== null,
-    prefsLoaded: snapshot.prefsLoaded,
-    completedTours: snapshot.completedTours,
-    hasCompleted,
-    startTour,
-    nextStep,
-    skipTour,
-    finishTour,
-    restartTour,
-    maybeStartLandingOrgTour,
+    name: guide.name, step, current: index + 1, total: steps.length,
+    back: () => setIndex(Math.max(index - 1, 0)),
+    next: () => index + 1 === steps.length ? finish() : setIndex(index + 1),
+    skip: finish,
   }
 }

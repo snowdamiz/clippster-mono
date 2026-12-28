@@ -381,7 +381,7 @@ defmodule ClippsterServerWeb.AIVideoController do
     else
       conn
       |> put_status(:forbidden)
-      |> json(%{error: "AI Video requires access on a Creator or Pro plan."})
+      |> json(%{error: "AI Video requires an active paid plan."})
       |> halt()
     end
   end

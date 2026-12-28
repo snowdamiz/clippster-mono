@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { subscriptionStillCoversAccess } from '@/composables/useSubscription';
 import { featureFlags } from '@/composables/useFeatureFlags';
-import { canAccessAIVideo } from '@/utils/aiVideoAccess';
+import { canAccessAIVideo, canAccessCreatorTools } from '@/utils/aiVideoAccess';
 import { canAccessCampaigns, canAccessImageEditor } from '@/utils/featureAccess';
 
 const router = createRouter({
@@ -144,7 +144,7 @@ const router = createRouter({
       path: '/ai-image',
       name: 'ai-image',
       component: () => import('@/layouts/DashboardLayout.vue'),
-      meta: { requiresAuth: true, requiresImageEditorAccess: true },
+      meta: { requiresAuth: true, requiresCreatorTools: true },
       children: [
         {
           path: '',
@@ -157,13 +157,25 @@ const router = createRouter({
       path: '/ai-image/session',
       name: 'ai-image-session',
       component: () => import('@/pages/AIImageCreatorSession.vue'),
-      meta: { requiresAuth: true, requiresImageEditorAccess: true, noLayout: true },
+      meta: { requiresAuth: true, requiresCreatorTools: true, noLayout: true },
     },
     {
       path: '/ai-image/thumbnail',
       name: 'ai-image-thumbnail',
       component: () => import('@/pages/AIThumbnailGenerator.vue'),
       meta: { requiresAuth: true, requiresImageEditorAccess: true, noLayout: true },
+    },
+    {
+      path: '/overlay-creator',
+      component: () => import('@/layouts/DashboardLayout.vue'),
+      meta: { requiresAuth: true, requiresCreatorTools: true },
+      children: [{ path: '', name: 'overlay-projects', component: () => import('@/overlay/Projects.vue') }],
+    },
+    {
+      path: '/overlay-creator/edit/:id',
+      name: 'overlay-editor',
+      component: () => import('@/overlay/Editor.vue'),
+      meta: { requiresAuth: true, requiresCreatorTools: true, noLayout: true },
     },
     {
       path: '/studio/record/session',
@@ -748,6 +760,11 @@ router.beforeEach(async (to, _from, next) => {
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     // Auth gate in App.vue will show modal, but we still prevent route navigation
     next(false);
+    return;
+  }
+
+  if (to.meta.requiresCreatorTools && !canAccessCreatorTools(authStore.user)) {
+    next('/projects');
     return;
   }
 

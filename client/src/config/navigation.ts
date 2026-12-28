@@ -21,6 +21,7 @@ import {
   Image,
   Headphones,
   Music,
+  Layers,
   Disc,
   Sparkles,
 } from 'lucide-vue-next';
@@ -161,7 +162,13 @@ export const navigationItems: NavigationItem[] = [
     group: 'create',
   },
   {
-    name: 'Recording',
+    name: 'Overlay Creator',
+    path: '/overlay-creator',
+    icon: Layers,
+    group: 'create',
+  },
+  {
+    name: 'Recording Studio',
     path: '/studio/record',
     icon: Disc,
     group: 'create',

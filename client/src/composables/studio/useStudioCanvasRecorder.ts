@@ -22,27 +22,10 @@ export function useStudioCanvasRecorder() {
   let mediaRecorder: MediaRecorder | null = null;
   let chunks: Blob[] = [];
   let timerInterval: ReturnType<typeof setInterval> | null = null;
-  let animationFrameId: number | null = null;
   let audioContext: AudioContext | null = null;
   let micGainNode: GainNode | null = null;
   let shareGainNode: GainNode | null = null;
   let micStream: MediaStream | null = null;
-
-  function stopDrawLoop() {
-    if (animationFrameId !== null) {
-      cancelAnimationFrame(animationFrameId);
-      animationFrameId = null;
-    }
-  }
-
-  function startDrawLoop(onDraw: () => void) {
-    stopDrawLoop();
-    const loop = () => {
-      onDraw();
-      animationFrameId = requestAnimationFrame(loop);
-    };
-    loop();
-  }
 
   function stopTimer() {
     if (timerInterval) {
@@ -112,7 +95,8 @@ export function useStudioCanvasRecorder() {
     options.canvas.width = options.width;
     options.canvas.height = options.height;
 
-    startDrawLoop(options.onDraw);
+    // Resizing clears the canvas. Paint once before capture, then use StudioPreview's compositor loop.
+    options.onDraw();
 
     const videoStream = options.canvas.captureStream(options.fps);
     audioContext = new AudioContext();
@@ -178,7 +162,6 @@ export function useStudioCanvasRecorder() {
       else resolve();
     });
 
-    stopDrawLoop();
     cleanupAudio();
 
     const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
@@ -191,7 +174,6 @@ export function useStudioCanvasRecorder() {
 
   function dispose() {
     stopTimer();
-    stopDrawLoop();
     if (mediaRecorder && mediaRecorder.state !== 'inactive') {
       mediaRecorder.stop();
     }

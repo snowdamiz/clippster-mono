@@ -151,7 +151,7 @@ defmodule ClippsterServer.AI.VideoRunsTest do
 
   test "economics nets refunded credits against provider cost", %{user: user, session: session} do
     {:ok, run} = VideoRuns.start_agent_run(user.id, session, "generate", "x")
-    :ok = VideoRuns.record_usage(run, "anthropic/claude-opus-5.5", "video_agent_generate", %{"cost" => 1.5, "prompt_tokens" => 10})
+    :ok = VideoRuns.record_usage(run, "anthropic/claude-opus-5.6", "video_agent_generate", %{"cost" => 1.5, "prompt_tokens" => 10})
     {:ok, _} = VideoRuns.complete(run, false)
 
     {:ok, run} = VideoRuns.start_agent_run(user.id, session, "revise", "x")

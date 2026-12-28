@@ -12,7 +12,7 @@ defmodule ClippsterServer.AI.VideoGenerationPolicy do
   OPENROUTER_VIDEO_LABEL_MODEL. The planner defaults to the agent model.
   """
 
-  @default_agent_model "anthropic/claude-opus-5.5"
+  @default_agent_model "anthropic/claude-opus-5.6"
   @default_label_model "google/gemini-3.7-flash"
 
   @credit_costs %{"generate" => 10, "revise" => 5, "reference" => 2}

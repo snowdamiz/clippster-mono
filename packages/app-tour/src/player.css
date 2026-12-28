@@ -1,0 +1,167 @@
+dialog.clip-guide {
+  position: fixed;
+  pointer-events: auto;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  background: transparent;
+  color: #eef0f4;
+  font:
+    14px/1.5 Inter,
+    system-ui,
+    sans-serif;
+}
+.clip-guide::backdrop {
+  background: transparent;
+}
+.clip-guide.practice {
+  background: #0d1015;
+}
+.clip-guide img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.clip-guide [hidden] {
+  display: none;
+}
+.clip-guide .guide-focus {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #38bdf8;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 5px #38bdf81f,
+    0 0 0 3000px #04050880;
+}
+.clip-guide article {
+  position: absolute;
+  box-sizing: border-box;
+  width: min(calc(100% - 24px), clamp(312px, 28vw, 376px));
+  max-height: calc(100% - 24px);
+  padding: 18px 19px;
+  border-radius: 12px;
+  border: 1px solid #ffffff23;
+  background: #191c23;
+  box-shadow: 0 24px 64px -12px #000c;
+}
+.clip-guide article::before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border: solid #ffffff23;
+  border-width: 1px 0 0 1px;
+  transform: translate(-50%, -50%) rotate(var(--angle));
+}
+.clip-guide [data-side='right']::before {
+  left: 0;
+  top: var(--caret);
+  --angle: -45deg;
+}
+.clip-guide [data-side='left']::before {
+  left: 100%;
+  top: var(--caret);
+  --angle: 135deg;
+}
+.clip-guide [data-side='bottom']::before {
+  top: 0;
+  left: var(--caret);
+  --angle: 45deg;
+}
+.clip-guide [data-side='top']::before {
+  top: 100%;
+  left: var(--caret);
+  --angle: 225deg;
+}
+.clip-guide header,
+.clip-guide footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.clip-guide header {
+  font-size: 12px;
+  color: #a7b0bf;
+}
+.clip-guide strong {
+  flex: 1;
+  color: #7dd3fc;
+  font-weight: 600;
+}
+.clip-guide .guide-track {
+  height: 3px;
+  border-radius: 2px;
+  background: #ffffff14;
+  margin-top: 10px;
+}
+.clip-guide .guide-track div {
+  height: 100%;
+  background: #38bdf8;
+}
+.clip-guide h2 {
+  font:
+    600 19px/1.23 Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.45px;
+  margin: 16px 0 7px;
+  outline: none;
+}
+.clip-guide p {
+  color: #c5ccd7;
+  margin: 0 0 13px;
+}
+.clip-guide aside {
+  padding: 9px 11px;
+  background: #38bdf810;
+  color: #a9dffa;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.clip-guide footer {
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.clip-guide button {
+  cursor: pointer;
+  font-size: 13px;
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 6px 8px;
+}
+.clip-guide button:first-child {
+  margin-right: auto;
+  margin-left: -8px;
+  color: #adb5c2;
+}
+.clip-guide button:last-child {
+  font-weight: 600;
+  background: #eef0f4;
+  color: #0b0d11;
+  border-radius: 8px;
+  padding: 7px 16px;
+}
+.clip-guide button:hover {
+  background: #ffffff10;
+}
+.clip-guide button:last-child:hover {
+  background: #7dd3fc;
+}
+.clip-guide button:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+@media (max-height: 510px), (max-width: 370px) {
+  .clip-guide article {
+    overflow: auto;
+  }
+}

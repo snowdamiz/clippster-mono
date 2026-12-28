@@ -14,7 +14,7 @@
           <OptionTile
             title="Image"
             :icon="Images"
-            description="True image creation from a chat brief · 4 credits"
+            description="Create and revise images with chat · Included with Creator"
             :selected="creatorMode === 'image'"
             @select="creatorMode = 'image'"
           />

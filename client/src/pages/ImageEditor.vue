@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, provide, onMounted, onUnmounted, computed, watch, nextTick } from "vue";
+import { ref, provide, onMounted, onUnmounted, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
 	AlertTriangle,
@@ -38,12 +38,10 @@ import { useImageEditorProjects } from "@/composables/useImageEditorProjects";
 import { useFormatters } from "@/composables/useFormatters";
 import { useAuthStore } from "@/stores/auth";
 import type { ProjectSummary } from "@/services/imageEditorApi";
-import { useAppTour } from "@/composables/useAppTour";
 
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
-const { notifyEditorReadyForTour } = useAppTour();
 const { getRelativeTime: formatRelativeTimeFromUnix } = useFormatters();
 
 const isEditorLoading = ref(true);
@@ -193,19 +191,9 @@ watch(
 	},
 );
 
-watch(isEditorLoading, async (loading, wasLoading) => {
-	if (!isEditRoute.value) return;
-	if (wasLoading && !loading && !editorError.value) {
-		await nextTick();
-		const wantsTour = route.query.tour === '1';
-		notifyEditorReadyForTour(wantsTour ? 'page_image_editor' : undefined);
-	}
-});
-
 onMounted(async () => {
 	const projectId = route.query.projectId as string | undefined;
 	const coverForClip = route.query.coverForClip as string | undefined;
-	const isTourBootstrap = route.query.tour === "1";
 
 	// Legacy links used /design-studio?projectId=… — send them to the full-page editor route
 	if (!isEditRoute.value && (projectId || coverForClip)) {
@@ -227,11 +215,6 @@ onMounted(async () => {
 			return;
 		}
 
-		if (isTourBootstrap) {
-			await bootstrapTourImageProject();
-			return;
-		}
-
 		await router.replace({ path: "/design-studio" });
 		return;
 	}
@@ -239,36 +222,6 @@ onMounted(async () => {
 	isEditorLoading.value = false;
 	await loadProjects();
 });
-
-async function bootstrapTourImageProject() {
-	const preset = CANVAS_PRESETS.find((p) => p.id === "youtube-720") ?? CANVAS_PRESETS[0];
-	const canvasSize = { width: preset.width, height: preset.height };
-	const name = "Untitled Design";
-
-	try {
-		isEditorLoading.value = true;
-		await createImageProject({ name, canvasSize });
-		const doc = await flushAndSerializeActiveImageProject();
-		if (!doc) throw new Error("Failed to serialize project");
-
-		const backendProject = await projectManager.createProject({
-			name,
-			project_data: doc,
-			canvas_width: canvasSize.width,
-			canvas_height: canvasSize.height,
-		});
-
-		startCloudAutosave();
-		await router.replace({
-			path: "/design-studio/edit",
-			query: { projectId: backendProject.id.toString(), tour: "1" },
-		});
-	} catch (e) {
-		console.error("[ImageEditor] Failed to bootstrap tour project:", e);
-		editorError.value = e instanceof Error ? e.message : "Failed to create tour project";
-		isEditorLoading.value = false;
-	}
-}
 
 onUnmounted(() => {
 	stopCloudAutosave();
@@ -578,18 +531,6 @@ async function loadProjects() {
 	isLoadingProjects.value = true;
 	try {
 		await projectManager.listProjects();
-		// Purge leftover ephemeral tour projects from the old delete-on-exit flow
-		const leftovers = projectManager.projects.value.filter((p) => p.name === "Tour Demo");
-		for (const project of leftovers) {
-			try {
-				await projectManager.deleteProject(project.id);
-			} catch (e) {
-				console.warn("[ImageEditor] Failed to delete leftover Tour Demo project", project.id, e);
-			}
-		}
-		if (leftovers.length > 0) {
-			await projectManager.listProjects();
-		}
 	} catch (e) {
 		console.error("[ImageEditor] Failed to load projects:", e);
 	} finally {

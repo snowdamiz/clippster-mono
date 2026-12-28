@@ -152,3 +152,11 @@ export const DEFAULT_WATERMARK_RECT: StudioRect = {
   width: 0.2,
   height: 0.1,
 };
+
+/** A composited overlay on the captured canvas, independent of the studio's saved layout. */
+export interface StudioOverlaySource {
+  begin(width: number, height: number): void;
+  assigned(kind: string): boolean;
+  place(ctx: CanvasRenderingContext2D, kind: string): StudioRect | null;
+  composite(ctx: CanvasRenderingContext2D): void;
+}

@@ -431,19 +431,7 @@
     // Published together with its metadata so tiles never render half-loaded
     let loadedProjects: VideoEditorProject[] | null = null;
     try {
-      const allProjects = await getAllVideoEditorProjects();
-      // Purge leftover ephemeral tour projects from the old delete-on-exit flow
-      const leftovers = allProjects.filter((p) => p.name === 'Tour Demo');
-      for (const project of leftovers) {
-        try {
-          await deleteVideoEditorProject(project.id);
-        } catch (err) {
-          console.warn('[VideoEditor] Failed to delete leftover Tour Demo project', project.id, err);
-        }
-      }
-      loadedProjects = leftovers.length
-        ? allProjects.filter((p) => p.name !== 'Tour Demo')
-        : allProjects;
+      loadedProjects = await getAllVideoEditorProjects();
 
       // Load source counts, sources, thumbnails, and edit info for each project
       const counts = new Map<string, number>();

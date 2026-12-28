@@ -1,46 +1,23 @@
-export type TourId =
-  | 'desktop_sidebar'
-  | 'page_creators'
-  | 'page_live_clip'
-  | 'page_vods'
-  | 'page_projects'
-  | 'page_video_editor'
-  | 'page_image_editor'
-  | 'landing_org';
+import type { guides } from './steps';
 
+export type TourId = keyof typeof guides;
 export type TourPlacement = 'right' | 'left' | 'bottom' | 'top';
-
-export interface TourContext {
-  isAdmin?: boolean;
-  isAffiliate?: boolean;
-  isLiveClipEnabled?: boolean;
-  isRestricted?: boolean;
-  hasOrgMembership?: boolean;
-  isTourActive?: boolean;
-  completedTours?: Partial<Record<TourId, string>>;
-}
 
 export interface TourStep {
   id: string;
-  /** data-tour-id attribute value; empty string = centered / no spotlight */
-  target: string;
+  target?: string;
   title: string;
   body: string;
-  group?: string;
-  placement?: TourPlacement;
-  /** Optional route to navigate before highlighting */
-  route?: string;
-  /** When true, injects mock streamer/project for this step */
-  injectMock?: 'streamer' | 'project';
-  visible?: (ctx: TourContext) => boolean;
+  hint: string;
+  /** Practice scene coordinates in the original 1360 × 860 viewport. */
+  scene?: string;
+  box?: [number, number, number, number];
 }
 
 export interface TourDefinition {
-  id: TourId;
-  version: string;
+  name: string;
   steps: TourStep[];
 }
 
-export const TOUR_VERSION = 'desktop-v1';
-
+export const TOUR_VERSION = 'practice-v2';
 export type CompletedTours = Partial<Record<TourId, string>>;

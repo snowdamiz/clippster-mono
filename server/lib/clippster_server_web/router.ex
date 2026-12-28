@@ -484,6 +484,13 @@ defmodule ClippsterServerWeb.Router do
     post("/ai/thumbnail/sessions/:id/edit/combine", AIThumbnailController, :combine)
     post("/ai/thumbnail/transcribe", AIThumbnailController, :transcribe_audio)
 
+    get("/overlays", OverlayController, :index)
+    post("/overlays", OverlayController, :create)
+    post("/overlays/chat", OverlayController, :chat)
+    get("/overlays/:id", OverlayController, :show)
+    put("/overlays/:id", OverlayController, :update)
+    delete("/overlays/:id", OverlayController, :delete)
+
     # Image editor projects
     get("/image-editor/projects", ImageEditorController, :list_projects)
     post("/image-editor/projects", ImageEditorController, :create_project)
