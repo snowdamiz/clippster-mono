@@ -31,11 +31,7 @@ defmodule ClippsterServerWeb.AIVideoPlanTest do
       if previous_key, do: System.put_env("OPENROUTER_API_KEY", previous_key), else: System.delete_env("OPENROUTER_API_KEY")
     end)
 
-    user =
-      email_user_fixture()
-      |> Ecto.Changeset.change(subscription_tier: "creator", ai_editor_enabled: true)
-      |> Repo.update!()
-      |> with_credits!(50)
+    user = active_creator_fixture() |> with_credits!(50)
     {:ok, session} = VideoSessions.create_session(user.id, %{media_items: @media})
     %{conn: auth_conn(conn, user), user: user, session: session}
   end
