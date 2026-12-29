@@ -691,7 +691,7 @@ export const guides = {
         id: 'start-an-image-project',
         title: 'Start an image project',
         body: 'Choose New project to create artwork in chat. You can return to the project to revise it later.',
-        hint: 'Included with Creator',
+        hint: 'Included with Creator and Pro',
         scene: 'aiHome',
         box: [1221, 47, 118, 32]
       },
@@ -934,7 +934,7 @@ export const guides = {
         target: 'nav-overlay-creator',
         title: 'What is an overlay?',
         body: 'An overlay is artwork that sits on top of your video. Think of a camera border with your name underneath. The opening in the middle lets viewers see you.',
-        hint: 'Included with Creator · No credits used',
+        hint: 'Included with Creator and Pro · No credits used',
         scene: 'ovProjects',
         box: [10, 568, 212, 30]
       },
@@ -1207,7 +1207,7 @@ export const guides = {
         id: 'ask-for-a-design-change',
         title: 'Ask for a design change',
         body: 'Open Create with AI from an existing project, or choose it at the start of a new one. Tell it what to keep and what to change.',
-        hint: 'Included with Creator · No credits used',
+        hint: 'Included with Creator and Pro · No credits used',
         scene: 'ovBase',
         box: [7, 251, 28, 28]
       },
@@ -1411,7 +1411,7 @@ export const guides = {
         id: 'make-artwork-with-chat',
         title: 'Make artwork with chat',
         body: 'Choose Image to create or revise a picture from descriptions. Give the project a name so you can find it later.',
-        hint: 'Included with Creator · No credits used',
+        hint: 'Included with Creator and Pro · No credits used',
         scene: 'imgType',
         box: [460, 384, 216, 82]
       },

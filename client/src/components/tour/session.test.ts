@@ -35,6 +35,9 @@ describe('tutorial session', () => {
     tour.restartTour('overlay_first');
     expect(tour.frame.value?.total).toBe(7);
     user.subscription.tier = 'pro';
+    expect(tour.frame.value?.total).toBe(7);
+    expect(tour.tourRestartOptions.value.some((option) => option.id === 'overlay_first')).toBe(true);
+    user.subscription.tier = 'starter';
     expect(tour.frame.value).toBeUndefined();
     expect(tour.tourRestartOptions.value.some((option) => option.id.startsWith('overlay_'))).toBe(false);
     tour.close();
