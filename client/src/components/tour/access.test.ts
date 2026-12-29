@@ -26,11 +26,12 @@ describe('practice catalog', () => {
     featureFlags.isCampaignsEnabled.value = true;
     const list = desktopGuides(account(tier), permissions, true, true);
     expect(list.has('ai_video')).toBe(tier !== 'free');
-    expect(list.has('ai_image')).toBe(tier === 'creator');
+    const hasCreatorTools = ['creator', 'pro'].includes(tier);
+    expect(list.has('ai_image')).toBe(hasCreatorTools);
     expect(list.has('thumbnail')).toBe(false);
     expect(list.has('page_image_editor')).toBe(false);
     for (const name of Object.keys(guides).filter((key) => key.startsWith('overlay_'))) {
-      expect(list.has(name as keyof typeof guides)).toBe(tier === 'creator');
+      expect(list.has(name as keyof typeof guides)).toBe(hasCreatorTools);
     }
     expect(list.has('campaigns')).toBe(['creator', 'pro'].includes(tier));
     expect(list.has('detection')).toBe(tier !== 'basic');
