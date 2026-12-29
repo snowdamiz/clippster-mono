@@ -1,0 +1,50 @@
+{
+  "file": "C:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\director-test\\revise.mp4",
+  "score": 80,
+  "format": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 20
+  },
+  "pacing": {
+    "cuts": 0,
+    "cutTimes": [],
+    "medianShot": 20,
+    "longestShot": 20,
+    "shortestShot": 20
+  },
+  "frames": {
+    "moving": 0.4,
+    "meanLuma": 36,
+    "contrast": 40
+  },
+  "audio": {
+    "lufs": -14.1,
+    "range": 6.8,
+    "truePeak": -1
+  },
+  "beatSync": null,
+  "findings": [
+    {
+      "severity": "warning",
+      "code": "static",
+      "message": "Nothing moves 0.73–3.27 s."
+    },
+    {
+      "severity": "warning",
+      "code": "silence",
+      "message": "Silent 2.48–4.36 s."
+    },
+    {
+      "severity": "warning",
+      "code": "silence",
+      "message": "Silent 6.77–10.36 s."
+    },
+    {
+      "severity": "warning",
+      "code": "silence",
+      "message": "Silent 12.78–15.35 s."
+    }
+  ]
+}

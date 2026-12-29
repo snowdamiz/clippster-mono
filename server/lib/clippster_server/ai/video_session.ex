@@ -18,6 +18,7 @@ defmodule ClippsterServer.AI.VideoSession do
     field :aspect_ratio, :string
     field :motion_graphics, :string, default: "light"
     # Without a song of the user's, the editor composes original music for the video.
+    field :production, :map, default: %{}
     field :compose_music, :boolean, default: false
     field :playbook_enabled, :boolean, default: false
     field :creator_skill_job_id, :integer
@@ -50,6 +51,7 @@ defmodule ClippsterServer.AI.VideoSession do
       :status,
       :aspect_ratio,
       :motion_graphics,
+      :production,
       :compose_music,
       :playbook_enabled,
       :creator_skill_job_id,

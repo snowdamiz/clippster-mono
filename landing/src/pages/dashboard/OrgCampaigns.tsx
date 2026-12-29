@@ -17,10 +17,6 @@ import {
   uploadCampaignCoverImage,
   setCampaignCreatorProfiles,
   CAMPAIGN_CONTENT_VERTICALS,
-  approveParticipant,
-  rejectParticipant,
-  verifySubmission,
-  rejectSubmission
 } from '@/services/campaignApi'
 import type { Campaign, CampaignResource } from '@/types/organization'
 import {
@@ -47,7 +43,6 @@ import {
   Film,
   UserCheck,
   ShieldCheck,
-  ExternalLink,
   AlertTriangle
 } from 'lucide-react'
 
@@ -166,15 +161,6 @@ export function OrgCampaigns() {
   const coverImageInputRef = useRef<HTMLInputElement>(null)
   const [wizardError, setWizardError] = useState<string | null>(null)
   const [campaignResources, setCampaignResources] = useState<CampaignResource[]>([])
-
-  // Detail dialog
-  const [showDetailDialog, setShowDetailDialog] = useState(false)
-  const [selectedCampaign, _setSelectedCampaign] = useState<Campaign | null>(null)
-  const [detailTab, setDetailTab] = useState<'overview' | 'participants' | 'submissions'>('overview')
-  const [participants, setParticipants] = useState<any[]>([])
-  const [submissions, setSubmissions] = useState<any[]>([])
-  const [loadingParticipants, _setLoadingParticipants] = useState(false)
-  const [loadingSubmissions, _setLoadingSubmissions] = useState(false)
 
   // Delete dialog
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
@@ -371,39 +357,6 @@ export function OrgCampaigns() {
   // Navigate to detail page
   function viewCampaign(campaign: Campaign) {
     navigate(`/dashboard/org/${organizationId}/campaigns/${campaign.id}`)
-  }
-
-  async function handleApproveParticipant(participant: any) {
-    if (!organizationId || !selectedCampaign) return
-    const r = await approveParticipant(Number(organizationId), selectedCampaign.id, participant.id)
-    if (r.success) {
-      setParticipants((prev) => prev.map((p) => (p.id === participant.id ? { ...p, status: 'approved' } : p)))
-      toast.success('Participant approved')
-    }
-  }
-  async function handleRejectParticipant(participant: any) {
-    if (!organizationId || !selectedCampaign) return
-    const r = await rejectParticipant(Number(organizationId), selectedCampaign.id, participant.id)
-    if (r.success) {
-      setParticipants((prev) => prev.map((p) => (p.id === participant.id ? { ...p, status: 'rejected' } : p)))
-      toast.success('Participant rejected')
-    }
-  }
-  async function handleVerifySubmission(submission: any) {
-    if (!organizationId) return
-    const r = await verifySubmission(Number(organizationId), submission.id)
-    if (r.success) {
-      setSubmissions((prev) => prev.map((s) => (s.id === submission.id ? { ...s, status: 'verified' } : s)))
-      toast.success('Submission verified')
-    }
-  }
-  async function handleRejectSubmission(submission: any) {
-    if (!organizationId) return
-    const r = await rejectSubmission(Number(organizationId), submission.id, 'Rejected by admin')
-    if (r.success) {
-      setSubmissions((prev) => prev.map((s) => (s.id === submission.id ? { ...s, status: 'rejected' } : s)))
-      toast.success('Submission rejected')
-    }
   }
 
   // Delete
@@ -1417,163 +1370,6 @@ export function OrgCampaigns() {
                     Skip for now
                   </button>
                 )}
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
-
-      {/* ===== Campaign Detail Dialog ===== */}
-      {showDetailDialog &&
-        selectedCampaign &&
-        createPortal(
-          <div
-            className="om-dialog__overlay"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setShowDetailDialog(false)
-            }}
-          >
-            <div className="om-dialog om-dialog--cyan" style={{ maxWidth: 560 }}>
-              <div className="om-dialog__accent om-dialog__accent--cyan" />
-              <div className="om-dialog__header">
-                <button className="om-dialog__close" onClick={() => setShowDetailDialog(false)}>
-                  <X size={18} />
-                </button>
-                <div className="om-dialog__icon om-dialog__icon--cyan">
-                  <Eye size={24} />
-                </div>
-                <h2 className="om-dialog__title">{selectedCampaign.title}</h2>
-                <p className="om-dialog__subtitle">Campaign details and management</p>
-              </div>
-              {/* Tabs */}
-              <div className="cp-detail__tabs">
-                {(['overview', 'participants', 'submissions'] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    className={`cp-detail__tab ${detailTab === tab ? 'cp-detail__tab--active' : ''}`}
-                    onClick={() => setDetailTab(tab)}
-                  >
-                    {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                  </button>
-                ))}
-              </div>
-              <div className="om-dialog__content" style={{ paddingBottom: '1.5rem' }}>
-                {detailTab === 'overview' && (
-                  <div className="cp-detail__stats-grid">
-                    <div className="cp-detail__stat-card cp-detail__stat-card--green">
-                      <span className="cp-detail__stat-value">${formatCpm(selectedCampaign.cpm)}</span>
-                      <span className="cp-detail__stat-label">
-                        per {formatViews(selectedCampaign.cpm_views || 1000)} views
-                      </span>
-                    </div>
-                    <div className="cp-detail__stat-card">
-                      <span className="cp-detail__stat-value">${formatBudget(selectedCampaign.budget)}</span>
-                      <span className="cp-detail__stat-label">budget</span>
-                    </div>
-                    <div className="cp-detail__stat-card">
-                      <span className="cp-detail__stat-value">${formatBudget(selectedCampaign.spent || '0')}</span>
-                      <span className="cp-detail__stat-label">spent</span>
-                    </div>
-                    <div className="cp-detail__stat-card">
-                      <span className="cp-detail__stat-value">{selectedCampaign.participants_count || 0}</span>
-                      <span className="cp-detail__stat-label">participants</span>
-                    </div>
-                  </div>
-                )}
-                {detailTab === 'participants' &&
-                  (loadingParticipants ? (
-                    <div className="oc-dialog__loading">
-                      <div className="oc-dialog__loading-spinner" />
-                      <span>Loading...</span>
-                    </div>
-                  ) : participants.length === 0 ? (
-                    <p className="text-sm text-zinc-500 text-center py-8">No participants yet</p>
-                  ) : (
-                    <div className="cp-detail__list">
-                      {participants.map((p) => (
-                        <div key={p.id} className="cp-detail__participant">
-                          <div className="oc-dialog__member-avatar">
-                            {p.user?.avatar_url || p.clipper_profile?.avatar_url ? (
-                              <img
-                                src={p.clipper_profile?.avatar_url || p.user?.avatar_url}
-                                className="oc-dialog__member-avatar-img"
-                              />
-                            ) : (
-                              <User className="w-4 h-4 text-zinc-500" />
-                            )}
-                          </div>
-                          <div className="oc-dialog__member-info">
-                            <p className="oc-dialog__member-name">
-                              {p.clipper_profile?.display_name || p.user?.display_name || p.user?.email}
-                            </p>
-                            {p.application_note && <p className="oc-dialog__member-email">"{p.application_note}"</p>}
-                          </div>
-                          <span className={`cp-detail__status cp-detail__status--${p.status}`}>{p.status}</span>
-                          {isAdmin && p.status === 'pending' && (
-                            <>
-                              <button
-                                className="cp-detail__action-btn cp-detail__action-btn--approve"
-                                onClick={() => handleApproveParticipant(p)}
-                              >
-                                <Check size={14} />
-                              </button>
-                              <button
-                                className="cp-detail__action-btn cp-detail__action-btn--reject"
-                                onClick={() => handleRejectParticipant(p)}
-                              >
-                                <X size={14} />
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                {detailTab === 'submissions' &&
-                  (loadingSubmissions ? (
-                    <div className="oc-dialog__loading">
-                      <div className="oc-dialog__loading-spinner" />
-                      <span>Loading...</span>
-                    </div>
-                  ) : submissions.length === 0 ? (
-                    <p className="text-sm text-zinc-500 text-center py-8">No submissions yet</p>
-                  ) : (
-                    <div className="cp-detail__list">
-                      {submissions.map((s) => (
-                        <div key={s.id} className="cp-detail__participant">
-                          <div className="oc-dialog__member-info">
-                            <a
-                              href={s.clip_url}
-                              target="_blank"
-                              className="text-sm text-cyan-400 hover:underline flex items-center gap-1"
-                            >
-                              {s.clip_url?.substring(0, 40)}... <ExternalLink size={12} />
-                            </a>
-                            <p className="oc-dialog__member-email">
-                              {s.user?.display_name || s.user?.email} · {s.view_count?.toLocaleString()} views
-                            </p>
-                          </div>
-                          <span className={`cp-detail__status cp-detail__status--${s.status}`}>{s.status}</span>
-                          {isAdmin && s.status === 'pending' && (
-                            <>
-                              <button
-                                className="cp-detail__action-btn cp-detail__action-btn--approve"
-                                onClick={() => handleVerifySubmission(s)}
-                              >
-                                <Check size={14} />
-                              </button>
-                              <button
-                                className="cp-detail__action-btn cp-detail__action-btn--reject"
-                                onClick={() => handleRejectSubmission(s)}
-                              >
-                                <X size={14} />
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  ))}
               </div>
             </div>
           </div>,

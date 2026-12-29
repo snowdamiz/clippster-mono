@@ -1,0 +1,273 @@
+{
+  "original": {
+    "file": "Before-30s.mp4",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "24/1",
+        "start_time": "0.000000",
+        "duration": "30.000000",
+        "nb_frames": "720"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 1,
+        "r_frame_rate": "0/0",
+        "start_time": "0.000000",
+        "duration": "30.000000",
+        "nb_frames": "1293"
+      }
+    ],
+    "duration": 30,
+    "audioSHA256": "118e3969068fb8b79b715c87269f8d8512b2aa1abc461b6aadb60ff64219ffa3",
+    "pcmSHA256": "956418aa288453e62ff7909311b0ab7749d738949163a2688fb562f8c817f3b3",
+    "audio": {
+      "lufs": -19.3,
+      "range": 0,
+      "truePeak": -7.7
+    },
+    "frames": {
+      "moving": 1,
+      "meanLuma": 31,
+      "contrast": 28
+    },
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "loudness",
+        "message": "Integrated loudness -19.3 LUFS (aim for −16 to −12)."
+      }
+    ]
+  },
+  "app": {
+    "file": "C:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\Editor-Export.mp4",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080,
+        "r_frame_rate": "30/1",
+        "start_time": "0.000000",
+        "duration": "30.000000",
+        "nb_frames": "900"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "r_frame_rate": "0/0",
+        "start_time": "0.000000",
+        "duration": "30.000000",
+        "nb_frames": "1408"
+      }
+    ],
+    "duration": 30,
+    "audioSHA256": "7c8b81c9f4732fd327000c63176e9459c88d05c5ab68871c8039068287556515",
+    "pcmSHA256": "96b943abe4ed44c29b90b3fb8c6e332ae8adb4c436a7f471a74d0a0fe7d61da9",
+    "audio": {
+      "lufs": -16.4,
+      "range": 0,
+      "truePeak": -7.5
+    },
+    "frames": {
+      "moving": 0.83,
+      "meanLuma": 33,
+      "contrast": 31
+    },
+    "findings": []
+  },
+  "delivered": {
+    "file": "After-30s.mp4",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080,
+        "r_frame_rate": "30/1",
+        "start_time": "0.000000",
+        "duration": "30.000000",
+        "nb_frames": "900"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 1,
+        "r_frame_rate": "0/0",
+        "start_time": "0.000000",
+        "duration": "30.000000",
+        "nb_frames": "1293"
+      }
+    ],
+    "duration": 30,
+    "audioSHA256": "118e3969068fb8b79b715c87269f8d8512b2aa1abc461b6aadb60ff64219ffa3",
+    "pcmSHA256": "956418aa288453e62ff7909311b0ab7749d738949163a2688fb562f8c817f3b3",
+    "audio": {
+      "lufs": -19.3,
+      "range": 0,
+      "truePeak": -7.7
+    },
+    "frames": {
+      "moving": 0.83,
+      "meanLuma": 33,
+      "contrast": 31
+    },
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "loudness",
+        "message": "Integrated loudness -19.3 LUFS (aim for −16 to −12)."
+      }
+    ]
+  },
+  "videoHash": "SHA256=a288a215b0e603176b799e16b7154375d117a0a669378b6b80aaa6d029a71743",
+  "shots": [
+    {
+      "id": "race",
+      "mediaId": "m1",
+      "scene": null,
+      "sourceIn": 0,
+      "duration": 30,
+      "speed": 1,
+      "move": "none",
+      "transitionIn": "cut",
+      "refShot": null,
+      "description": "The full race, uninterrupted",
+      "alternates": [],
+      "camera": [
+        {
+          "at": 0,
+          "x": 0.5,
+          "y": 0.5,
+          "zoom": 1,
+          "ease": "linear"
+        },
+        {
+          "at": 4.4,
+          "x": 0.5,
+          "y": 0.5,
+          "zoom": 1.015
+        },
+        {
+          "at": 7.5,
+          "x": 0.5,
+          "y": 0.502,
+          "zoom": 1.04
+        },
+        {
+          "at": 8.3,
+          "x": 0.5,
+          "y": 0.502,
+          "zoom": 1.068
+        },
+        {
+          "at": 11.7,
+          "x": 0.5,
+          "y": 0.5,
+          "zoom": 1
+        },
+        {
+          "at": 12.6,
+          "x": 0.5,
+          "y": 0.5,
+          "zoom": 1,
+          "ease": "linear"
+        },
+        {
+          "at": 16.6,
+          "x": 0.507,
+          "y": 0.5,
+          "zoom": 1.02
+        },
+        {
+          "at": 17.8,
+          "x": 0.507,
+          "y": 0.502,
+          "zoom": 1.048
+        },
+        {
+          "at": 19,
+          "x": 0.493,
+          "y": 0.502,
+          "zoom": 1.048
+        },
+        {
+          "at": 20.2,
+          "x": 0.5,
+          "y": 0.5,
+          "zoom": 1
+        },
+        {
+          "at": 23.5,
+          "x": 0.5,
+          "y": 0.502,
+          "zoom": 1.04
+        },
+        {
+          "at": 24.3,
+          "x": 0.5,
+          "y": 0.502,
+          "zoom": 1.068
+        },
+        {
+          "at": 27.4,
+          "x": 0.5,
+          "y": 0.5,
+          "zoom": 1
+        },
+        {
+          "at": 30,
+          "x": 0.5,
+          "y": 0.5,
+          "zoom": 1,
+          "ease": "linear"
+        }
+      ]
+    }
+  ],
+  "overlays": [
+    {
+      "label": "NIGHT RUN",
+      "start": 0.5,
+      "duration": 3.9
+    },
+    {
+      "label": "Racing stripe wipe",
+      "start": 7.766666666666667,
+      "duration": 0.8666666666666667
+    },
+    {
+      "label": "PERFECT DRIFT",
+      "start": 8.6,
+      "duration": 3.1
+    },
+    {
+      "label": "Tracking brackets",
+      "start": 16.7,
+      "duration": 3.1
+    },
+    {
+      "label": "P2",
+      "start": 17,
+      "duration": 2.8
+    },
+    {
+      "label": "Checkered flag wipe",
+      "start": 23.7,
+      "duration": 0.8666666666666667
+    },
+    {
+      "label": "PHOTO FINISH",
+      "start": 24.5,
+      "duration": 2.8
+    }
+  ]
+}

@@ -39,6 +39,7 @@ defmodule ClippsterServerWeb.Router do
     )
 
     plug(ClippsterServerWeb.AuthPlug)
+    plug(ClippsterServerWeb.RestrictionPlug)
     plug(ClippsterServerWeb.EnsureOrgSubscription)
   end
 
@@ -61,6 +62,7 @@ defmodule ClippsterServerWeb.Router do
     )
 
     plug(ClippsterServerWeb.AuthPlug)
+    plug(ClippsterServerWeb.RestrictionPlug)
     plug(ClippsterServerWeb.AdminPlug)
   end
 
@@ -83,6 +85,7 @@ defmodule ClippsterServerWeb.Router do
     )
 
     plug(ClippsterServerWeb.AuthPlug)
+    plug(ClippsterServerWeb.RestrictionPlug)
     plug(ClippsterServerWeb.ModeratorPlug)
   end
 
@@ -126,6 +129,7 @@ defmodule ClippsterServerWeb.Router do
     )
 
     plug(ClippsterServerWeb.AuthPlug)
+    plug(ClippsterServerWeb.RestrictionPlug)
     plug(ClippsterServerWeb.EnsureOrgSubscription)
 
     plug(ClippsterServerWeb.RateLimit,
@@ -220,8 +224,6 @@ defmodule ClippsterServerWeb.Router do
 
     # Payment routes (public - pricing info)
     get("/pricing", PaymentController, :get_pricing)
-    post("/payments/quote", PaymentController, :get_quote)
-    post("/payments/confirm", PaymentController, :confirm_payment)
 
     # Public provider webhooks verify signatures against the raw request body.
     post("/resend/webhook", ResendWebhookController, :create)
@@ -341,6 +343,8 @@ defmodule ClippsterServerWeb.Router do
     get("/user/restrictions", RestrictionController, :get_user_restrictions)
 
     # Credit balance (requires auth)
+    post("/payments/quote", PaymentController, :get_quote)
+    post("/payments/confirm", PaymentController, :confirm_payment)
     get("/credits/balance", PaymentController, :get_balance)
     get("/credits/transactions", PaymentController, :get_transactions)
 
@@ -389,7 +393,6 @@ defmodule ClippsterServerWeb.Router do
     post("/clips/translate-captions", CaptionTranslationController, :create)
 
     # Real-time detection credit deduction
-    post("/credits/deduct", ClipsController, :deduct_realtime_credits)
 
     # AI B-roll planning and stock search
     post("/ai/broll/suggest", BrollController, :suggest)

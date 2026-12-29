@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>Clippster Overlay Creator</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>html,body{margin:0;background:#0a0c10}#main{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0a0c10}</style></head>
+  <body>
+    <!-- LOOK: near-black app canvas #0a0c10, white Inter 600, app cyan for the product, Silk mint #5ff0b4 for the design; the border is the only recurring graphic. -->
+    <div id="main" data-composition-id="main" data-start="0" data-duration="40" data-width="1920" data-height="1080">
+      <div id="hook" class="clip" data-composition-id="hook" data-composition-src="compositions/hook.html" data-start="0" data-duration="3.16" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:2"></div>
+      <div id="pick" class="clip" data-composition-id="pick" data-composition-src="compositions/pick.html" data-start="2.98" data-duration="5.06" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:1"></div>
+      <div id="make" class="clip" data-composition-id="make" data-composition-src="compositions/make.html" data-start="8" data-duration="5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:2"></div>
+      <div id="ai" class="clip" data-composition-id="ai" data-composition-src="compositions/ai.html" data-start="13" data-duration="6" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:1"></div>
+      <div id="record" class="clip" data-composition-id="record" data-composition-src="compositions/record.html" data-start="19" data-duration="8.16" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:3"></div>
+      <div id="obs" class="clip" data-composition-id="obs" data-composition-src="compositions/obs.html" data-start="26.94" data-duration="8.36" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:2"></div>
+      <div id="end" class="clip" data-composition-id="end" data-composition-src="compositions/end.html" data-start="34.9" data-duration="5.1" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:4"></div>
+      <audio id="vo-1" class="clip" src="assets/audio/vo-1.wav" data-start="0.72" data-duration="1.534" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo-2" class="clip" src="assets/audio/vo-2.wav" data-start="3.3" data-duration="4.293" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo-3" class="clip" src="assets/audio/vo-3.wav" data-start="8.3" data-duration="3.34" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo-4" class="clip" src="assets/audio/vo-4.wav" data-start="13.2" data-duration="5.764" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo-5" class="clip" src="assets/audio/vo-5.wav" data-start="19.3" data-duration="5.523" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo-6a" class="clip" src="assets/audio/vo-6a.wav" data-start="27.15" data-duration="3.33" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo-6b" class="clip" src="assets/audio/vo-6b.wav" data-start="30.9" data-duration="1.57" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo-6c" class="clip" src="assets/audio/vo-6c.wav" data-start="32.84" data-duration="2.014" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo-7a" class="clip" src="assets/audio/vo-7a.wav" data-start="34.95" data-duration="1.86" data-track-index="3" data-volume="1"></audio>
+      <audio id="vo-7b" class="clip" src="assets/audio/vo-7b.wav" data-start="37.02" data-duration="2.865" data-track-index="3" data-volume="1"></audio>
+      <audio id="score" class="clip" src="assets/audio/score-ducked.wav" data-start="0" data-duration="40" data-track-index="10" data-volume="0.46"></audio>
+      <audio id="transitions" class="clip" src="assets/audio/transitions.wav" data-start="0" data-duration="40" data-track-index="11" data-volume="0.42"></audio>
+      <audio id="ui-sounds" class="clip" src="assets/audio/ui-sounds.wav" data-start="0" data-duration="40" data-track-index="12" data-volume="0.62"></audio>
+    </div>
+    <script>window.__timelines=window.__timelines||{};window.__timelines["main"]=gsap.timeline({paused:true});</script>
+  </body>
+</html>

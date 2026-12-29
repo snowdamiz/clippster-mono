@@ -493,7 +493,7 @@ defmodule ClippsterServerWeb.AIVideoController do
 
   defp ensure_no_run_for_edit(session, attrs) do
     editing? =
-      Map.has_key?(attrs, :document) or Map.has_key?(attrs, :composition_files) or
+      Map.has_key?(attrs, :production) or Map.has_key?(attrs, :document) or Map.has_key?(attrs, :composition_files) or
         Map.has_key?(attrs, :media_items)
 
     if editing? and VideoRuns.running_agent_run(session.id),
@@ -525,7 +525,7 @@ defmodule ClippsterServerWeb.AIVideoController do
 
   defp session_attrs(params) do
     Enum.reduce_while(
-      ~w(name aspect_ratio motion_graphics compose_music playbook_enabled creator_profile_id media_items reference speech_index document composition_files),
+      ~w(name aspect_ratio motion_graphics production compose_music playbook_enabled creator_profile_id media_items reference speech_index document composition_files),
       {:ok, %{}},
       fn key, {:ok, acc} ->
         if Map.has_key?(params, key) do
@@ -553,6 +553,7 @@ defmodule ClippsterServerWeb.AIVideoController do
   defp cast_attr(key, value)
        when key in ~w(name aspect_ratio) and (is_binary(value) or is_nil(value)), do: {:ok, value}
 
+  defp cast_attr("production", value), do: ClippsterServer.AI.VideoDirection.validate(value)
   defp cast_attr("motion_graphics", value) when value in ~w(none light full), do: {:ok, value}
   defp cast_attr("playbook_enabled", value) when is_boolean(value), do: {:ok, value}
   defp cast_attr("compose_music", value) when is_boolean(value), do: {:ok, value}
@@ -637,6 +638,7 @@ defmodule ClippsterServerWeb.AIVideoController do
       status: session.status,
       aspect_ratio: session.aspect_ratio,
       motion_graphics: session.motion_graphics,
+      production: session.production,
       compose_music: session.compose_music,
       playbook_enabled: session.playbook_enabled,
       creator_profile_id: session.creator_profile_id,

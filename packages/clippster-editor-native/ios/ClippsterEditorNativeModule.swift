@@ -123,6 +123,10 @@ public final class ClippsterEditorNativeModule: Module {
       }
     }
 
+    AsyncFunction("framePortrait") { (source: String, output: String, layout: String) async throws -> Void in
+      try await PortraitRenderer.render(Self.fileURL(source), to: Self.fileURL(output), layout: layout)
+    }
+
     AsyncFunction("cancelExport") {
       self.exporter.cancel()
     }

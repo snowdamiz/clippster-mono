@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { runInNewContext } from 'node:vm';
 import type { EditDocument } from '../types';
-import { cameraTweens, compileDocument, fontFace, placeShots, type CompileContext } from './compile';
+import { cameraTweens, compileDocument, originalSoundtrack, fontFace, placeShots, type CompileContext } from './compile';
 
 const context: CompileContext = {
   gsapSrc: 'assets/vendor/gsap.min.js',
@@ -63,6 +63,27 @@ const document: EditDocument = {
     },
   ],
 };
+
+describe('originalSoundtrack', () => {
+  const full = { ...document, clipAudio: 1, music: null, shots: [
+    shot('a', { sourceIn: 0, duration: 12, move: 'push-in' }),
+    shot('b', { sourceIn: 12, duration: 18, transitionIn: 'dissolve' }),
+  ] };
+  it('keeps the original track through graphics, camera moves and visual transitions', () => {
+    expect(originalSoundtrack(full, context, { title: '<div>Title</div>' })).toBe(context.media.m1.src);
+  });
+  it('respects trims, speed changes, other sources, mute, volume, music and voice', () => {
+    for (const patch of [
+      { clipAudio: 0 }, { clipAudio: 0.5 }, { music: document.music },
+      { shots: full.shots.slice(0, 1) },
+      ...[{ speed: 2 }, { sourceIn: 11 }, { mediaId: 'p1' }].map(change => ({
+        shots: [full.shots[0], { ...full.shots[1], ...change }],
+      })),
+      { storyboard: { cues: [{}], settings: { volume: 1 } } },
+    ]) expect(originalSoundtrack({ ...full, ...patch } as EditDocument, context, {})).toBeUndefined();
+    expect(originalSoundtrack(full, context, { fx: '<audio src="fx.wav">' })).toBeUndefined();
+  });
+});
 
 describe('fontFace', () => {
   it('derives family, weight and style from the file name', () => {

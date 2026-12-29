@@ -388,7 +388,11 @@ defmodule ClippsterServer.SubscriptionOffersTest do
 
   defp checkout(user, code, interval) do
     {:ok, token} = TokenGenerator.generate_token(%{"user_id" => user.id, "sub" => user.email})
-    conn = Phoenix.ConnTest.build_conn() |> put_req_header("authorization", "Bearer #{token}")
+
+    conn =
+      Phoenix.ConnTest.build_conn()
+      |> put_req_header("authorization", "Bearer #{token}")
+      |> ClippsterServerWeb.AuthPlug.call([])
 
     SubscriptionController.create_checkout(conn, %{
       "tier" => "creator",

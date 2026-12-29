@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Run · Compare edits</title>
+<style>
+* {box-sizing:border-box}
+body {color:#eff2f7;background:#0d0f12;font:15px "Segoe UI",sans-serif;margin:0}
+main {max-width:min(1380px,calc((100vh - 240px) * 1.778));min-width:min(690px,96vw);width:94vw;margin:20px auto}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-weight:650;letter-spacing:-.04em;font-size:26px;margin:0 0 16px}
+h1 b{display:inline-block;width:11px;height:20px;background:#ff562d;transform:skewX(-16deg);margin-right:12px}
+small,footer{color:#a2adb9;font-size:13px}
+button,a{background:#1d2229;border:1px solid #333942;color:inherit;font:600 13px "Segoe UI",sans-serif;padding:8px 14px;border-radius:8px;cursor:pointer;text-decoration:none}
+button:hover,a:hover{background:#2f3845}button:focus-visible,input:focus-visible{outline:2px solid white}
+button[aria-pressed=true],#play{background:#f2f5f8;color:#11151b}
+#stage{width:100%;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:12px;isolation:isolate;background:black;--edge:50%}
+video{width:100%;height:100%;position:absolute;left:0;top:0}
+#source{clip-path:inset(0 calc(100% - var(--edge)) 0 0)}
+#divider{position:absolute;left:var(--edge);width:2px;top:0;bottom:0;transform:translateX(-50%);background:white;pointer-events:none;box-shadow:0 0 6px #0005}
+#divider:after{content:"‹  ›";display:grid;place-items:center;position:absolute;width:42px;height:42px;font:bold 22px Arial;background:white;color:black;border-radius:50%;transform:translate(-48%,-50%);top:50%}
+#split{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:ew-resize;margin:0}
+#stage:focus-within{outline:2px solid #ff562d}
+#seek{flex:1;min-width:90px;accent-color:#ff562d}
+#clock{font:13px Consolas,monospace}
+.row,nav,footer{margin:14px 0}
+nav{justify-content:flex-start;border-top:1px solid #292e35;padding-top:14px}
+nav span{font-family:Consolas,monospace;color:#ff945f;margin-right:8px}
+footer{line-height:1.6}
+</style>
+<main><header><h1><b></b>Night Run</h1><small>CLIPPSTER &nbsp; / &nbsp; 30 SEC &nbsp; / &nbsp; ORIGINAL AUDIO</small></header>
+<div id="stage"><video id="edited" src="After-30s.mp4" preload="auto" playsinline></video><video id="source" src="Before-30s.mp4" preload="auto" playsinline muted></video><div id="divider"></div><input aria-label="Compare original at left and edit at right" type="range" id="split" value="50" min="0" max="100" step="0.1"></div>
+<div class="row"><button id="play">Play</button><span id="clock">00:00.0</span><input type="range" id="seek" min="0" max="30" value="0" step="0.01" aria-label="Playback position"><button id="sound">Mute</button></div>
+<div class="row"><div><button data-edge="100">Before</button> <button data-edge="50">Split</button> <button data-edge="0">After</button></div><small>Drag across the frame to reveal the original on the left.</small></div>
+<nav><button data-at="0"><span>00:00</span>Opening</button><button data-at="7.35"><span>00:07</span>Drift</button><button data-at="16.4"><span>00:16</span>Pass</button><button data-at="23.3"><span>00:23</span>Finish</button></nav>
+<footer>Press Space to play or pause. Use the left and right arrows to step through the edit. Audio plays once from the edited file.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), video=el('edited'), original=el('source')
+function edge(n){
+  el('split').value=n
+  el('stage').style.setProperty('--edge', n+'%')
+  el('divider').hidden=n==0||n==100
+  document.querySelectorAll('[data-edge]').forEach(b=>b.setAttribute('aria-pressed',n==b.dataset.edge?'true':'false'))
+}
+edge(50)
+el('split').oninput=e=>edge(+e.target.value)
+document.querySelectorAll('[data-edge]').forEach(b=>b.onclick=()=>edge(+b.dataset.edge))
+function seek(t){video.currentTime=original.currentTime=Math.max(0,Math.min(30,t))}
+async function play(){
+ if(video.ended)seek(0)
+ try{await Promise.all([original.play(),video.play()])}catch(e){stop();document.querySelector('footer').textContent='Keep both MP4 files in the same folder as this viewer. '+e.message}
+}
+function stop(){video.pause();original.pause();original.currentTime=video.currentTime}
+function toggle(){if(video.paused)play();else stop()}
+video.onplay=()=>el('play').textContent='Pause'
+video.onpause=()=>{el('play').textContent='Play';original.pause()}
+el('play').onclick=toggle
+el('sound').onclick=()=>{video.muted=!video.muted;el('sound').textContent=video.muted?'Unmute':'Mute'}
+el('seek').oninput=e=>seek(+e.target.value)
+document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{edge(0);seek(+b.dataset.at);play()})
+function tick(){
+ if(!el('seek').matches(':active'))el('seek').value=video.currentTime
+ el('clock').textContent='00:'+video.currentTime.toFixed(1).padStart(4,'0')
+ if(!video.paused&&!original.seeking&&Math.abs(original.currentTime-video.currentTime)>.08)original.currentTime=video.currentTime
+ requestAnimationFrame(tick)
+}
+tick()
+document.onkeydown=e=>{
+ if(e.target.tagName==='INPUT')return
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();stop();seek(video.currentTime+(e.code==='ArrowLeft'?-1:1)/30)}
+}
+</script></html>

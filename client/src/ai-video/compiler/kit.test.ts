@@ -18,7 +18,7 @@ describe('style kit', () => {
     const window: Record<string, any> = {};
     runInNewContext(kitScript({ motion: 'bouncy' }), { window, document: {}, getComputedStyle: () => ({}) });
     expect(window.kit.ease.out).toBe('back.out(1.7)');
-    for (const name of ['rise', 'pop', 'wipe', 'slam', 'type', 'count', 'drift', 'exit', 'letters', 'words', 'v'])
+    for (const name of ['rise', 'pop', 'wipe', 'slam', 'type', 'count', 'drift', 'trace', 'focus', 'depth', 'exit', 'letters', 'words', 'v'])
       expect(typeof window.kit[name]).toBe('function');
   });
 

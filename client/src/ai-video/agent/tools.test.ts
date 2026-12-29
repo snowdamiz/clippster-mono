@@ -103,6 +103,21 @@ const document = {
 };
 
 describe('AgentTools', () => {
+  it('requires successful checks and fresh stills for every changed cut',async()=>{
+    const {tools,workspace}=setup({requireReview:true});
+    const save=call('set_edit',{document:{...document,overlays:[]}});
+    const check=call('check'),snap=call('snapshot',{times:[1]});
+    await tools.run([save,check,snap]);
+    expect(tools.needsReview).toBe(true);
+    workspace.check.mockResolvedValue({ok:true,lint:section(),runtime:section(),layout:section(),contrast:section()});
+    const result=await tools.run([check,snap]);
+    expect(result[1].content).toContain('[Production review passed]');
+    expect(tools.needsReview).toBe(false);
+    await tools.run([call('write_file',{path:'compositions/intro.html',content:'hello'})]);
+    expect(tools.needsReview).toBe(true);
+    await tools.run([snap,check]);
+    expect(tools.needsReview).toBe(true);
+  });
   it('requires authored captions for spoken playbook edits instead of relying on an app fallback', async () => {
     const { tools } = setup({ creatorLayoutSourceId: 'm1', speechSegments: { m1: [{ start: 0, end: 1, text: 'Hello', speakerId: null }] } });
     const [missing] = await tools.run([call('set_edit', { document })]);

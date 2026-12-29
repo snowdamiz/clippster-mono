@@ -16,6 +16,7 @@
   import { exampleCutTimes, exampleTimeAt } from '../director/edits';
   import { plural } from '../format';
   import { useProject } from '../projectContext';
+  import StoryboardReview from './StoryboardReview.vue';
   import EditTimeline from './EditTimeline.vue';
   import HyperframesPlayer from './HyperframesPlayer.vue';
   import ShotInspector from './ShotInspector.vue';
@@ -244,7 +245,12 @@
           Properties
         </div>
         <fieldset class="min-w-0 p-3" :disabled="busy">
-          <ShotInspector
+          <div v-if="selected?.startsWith('voice:') && document.storyboard" class="space-y-3">
+            <p class="text-xs text-fg-muted">Voiceover · {{document.storyboard.settings.voice==='upload'?'Recording':'On device'}}</p>
+            <p class="text-sm text-fg">{{document.storyboard.cues[Number(selected.slice(6))]?.text}}</p>
+            <StoryboardReview />
+          </div>
+          <ShotInspector v-else
             :document="document"
             :media="media"
             :files="compositionFiles"

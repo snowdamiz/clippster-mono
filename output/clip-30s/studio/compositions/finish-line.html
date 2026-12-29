@@ -1,0 +1,44 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"text","type":"string","label":"Words on screen","default":"PHOTO FINISH"},{"id":"position","type":"string","label":"Position","default":"P2"}]'>
+<head><meta charset="UTF-8" /></head>
+<body><template>
+<style>
+#root{position:absolute;inset:0}
+#finish-line-g{position:absolute;left:104px;top:650px;transform:skewX(-14deg);font-family:var(--kit-display),sans-serif;font-weight:900;color:var(--kit-text);white-space:nowrap}
+#finish-line-r1{display:flex;gap:10px}
+#finish-line-bar{width:16px;background:var(--kit-accent)}
+#finish-line-main{background:var(--kit-bg);padding:14px 30px 14px 24px;overflow:hidden}
+#finish-line-text{font-size:84px;line-height:1}
+#finish-line-tag{background:var(--kit-accent);padding:14px 26px;overflow:hidden}
+#finish-line-position{font-size:84px;line-height:1}
+#finish-line-strip{position:relative;margin-top:10px;height:36px;width:100%}
+.finish-line-c{position:absolute;width:18.5px;height:18.5px}
+</style>
+<div id="root" data-composition-id="finish-line" data-width="1920" data-height="1080">
+<div id="finish-line-g">
+<div id="finish-line-r1"><div id="finish-line-bar"></div><div id="finish-line-main"><div id="finish-line-text"></div></div><div id="finish-line-tag"><div id="finish-line-position"></div></div></div>
+<div id="finish-line-strip"></div>
+</div></div>
+<script>
+{
+const v=window.__hyperframes.getVariables(),q=n=>document.getElementById("finish-line-"+n);
+q("text").textContent=v.text;q("position").textContent=v.position;
+const tl=gsap.timeline({paused:true}),H="inset(0% 100% 0% 0%)",S="inset(0% 0% 0% 0%)",X="inset(0% 0% 0% 100%)";
+const show=(k,t,d)=>tl.fromTo(q(k),{clipPath:H},{clipPath:S,duration:d,ease:"expo.out"},t);
+const hide=(k,t,d)=>tl.fromTo(q(k),{clipPath:S},{clipPath:X,duration:d,ease:"power3.inOut",immediateRender:false},t);
+const N=40;
+for(let c=0;c<N;c++)for(let r=0;r<2;r++){
+const e=document.createElement("div");e.className="finish-line-c";
+e.style.left=c*18+"px";e.style.top=r*18+"px";e.style.background=(c+r)%2?"var(--kit-bg)":"var(--kit-text)";q("strip").appendChild(e);
+const t=c*.011+r*.03;
+tl.fromTo(e,{opacity:0,x:-60,y:-70-((c*37+r*19)%60),scale:1.7},{opacity:1,x:0,y:0,scale:1,duration:.38,ease:"power3.out"},t);
+tl.fromTo(e,{scaleX:1},{scaleX:0,transformOrigin:"100% 50%",duration:.16,ease:"power2.in",immediateRender:false},2.22+c*.009+r*.02);
+}
+tl.fromTo(q("bar"),{scaleY:0,transformOrigin:"50% 100%"},{scaleY:1,duration:.28,ease:"power3.out"},.1);
+show("main",.16,.55);tl.fromTo(q("text"),{x:-150},{x:0,duration:.6,ease:"expo.out"},.18);
+show("tag",.4,.4);tl.fromTo(q("position"),{x:-80},{x:0,duration:.45,ease:"expo.out"},.42);
+hide("main",2.24,.46);hide("tag",2.3,.44);
+tl.fromTo(q("bar"),{scaleY:1},{scaleY:0,transformOrigin:"50% 0%",duration:.3,ease:"power3.in",immediateRender:false},2.24);
+window.__timelines["finish-line"]=tl;
+}
+</script></template></body></html>

@@ -448,69 +448,65 @@ defmodule ClippsterServerWeb.OrganizationSubscriptionController do
       |> put_status(:forbidden)
       |> json(%{success: false, error: "Admin access required"})
     else
-      tier_info =
-        case type do
-          "base" -> OrganizationSubscriptions.get_tier_info(tier)
-          "addon" -> OrganizationSubscriptions.get_addon_info(tier)
+      case crypto_price(type, tier, org_id, promo_code) do
+        {:ok, quote, _} ->
+          json(conn, %{success: true, quote: quote})
+
+        {:error, :invalid_tier} ->
+          conn |> put_status(400) |> json(%{success: false, error: "Invalid tier"})
+
+        _ ->
+          conn |> put_status(503) |> json(%{success: false, error: "Price unavailable"})
+      end
+    end
+  end
+
+  defp activate_crypto("base", org, tier, tx),
+    do: OrganizationSubscriptions.create_crypto_subscription(org, tier, tx)
+
+  defp activate_crypto("addon", org, tier, tx),
+    do: OrganizationSubscriptions.add_addon_crypto(org, tier, tx)
+
+  defp crypto_price(type, tier, org_id, code) do
+    info =
+      case type do
+        "base" -> OrganizationSubscriptions.get_tier_info(tier)
+        "addon" -> OrganizationSubscriptions.get_addon_info(tier)
+        _ -> nil
+      end
+
+    with %{usd: price} when price > 0 <- info,
+         {:ok, rate} when is_number(rate) and rate > 0 <-
+           ClippsterServer.PriceService.get_sol_price() do
+      promo =
+        case code && PromoCodes.validate_org_promo(code, tier, org_id, :subscription) do
+          {:ok, promo} -> promo
           _ -> nil
         end
 
-      if is_nil(tier_info) do
-        conn
-        |> put_status(:bad_request)
-        |> json(%{success: false, error: "Invalid tier"})
-      else
-        # Calculate base price
-        base_usd = tier_info.usd
+      usd = if promo, do: price * (1 - promo.percent_off / 100), else: price
 
-        # Apply promo code discount if provided and valid
-        {final_usd, promo_info} =
-          if promo_code do
-            case PromoCodes.validate_org_promo(promo_code, tier, org_id, :subscription) do
-              {:ok, promo} ->
-                discount = promo.percent_off / 100
-                discounted_usd = base_usd * (1 - discount)
+      quote = %{
+        amount_usd: usd,
+        amount_sol: usd / rate,
+        sol_usd_rate: rate,
+        company_wallet: ClippsterServer.Credits.get_company_wallet_address()
+      }
 
-                {discounted_usd,
-                 %{
-                   code: promo.code,
-                   percent_off: promo.percent_off,
-                   original_usd: base_usd
-                 }}
+      quote =
+        if promo,
+          do:
+            Map.put(quote, :promo_applied, %{
+              code: promo.code,
+              percent_off: promo.percent_off,
+              original_usd: price
+            }),
+          else: quote
 
-              {:error, _reason} ->
-                {base_usd, nil}
-            end
-          else
-            {base_usd, nil}
-          end
-
-        # Get current SOL/USD rate
-        sol_usd_rate = get_sol_usd_rate()
-        amount_sol = final_usd / sol_usd_rate
-        company_wallet = Application.get_env(:clippster_server, :company_wallet_address)
-
-        quote = %{
-          amount_usd: final_usd,
-          amount_sol: amount_sol,
-          sol_usd_rate: sol_usd_rate,
-          company_wallet: company_wallet
-        }
-
-        # Add promo info if applied
-        quote =
-          if promo_info do
-            Map.put(quote, :promo_applied, promo_info)
-          else
-            quote
-          end
-
-        conn
-        |> json(%{
-          success: true,
-          quote: quote
-        })
-      end
+      {:ok, quote, promo}
+    else
+      nil -> {:error, :invalid_tier}
+      _ -> {:error, :price_unavailable}
     end
   end
 
@@ -537,58 +533,38 @@ defmodule ClippsterServerWeb.OrganizationSubscriptionController do
       |> put_status(:forbidden)
       |> json(%{success: false, error: "Admin access required"})
     else
-      # Validate promo code if provided
-      validated_promo =
-        if promo_code do
-          case PromoCodes.validate_org_promo(promo_code, tier, org_id, :subscription) do
-            {:ok, promo} -> promo
-            {:error, _reason} -> nil
-          end
-        else
-          nil
-        end
+      with {:ok, quote, validated_promo} <- crypto_price(type, tier, org_id, promo_code),
+           {:ok, :verified} <-
+             ClippsterServer.CryptoSettlement.verify(
+               tx_signature,
+               params["from_address"],
+               quote.amount_sol
+             ),
+           {:ok, data} <- activate_crypto(type, org_id, tier, tx_signature) do
+        # Record promo code redemption if validated
+        if validated_promo do
+          subscription_id =
+            case data do
+              %{subscription: sub} -> sub.id
+              %{org: _org} -> nil
+              _ -> nil
+            end
 
-      # Verify transaction on Solana (simplified - in production, verify amount, recipient, etc.)
-      result =
-        case type do
-          "base" ->
-            OrganizationSubscriptions.create_crypto_subscription(org_id, tier, tx_signature)
-
-          "addon" ->
-            OrganizationSubscriptions.add_addon_crypto(org_id, tier, tx_signature)
-
-          _ ->
-            {:error, :invalid_type}
-        end
-
-      case result do
-        {:ok, data} ->
-          # Record promo code redemption if validated
-          if validated_promo do
-            subscription_id =
-              case data do
-                %{subscription: sub} -> sub.id
-                %{org: _org} -> nil
-                _ -> nil
-              end
-
-            PromoCodes.create_org_redemption(validated_promo.id, org_id, user_id, %{
-              subscription_id: subscription_id
-            })
-          end
-
-          status = OrganizationSubscriptions.get_subscription_status(org_id)
-
-          conn
-          |> json(%{
-            success: true,
-            subscription: status
+          PromoCodes.create_org_redemption(validated_promo.id, org_id, user_id, %{
+            subscription_id: subscription_id
           })
+        end
 
-        {:error, reason} ->
-          conn
-          |> put_status(:bad_request)
-          |> json(%{success: false, error: "Payment confirmation failed: #{inspect(reason)}"})
+        status = OrganizationSubscriptions.get_subscription_status(org_id)
+
+        conn
+        |> json(%{
+          success: true,
+          subscription: status
+        })
+      else
+        {:error, _} ->
+          conn |> put_status(400) |> json(%{success: false, error: "Payment confirmation failed"})
       end
     end
   end
@@ -631,6 +607,9 @@ defmodule ClippsterServerWeb.OrganizationSubscriptionController do
           conn
           |> put_status(:bad_request)
           |> json(%{success: false, error: "No active subscription"})
+
+        {:error, :payment_required} ->
+          conn |> put_status(402) |> json(%{success: false, error: "Paid checkout required"})
 
         {:error, :same_tier} ->
           conn
@@ -723,13 +702,5 @@ defmodule ClippsterServerWeb.OrganizationSubscriptionController do
           })
       end
     end
-  end
-
-  # Helper functions
-
-  defp get_sol_usd_rate do
-    # In production, fetch from CoinGecko or similar
-    # For now, return a placeholder
-    150.0
   end
 end

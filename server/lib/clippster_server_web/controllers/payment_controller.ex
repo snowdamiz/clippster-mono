@@ -75,8 +75,8 @@ defmodule ClippsterServerWeb.PaymentController do
     alias ClippsterServer.Organizations
     alias ClippsterServer.Subscriptions
 
-    with {:ok, user_id} <- get_user_id_from_token(conn),
-         {:ok, claims} <- get_token_claims(conn) do
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id),
+         {:ok, claims} <- Map.fetch(conn.assigns, :current_user_claims) do
       # Check if user is admin - admins have unlimited credits
       if claims["is_admin"] do
         json(conn, %{
@@ -173,7 +173,7 @@ defmodule ClippsterServerWeb.PaymentController do
   Returns all credit pack purchases.
   """
   def get_transactions(conn, _params) do
-    with {:ok, user_id} <- get_user_id_from_token(conn) do
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id) do
       transactions = Credits.list_user_transactions(user_id)
 
       formatted_transactions =
@@ -240,7 +240,7 @@ defmodule ClippsterServerWeb.PaymentController do
   Frontend cannot manipulate prices - all calculations done server-side
   """
   def get_quote(conn, %{"pack_type" => pack_type}) do
-    with {:ok, _user_id} <- get_user_id_from_token(conn),
+    with {:ok, _user_id} <- Map.fetch(conn.assigns, :current_user_id),
          {:ok, pack_info} <- validate_pack_type(pack_type),
          {:ok, sol_usd_rate} <- ClippsterServer.PriceService.get_sol_price() do
       # Server calculates exact SOL amount
@@ -293,7 +293,7 @@ defmodule ClippsterServerWeb.PaymentController do
         "pack_type" => pack_type,
         "from_address" => from_address
       }) do
-    with {:ok, user_id} <- get_user_id_from_token(conn),
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id),
          {:ok, _user} <- get_user(user_id),
          {:ok, pack_info} <- validate_pack_type(pack_type),
          {:ok, sol_usd_rate} <- ClippsterServer.PriceService.get_sol_price() do
@@ -302,7 +302,11 @@ defmodule ClippsterServerWeb.PaymentController do
 
       # Verify the on-chain transaction using the wallet address provided by the client
       # This is the wallet that actually signed and sent the transaction via Phantom
-      case verify_transaction(tx_signature, from_address, expected_sol_amount) do
+      case ClippsterServer.CryptoSettlement.verify(
+             tx_signature,
+             from_address,
+             expected_sol_amount
+           ) do
         {:ok, :verified} ->
           process_confirmed_payment(
             conn,
@@ -370,7 +374,7 @@ defmodule ClippsterServerWeb.PaymentController do
 
     promo_code = Map.get(params, "promo_code")
 
-    with {:ok, user_id} <- get_user_id_from_token(conn),
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id),
          {:ok, org} <- get_organization(org_id),
          true <- Organizations.is_admin?(org.id, user_id),
          {:ok, pack_info} <- validate_org_pack_type(pack_type),
@@ -477,7 +481,7 @@ defmodule ClippsterServerWeb.PaymentController do
 
     promo_code = Map.get(params, "promo_code")
 
-    with {:ok, user_id} <- get_user_id_from_token(conn),
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id),
          {:ok, org} <- get_organization(org_id),
          true <- Organizations.is_admin?(org.id, user_id),
          {:ok, pack_info} <- validate_org_pack_type(pack_type),
@@ -502,7 +506,11 @@ defmodule ClippsterServerWeb.PaymentController do
       expected_sol_amount = expected_usd / sol_usd_rate
 
       # Verify the on-chain transaction
-      case verify_transaction(tx_signature, from_address, expected_sol_amount) do
+      case ClippsterServer.CryptoSettlement.verify(
+             tx_signature,
+             from_address,
+             expected_sol_amount
+           ) do
         {:ok, :verified} ->
           process_confirmed_org_payment_with_promo(
             conn,
@@ -576,6 +584,11 @@ defmodule ClippsterServerWeb.PaymentController do
            "solana"
          ) do
       {:ok, %{org_credit: org_credit, transaction: transaction}} ->
+        ClippsterServer.Affiliates.record_credit_pack_commission(
+          user_id,
+          Decimal.from_float(sol_amount * sol_usd_rate * 1.0)
+        )
+
         # Record promo code redemption if validated
         if validated_promo do
           PromoCodes.create_org_redemption(validated_promo.id, org.id, user_id)
@@ -654,6 +667,11 @@ defmodule ClippsterServerWeb.PaymentController do
           {:ok, _transaction} ->
             case Credits.confirm_transaction(tx_signature) do
               {:ok, %{transaction: confirmed_tx, user_credit: user_credit}} ->
+                ClippsterServer.Affiliates.record_credit_pack_commission(
+                  user_id,
+                  confirmed_tx.amount_usd
+                )
+
                 json(conn, %{
                   success: true,
                   transaction: %{
@@ -713,46 +731,6 @@ defmodule ClippsterServerWeb.PaymentController do
 
   # Private helper functions
 
-  defp get_user_id_from_token(conn) do
-    case get_token_claims(conn) do
-      {:ok, claims} ->
-        {:ok, claims["user_id"]}
-
-      {:error, _} ->
-        {:error, :unauthorized}
-    end
-  end
-
-  defp get_token_claims(conn) do
-    case get_req_header(conn, "authorization") do
-      ["Bearer " <> token] ->
-        # TODO: Verify JWT token and extract claims
-        # For now, we'll decode it without verification for development
-        decode_token(token)
-
-      _ ->
-        {:error, :unauthorized}
-    end
-  end
-
-  defp decode_token(token) do
-    # Simple JWT decode without verification (for development)
-    # In production, use proper JWT verification
-    case String.split(token, ".") do
-      [_header, payload, _signature] ->
-        try do
-          payload
-          |> Base.url_decode64!(padding: false)
-          |> Jason.decode()
-        rescue
-          _ -> {:error, :invalid_token}
-        end
-
-      _ ->
-        {:error, :invalid_token}
-    end
-  end
-
   defp get_user(user_id) do
     case Accounts.get_user(user_id) do
       nil -> {:error, :user_not_found}
@@ -776,66 +754,6 @@ defmodule ClippsterServerWeb.PaymentController do
 
   defp generate_quote_id do
     :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
-  end
-
-  defp verify_transaction(tx_signature, from_address, expected_sol_amount) do
-    company_wallet = Credits.get_company_wallet_address()
-
-    payload =
-      Jason.encode!(%{
-        tx_signature: tx_signature,
-        from_address: from_address,
-        to_address: company_wallet,
-        expected_sol_amount: expected_sol_amount,
-        rpc_url: System.get_env("SOLANA_RPC_URL", "https://api.mainnet-beta.solana.com")
-      })
-
-    alias ClippsterServer.JsScripts
-
-    IO.puts("\n=== Verifying Solana payment transaction ===")
-    IO.puts("TX Signature: #{tx_signature}")
-    IO.puts("From: #{from_address}")
-    IO.puts("To: #{company_wallet}")
-    IO.puts("Expected SOL: #{expected_sol_amount}")
-
-    # Write payload to temp file
-    temp_file =
-      Path.join(System.tmp_dir!(), "payment_verify_#{:erlang.unique_integer([:positive])}.json")
-
-    File.write!(temp_file, payload)
-
-    # Call the Node.js verification script
-    script_path = JsScripts.script_path("payment_verify.js")
-    node_path = JsScripts.find_node_executable()
-
-    IO.puts("Node path: #{node_path}")
-    IO.puts("Script path: #{script_path}")
-
-    result =
-      case System.cmd(node_path, [script_path, temp_file], stderr_to_stdout: true) do
-        {output, 0} ->
-          case Jason.decode(output) do
-            {:ok, %{"valid" => true}} ->
-              IO.puts("✓ Payment verified!")
-              {:ok, :verified}
-
-            {:ok, %{"valid" => false, "error" => error}} ->
-              IO.puts("✗ Payment verification failed: #{error}")
-              {:error, :transaction_verification_failed}
-
-            {:error, _} ->
-              IO.puts("Error parsing verification result")
-              {:error, :transaction_verification_failed}
-          end
-
-        {output, _exit_code} ->
-          IO.puts("Node.js verification failed: #{output}")
-          {:error, :transaction_verification_failed}
-      end
-
-    # Clean up temp file
-    File.rm(temp_file)
-    result
   end
 
   defp format_changeset_errors(changeset) do

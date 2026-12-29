@@ -142,6 +142,7 @@ export async function listOrganizationCreatorProfiles(
     const response = await api.get<ListProfilesResponse>(
       `/organizations/${organizationId}/creator-profiles`
     );
+    // The server applies assignments for this membership, even when the user belongs to multiple teams.
     return response.data;
   } catch (error: any) {
     console.error('[OrgProfilesApi] Failed to list profiles:', error);

@@ -300,6 +300,7 @@ export {
 export {
   getProjectVodPresetConfig,
   setProjectVodPresetConfig,
+  setClipFraming,
   getOrCreateProjectVodPresetConfig,
   clearProjectVodPresetConfig,
 } from './vod-presets';

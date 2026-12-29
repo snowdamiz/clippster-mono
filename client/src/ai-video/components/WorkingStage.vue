@@ -31,6 +31,9 @@
     const example = exampleBlueprint.value;
     const list: Array<{ title: string; done: boolean; detail: string; progress?: string }> = [];
 
+    const board=state.value.approved;
+    list.push({title:'Storyboard approved',done:true,detail:plural(board.beats.length,'scene')+' · '+formatDuration(board.seconds)});
+    if(board.cues.length)list.push({title:'Voiceover timed',done:true,detail:plural(board.cues.length,'clip')+' · '+formatDuration(board.cues.reduce((n,c)=>n+c.duration,0))});
     if (withExample.value) {
       const onBeat = example?.stats.cutsOnBeat;
       list.push({
@@ -84,7 +87,7 @@
     list.push({
       title: 'Checking my work',
       done: false,
-      detail: `${looked}${progress?.problemsFound ? ` Found and fixed ${plural(progress.problemsFound, 'problem')}.` : ''}`,
+      detail: `${looked}${progress?.problemsFound ? ` ${progress.lastCheckOk ? "Resolved" : "Flagged"} ${plural(progress.problemsFound, 'problem')}.` : ''}`,
     });
 
     const active = list.findIndex((item) => !item.done);

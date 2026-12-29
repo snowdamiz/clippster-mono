@@ -10,8 +10,7 @@ defmodule ClippsterServerWeb.RestrictionPlug do
   # Read-only endpoints that restricted users can access
   @allowed_paths [
     "/api/auth/me",
-    "/api/credits/balance",
-    "/api/auth/logout"
+    "/api/credits/balance"
   ]
 
   def init(opts), do: opts
@@ -22,7 +21,7 @@ defmodule ClippsterServerWeb.RestrictionPlug do
 
     if is_restricted do
       # Allow GET requests to read-only endpoints
-      if conn.method == "GET" and path_allowed?(conn.request_path) do
+      if conn.method == "GET" and conn.request_path in @allowed_paths do
         conn
       else
         # Block all mutation requests
@@ -41,11 +40,5 @@ defmodule ClippsterServerWeb.RestrictionPlug do
     else
       conn
     end
-  end
-
-  defp path_allowed?(path) do
-    Enum.any?(@allowed_paths, fn allowed_path ->
-      String.starts_with?(path, allowed_path)
-    end)
   end
 end

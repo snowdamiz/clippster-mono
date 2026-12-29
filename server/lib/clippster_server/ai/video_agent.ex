@@ -487,10 +487,13 @@ defmodule ClippsterServer.AI.VideoAgent do
         nil
       end
 
+    {:ok, guide} = VideoAgentPrompts.skill("production-director")
     "# Session context\n" <>
       canonical_json(%{
+        "directorGuide" => guide,
         "example" => session.reference_blueprint,
         "motionGraphics" => session.motion_graphics,
+        "production" => ClippsterServer.AI.VideoDirection.context(session),
         "composeMusic" => session.compose_music == true,
         "creatorProfileId" => session.creator_profile_id,
         "creatorProfile" =>
@@ -515,23 +518,23 @@ defmodule ClippsterServer.AI.VideoAgent do
   end
 
   defp brief_data(session, %VideoRun{kind: "generate"} = run, brief) do
-    Map.merge(brief, %{
+    Map.merge(Map.delete(brief,"storyboard"), %{
       "kind" => "generate",
       "request" => run.request || "",
       "maxSeconds" => VideoGenerationPolicy.max_output_seconds(),
-      "plan" => VideoPlanner.latest_plan(session),
+      "plan" => brief["storyboard"] || VideoPlanner.latest_plan(session),
       "planChat" => VideoPlanner.chat(session, @plan_chat_messages)
     })
   end
 
-  defp brief_data(session, %VideoRun{kind: "revise"} = run, _brief) do
+  defp brief_data(session, %VideoRun{kind: "revise"} = run, brief) do
     %{
       "kind" => "revise",
       "request" => run.request || "",
       "maxSeconds" => VideoGenerationPolicy.max_output_seconds(),
-      "plan" => VideoPlanner.latest_plan(session),
+      "plan" => brief["storyboard"] || VideoPlanner.latest_plan(session),
       "chat" => chat_so_far(session, run.request),
-      "document" => session.document,
+      "document" => Map.drop(session.document || %{}, ["storyboard"]),
       "files" => (session.composition_files || %{}) |> Map.keys() |> Enum.sort()
     }
   end
@@ -617,7 +620,7 @@ defmodule ClippsterServer.AI.VideoAgent do
 
   defp validate_brief(brief) when is_map(brief) do
     if byte_size(Jason.encode!(brief)) <= @max_brief_bytes,
-      do: {:ok, Map.take(brief, ~w(format candidates music screen))},
+      do: {:ok, Map.take(brief, ~w(format candidates music screen storyboard))},
       else: {:error, :invalid, "The edit brief is too large."}
   end
 
@@ -759,7 +762,27 @@ defmodule ClippsterServer.AI.VideoAgent do
     end
   end
 
-  defp finish_or_continue(%VideoRun{kind: "generate"} = run, messages, message, playbook_enabled) do
+  @review_retry "Review required. Run check, correct any errors and snapshot the final frames before finishing."
+  defp finish_or_continue(run, messages, message, playbook_enabled) do
+    latest = Enum.find(Enum.reverse(messages), &(&1["role"] == "tool" && String.contains?(&1["content"], "[Production review ")))
+    if latest && String.ends_with?(latest["content"], "[Production review pending]") do
+      attempts = Enum.count(messages, fn
+        %{"role" => "user","content" => [%{"text" => @review_retry}|_]} -> true
+        _ -> false
+      end)
+      if attempts >= 2 do
+        {:error, "The final edit still needs visual review."}
+      else
+        messages = messages ++ deferred_finish_results(messages)
+        {:ok, run} = VideoRuns.save_turn(run, messages)
+        loop(run, messages ++ [user_message([@review_retry])], playbook_enabled)
+      end
+    else
+      finish_reviewed(run,messages,message,playbook_enabled)
+    end
+  end
+
+  defp finish_reviewed(%VideoRun{kind: "generate"} = run, messages, message, playbook_enabled) do
     saved_edit? = Enum.any?(messages, fn
       %{"role" => "tool", "content" => "Saved and compiled:" <> _} -> true
       _ -> false
@@ -779,7 +802,7 @@ defmodule ClippsterServer.AI.VideoAgent do
     end
   end
 
-  defp finish_or_continue(run, messages, message, _playbook_enabled), do: finish_run(run, messages, message)
+  defp finish_reviewed(run, messages, message, _playbook_enabled), do: finish_run(run, messages, message)
 
   defp saved_playbook_package?(messages) do
     Enum.any?(messages, fn

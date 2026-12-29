@@ -20,56 +20,48 @@ defmodule ClippsterServerWeb.BugReportsController do
 
   # Create a new bug report
   def create(conn, %{"title" => title, "description" => description} = params) do
-    # Get wallet address from JWT token or from params
-    wallet_address = get_wallet_address_from_token(conn) || params["user_wallet_address"]
+    bug_report_params = %{
+      title: String.trim(title),
+      description: String.trim(description),
+      severity: Map.get(params, "severity", "medium"),
+      expected_behavior: params["expected_behavior"] |> maybe_trim(),
+      actual_behavior: params["actual_behavior"] |> maybe_trim(),
+      user_id: conn.assigns.current_user.id,
+      user_wallet_address: conn.assigns.current_user.wallet_address
+    }
 
-    if !wallet_address do
-      conn
-      |> put_status(401)
-      |> json(%{success: false, error: "Authentication required"})
-    else
-      bug_report_params = %{
-        title: String.trim(title),
-        description: String.trim(description),
-        severity: Map.get(params, "severity", "medium"),
-        expected_behavior: params["expected_behavior"] |> maybe_trim(),
-        actual_behavior: params["actual_behavior"] |> maybe_trim(),
-        user_wallet_address: wallet_address
-      }
+    case Support.create_bug_report(bug_report_params) do
+      {:ok, bug_report} ->
+        conn
+        |> put_status(201)
+        |> json(%{
+          success: true,
+          message: "Bug report created successfully",
+          bug_report: %{
+            id: bug_report.id,
+            title: bug_report.title,
+            severity: bug_report.severity,
+            status: bug_report.status,
+            inserted_at: bug_report.inserted_at
+          }
+        })
 
-      case Support.create_bug_report(bug_report_params) do
-        {:ok, bug_report} ->
-          conn
-          |> put_status(201)
-          |> json(%{
-            success: true,
-            message: "Bug report created successfully",
-            bug_report: %{
-              id: bug_report.id,
-              title: bug_report.title,
-              severity: bug_report.severity,
-              status: bug_report.status,
-              inserted_at: bug_report.inserted_at
-            }
-          })
-
-        {:error, changeset} ->
-          errors =
-            changeset
-            |> Ecto.Changeset.traverse_errors(fn {msg, opts} ->
-              Enum.reduce(opts, msg, fn {key, value}, acc ->
-                String.replace(acc, "%{#{key}}", to_string(value))
-              end)
+      {:error, changeset} ->
+        errors =
+          changeset
+          |> Ecto.Changeset.traverse_errors(fn {msg, opts} ->
+            Enum.reduce(opts, msg, fn {key, value}, acc ->
+              String.replace(acc, "%{#{key}}", to_string(value))
             end)
+          end)
 
-          conn
-          |> put_status(400)
-          |> json(%{
-            success: false,
-            error: "Failed to create bug report",
-            details: errors
-          })
-      end
+        conn
+        |> put_status(400)
+        |> json(%{
+          success: false,
+          error: "Failed to create bug report",
+          details: errors
+        })
     end
   end
 
@@ -94,6 +86,7 @@ defmodule ClippsterServerWeb.BugReportsController do
           severity: bug_report.severity,
           expected_behavior: bug_report.expected_behavior,
           actual_behavior: bug_report.actual_behavior,
+          user_id: bug_report.user_id,
           user_wallet_address: bug_report.user_wallet_address,
           status: bug_report.status,
           inserted_at: bug_report.inserted_at,
@@ -172,24 +165,6 @@ defmodule ClippsterServerWeb.BugReportsController do
   end
 
   # Private helper functions
-
-  defp get_wallet_address_from_token(conn) do
-    # Get Authorization header
-    case get_req_header(conn, "authorization") do
-      ["Bearer " <> token] ->
-        # Decode JWT token (simplified version - you may want to use a proper JWT library)
-        case ClippsterServer.Auth.TokenGenerator.verify_token(token) do
-          {:ok, claims} ->
-            claims["wallet_address"]
-
-          {:error, _} ->
-            nil
-        end
-
-      _ ->
-        nil
-    end
-  end
 
   defp maybe_trim(nil), do: nil
   defp maybe_trim(string) when is_binary(string), do: String.trim(string)

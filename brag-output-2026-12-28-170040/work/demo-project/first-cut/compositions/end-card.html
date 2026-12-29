@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id": "headline", "type": "string", "label": "Final time", "default": "9:58.4"}]'>
+<body>
+<template id="end-card-template">
+<div id="end-card" data-composition-id="end-card" data-width="1920" data-height="1080">
+  <div class="sky"></div><div class="halo"></div><div class="kick">LANTERN TIDE</div><div class="time"></div><div class="rule"></div><div class="sub">Under ten minutes</div>
+  <style>
+    #end-card{position:absolute;inset:0;overflow:hidden;text-align:center;color:var(--kit-text)}
+    #end-card .sky{position:absolute;inset:0;background:linear-gradient(#050b16,#0c2636 70%,#123646)}
+    #end-card .halo{position:absolute;left:260px;top:-160px;width:1400px;height:1400px;background:radial-gradient(circle,rgba(255,160,60,.42),rgba(255,150,50,.12) 42%,rgba(255,150,50,0) 68%)}
+    #end-card .kick{position:absolute;left:0;right:0;top:318px;font:700 34px/1 var(--kit-body);letter-spacing:.2em;text-indent:.2em}
+    #end-card .time{position:absolute;left:0;right:0;top:372px;font-family:var(--kit-display);font-size:278px;line-height:1;color:var(--kit-accent)}
+    #end-card .rule{position:absolute;left:680px;top:654px;width:560px;height:10px;background:var(--kit-accent)}
+    #end-card .sub{position:absolute;left:0;right:0;top:692px;font:800 44px/1.1 var(--kit-body)}
+  </style>
+  <script>
+  (() => {
+    const v=window.__hyperframes.getVariables(),root=document.querySelector('[data-composition-id="end-card"]'),q=s=>root.querySelector(s);
+        const m=/^(\d+):(\d+\.\d)$/.exec(v.headline||'9:58.4'),end=m?+m[1]*60+ +m[2]:598.4,s={n:end-24},show=()=>{const x=Math.floor(s.n/60);q('.time').textContent=x+':'+(s.n-x*60).toFixed(1).padStart(4,'0')};show();
+    const tl=gsap.timeline({paused:true});
+    tl.fromTo(q('.halo'),{scale:.7,opacity:.2},{scale:1.15,opacity:1,duration:4,ease:'power1.out'},0);
+    tl.to(s,{n:end,duration:.9,ease:'power3.out',onUpdate:show},.05);
+    tl.fromTo(q('.time'),{scale:.86,opacity:0},{scale:1,opacity:1,duration:.5,ease:'back.out(1.5)'},0);
+    tl.fromTo(q('.kick'),{opacity:0,y:18},{opacity:1,y:0,duration:.4,ease:'power3.out'},.15);
+    tl.fromTo(q('.rule'),{scaleX:0},{scaleX:1,duration:.5,ease:'power3.inOut'},.3);
+    tl.fromTo(q('.sub'),{opacity:0,y:18},{opacity:1,y:0,duration:.4,ease:'power3.out'},.5);
+    window.__timelines['end-card']=tl;
+  })();
+  </script>
+</div>
+<script data-ai-editor-timing>(function(){const scale=Number(window.__hyperframes.getVariables().__editorTimeScale || 1);const tl=window.__timelines["end-card"];if(!tl || !Number.isFinite(scale) || scale<=0 || scale===1)return;const children=tl.getChildren(false,true,true).map(child=>({child,start:child.startTime(),duration:child.duration()}));for(const item of children){item.child.duration(item.duration*scale);item.child.startTime(item.start*scale);}tl.invalidate();})();</script><script data-ai-editor-layers>(function(){
+const variables=window.__hyperframes.getVariables();
+const timeline=window.__timelines["end-card"];
+const root=document.querySelector('[data-composition-id="end-card"]');
+if(!root)return;
+let overrides={};try{const parsed=JSON.parse(variables.__editorLayers||'{}');if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))overrides=parsed;}catch{}
+const children=timeline?timeline.getChildren(true,true,false):[];
+const nodes=Array.from(root.querySelectorAll('*')).filter(node=>!node.closest('defs')&&!['script','style','stop','linearGradient','radialGradient','path','circle','rect','polygon','line','polyline','ellipse','g'].includes(node.localName));
+function selector(node){const parts=[];while(node&&node!==root){parts.unshift(node.localName+':nth-child('+(Array.from(node.parentElement.children).indexOf(node)+1)+')');node=node.parentElement;}return parts.join(' > ');}
+const layers=[];
+for(const node of nodes){
+ const authoredStyle=getComputedStyle(node);
+ const animated=children.some(child=>child.targets?.().includes(node));
+ if(node.localName!=='svg'&&node.localName!=='img'&&node.children.length&&!animated&&authoredStyle.backgroundImage==='none'&&authoredStyle.backgroundColor==='rgba(0, 0, 0, 0)')continue;
+ const path=selector(node);const key='element:'+path;const change=overrides[key]||{};
+ if(change.deleted){node.style.setProperty('display','none','important');continue;}
+ for(const [name,value]of Object.entries(change.styles||{})){node.style.setProperty(name,value,'important');if(node.localName==='svg'&&['fill','stroke'].includes(name))for(const part of node.querySelectorAll('path,circle,rect,polygon,line,polyline,ellipse'))if(!part.closest('defs'))part.style.setProperty(name,value,'important');}
+ if(change.hidden)node.style.setProperty('visibility','hidden','important');
+ if(change.src){if(node.localName==='img')node.setAttribute('src',change.src);else node.style.setProperty('background-image','url('+JSON.stringify(change.src)+')','important');}
+ if(change.svg&&node.localName==='svg'){const svg=new DOMParser().parseFromString(change.svg,'image/svg+xml').documentElement;if(svg.localName==='svg'){node.innerHTML=svg.innerHTML;node.setAttribute('viewBox',svg.getAttribute('viewBox')||'0 0 24 24');}}
+ const style=getComputedStyle(node);const styles={};for(const name of ['translate','rotate','scale','opacity','color','background','border-color','fill','stroke','width','height'])styles[name]=node.style.getPropertyValue(name)||style.getPropertyValue(name);
+ const start=Number(change.start||0),duration=Number(change.duration||variables.__editorDuration||root.dataset.duration||timeline?.duration()||1);
+ const image=/url\(/.test(style.backgroundImage);
+ layers.push({key,kind:'element',category:node.localName==='svg'?'icons':node.localName==='img'||image?'images':'shapes',label:node.id||node.getAttribute('aria-label')||(node.getAttribute('class')||node.localName)+' '+(nodes.indexOf(node)+1),selector:path,start,duration,styles,src:node.getAttribute('src')||(/^url\(["']?(.*?)["']?\)$/.exec(style.backgroundImage)?.[1]||'')});
+}
+children.forEach((child,index)=>{
+ const key='animation:'+index;const change=overrides[key]||{};
+ if(change.deleted){child.paused(true);return;}
+ if(Number.isFinite(change.start))child.startTime(Math.max(0,change.start));
+ if(Number.isFinite(change.duration))child.duration(Math.max(0.001,change.duration));
+ if(change.ease){child.vars.ease=change.ease;child.invalidate();}
+ if(change.properties){Object.assign(child.vars,change.properties);child.invalidate();}
+ if(change.fromProperties){child.vars.startAt={...child.vars.startAt,...change.fromProperties};child.invalidate();}
+ if(change.hidden)child.paused(true);
+ const targets=child.targets?child.targets():[];const target=targets.find(node=>node instanceof Element);const label=(target?(target.id||target.getAttribute('class')||target.localName):'Scene')+' · '+Object.keys(child.vars).filter(key=>!['duration','ease','parent','immediateRender','overwrite','startAt','delay','onComplete','onUpdate'].includes(key)).join(', ');
+ function properties(vars){return Object.fromEntries(Object.entries(vars||{}).filter(([key,value])=>!['duration','ease','parent','immediateRender','overwrite','delay','repeat','repeatDelay','yoyo','runBackwards','lazy','stagger','data'].includes(key)&&(typeof value==='number'||typeof value==='string')));}
+ layers.push({key,kind:'animation',category:'animation',label,tween:index,start:child.startTime(),duration:child.duration(),ease:typeof child.vars.ease==='string'?child.vars.ease:'none',properties:properties(child.vars),fromProperties:properties(child.vars.startAt)});
+});
+for(const layer of layers.filter(layer=>layer.kind==='element')){const change=overrides[layer.key]||{};if(change.hidden||(!Number.isFinite(change.start)&&!Number.isFinite(change.duration)))continue;const node=root.querySelector(layer.selector);if(node&&timeline){timeline.set(node,{visibility:'hidden'},0);timeline.set(node,{visibility:'visible'},layer.start);timeline.set(node,{visibility:'hidden'},layer.start+layer.duration);}}
+timeline?.invalidate();
+
+function measureSceneLayers() {
+  const entries = layers.filter(layer => layer.kind === 'element' && !overrides[layer.key]?.deleted)
+    .map(layer => ({ layer, node: root.querySelector(layer.selector), ranges: [], open: null }));
+  if (!entries.length || !timeline?.totalTime || !root.getBoundingClientRect) return;
+  const fps = Number(root.closest('[data-fps]')?.getAttribute('data-fps') || 30);
+  const duration = Number(variables.__editorDuration || timeline.duration());
+  const saved = timeline.totalTime();
+  const visibility = root.style.getPropertyValue('visibility');
+  const priority = root.style.getPropertyPriority('visibility');
+  root.style.setProperty('visibility', 'visible', 'important');
+  const bounds = root.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) {
+    if (visibility) root.style.setProperty('visibility', visibility, priority); else root.style.removeProperty('visibility');
+    return;
+  }
+  function visible(node) {
+    if (!node?.isConnected) return false;
+    const rect = node.getBoundingClientRect();
+    if (rect.right <= bounds.left || rect.left >= bounds.right || rect.bottom <= bounds.top || rect.top >= bounds.bottom || !rect.width || !rect.height) return false;
+    let opacity = 1;
+    for (let current = node; current; current = current.parentElement) {
+      const style = getComputedStyle(current);
+      opacity *= Number(style.opacity);
+      if (opacity <= .001 || style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;
+      if (current === root) break;
+    }
+    return true;
+  }
+  try {
+    const frames = Math.ceil(duration * fps);
+    for (let frame = 0; frame <= frames; frame++) {
+      const time = Math.min(duration, frame / fps);
+      if (frame < frames) timeline.totalTime(time, true);
+      for (const entry of entries) {
+        const shown = frame < frames && visible(entry.node);
+        if (shown && entry.open === null) entry.open = time;
+        if (!shown && entry.open !== null) {
+          entry.ranges.push({ start: entry.open, duration: time - entry.open });
+          entry.open = null;
+        }
+      }
+    }
+    for (const { layer, ranges } of entries) {
+      layer.ranges = ranges;
+      if (ranges.length) {
+        layer.start = overrides[layer.key]?.start ?? ranges[0].start;
+        const last = ranges[ranges.length - 1];
+        layer.duration = overrides[layer.key]?.duration ?? last.start + last.duration - layer.start;
+      }
+    }
+  } finally {
+    timeline.totalTime(saved, true);
+    if (visibility) root.style.setProperty('visibility', visibility, priority); else root.style.removeProperty('visibility');
+  }
+}
+
+measureSceneLayers();
+let outlined=null,outline='',outlinePriority='';
+window.addEventListener('message',event=>{
+ if(event.source!==window.parent||event.data?.type!=='clippster-select-layer')return;
+ if(outlined){if(outline)outlined.style.setProperty('outline',outline,outlinePriority);else outlined.style.removeProperty('outline');outlined=null;}
+ if(event.data.owner!==variables.__editorOwner)return;
+ const layer=layers.find(layer=>layer.key===event.data.key&&layer.kind==='element');
+ const node=layer&&root.querySelector(layer.selector);
+ if(node){outlined=node;outline=node.style.getPropertyValue('outline');outlinePriority=node.style.getPropertyPriority('outline');node.style.setProperty('outline','3px solid #22d3ee','important');}
+});
+window.addEventListener('click',event=>{
+ if(getComputedStyle(root).visibility==='hidden'||getComputedStyle(root).display==='none')return;
+ const elements=layers.filter(layer=>layer.kind==='element'&&!overrides[layer.key]?.deleted).map(layer=>({layer,node:root.querySelector(layer.selector)}));
+ const candidates=elements.filter(item=>item.node?.contains(event.target));
+ const fallback=elements.filter(({node})=>{if(!node)return false;const rect=node.getBoundingClientRect(),style=getComputedStyle(node);return style.visibility==='visible'&&Number(style.opacity)>.001&&event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;}).sort((a,b)=>{const ar=a.node.getBoundingClientRect(),br=b.node.getBoundingClientRect();return ar.width*ar.height-br.width*br.height;});
+ const item=candidates.sort((a,b)=>b.layer.selector.length-a.layer.selector.length)[0]||fallback[0];
+ if(item)window.parent.postMessage({type:'clippster-layer-selected',owner:variables.__editorOwner,key:item.layer.key},'*');
+});
+if(variables.__editorOwner)window.parent.postMessage({type:'clippster-scene-layers',owner:variables.__editorOwner,layers},'*');
+})();</script></template>
+</body>
+</html>

@@ -3,8 +3,7 @@ defmodule ClippsterServerWeb.ProgressChannel do
 
   @impl true
   def join("progress:" <> project_id, _payload, socket) do
-    IO.puts("[ProgressChannel] 🎉 Client joining progress channel for project: #{project_id}")
-    socket = assign(socket, :project_id, project_id)
+    :ok = ClippsterServerWeb.Endpoint.subscribe(topic(socket.assigns.user_id, project_id))
     {:ok, socket}
   end
 
@@ -13,8 +12,15 @@ defmodule ClippsterServerWeb.ProgressChannel do
     {:reply, {:ok, %{pong: true}}, socket}
   end
 
-  # Broadcast progress updates to all subscribers of a project
-  def broadcast_progress(project_id, stage, progress, message \\ nil) do
+  @impl true
+  def handle_info(%Phoenix.Socket.Broadcast{event: "progress_update", payload: data}, socket) do
+    push(socket, "progress_update", data)
+    {:noreply, socket}
+  end
+
+  defp topic(user_id, project_id), do: "private_progress:#{user_id}:#{project_id}"
+
+  def broadcast_progress(user_id, project_id, stage, progress, message \\ nil) do
     payload = %{
       stage: stage,
       progress: progress,
@@ -27,7 +33,7 @@ defmodule ClippsterServerWeb.ProgressChannel do
     )
 
     case ClippsterServerWeb.Endpoint.broadcast(
-           "progress:#{project_id}",
+           topic(user_id, project_id),
            "progress_update",
            payload
          ) do

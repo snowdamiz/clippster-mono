@@ -42,6 +42,20 @@ defmodule ClippsterServerWeb.AIVideoControllerTest do
     assert json_response(conn, 403)["error"] =~ "AI Video"
   end
 
+  test "production settings round trip without spending credits", %{conn: conn, user: user} do
+    before = balance(user)
+    settings = %{"style"=>"launch","voice"=>"af_heart","speed"=>1.1,"pronunciation"=>"Pilot=Pie lot"}
+    session = conn |> post(~p"/api/ai/video/sessions", %{production: settings}) |> json_response(200)
+    assert session["production"]["voice"] == "af_heart"
+    id = session["id"]
+    assert conn |> patch(~p"/api/ai/video/sessions/#{id}", %{production: %{speed: 9}}) |> json_response(422)
+    changed = Map.put(settings, "voice", "upload")
+    conn |> patch(~p"/api/ai/video/sessions/#{id}", %{production: changed}) |> json_response(200)
+    restored = conn |> get(~p"/api/ai/video/sessions/#{id}") |> json_response(200)
+    assert Map.take(restored["production"],Map.keys(changed)) == changed
+    assert balance(user) == before
+  end
+
   test "creates a project and validates its fields", %{conn: conn} do
     session = conn |> post(~p"/api/ai/video/sessions", %{media_items: @media, name: "Launch"}) |> json_response(200)
     assert session["status"] == "draft"

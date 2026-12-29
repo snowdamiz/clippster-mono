@@ -92,7 +92,8 @@ export function AdminOrgDetailPage() {
     const tier = window.prompt('Tier: solo | enterprise_base | enterprise_ai | enterprise_unlimited', org?.subscription?.tier || 'enterprise_base')
     if (!tier) return
     const daysRaw = window.prompt('Days', '30')
-    const days = Number(daysRaw || '30')
+    if (!daysRaw?.trim()) return
+    const days = Number(daysRaw)
     if (!Number.isFinite(days) || days <= 0) return
 
     await runAction('grant-subscription', () =>
@@ -106,13 +107,17 @@ export function AdminOrgDetailPage() {
 
   async function handleUpdateSubscription() {
     const seatsRaw = window.prompt('Max seats (0 for unlimited)', String(org?.subscription?.max_seats || 0))
+    if (!seatsRaw?.trim()) return
     const creditsRaw = window.prompt('Monthly credits', String(org?.subscription?.monthly_credits || 0))
+    if (!creditsRaw?.trim()) return
     const priceRaw = window.prompt('Admin price cents', String(org?.subscription?.admin_price_cents || 0))
+    if (!priceRaw?.trim()) return
     const tier = window.prompt('Tier (leave blank to keep current)', org?.subscription?.tier || '')
 
-    const maxSeats = Number(seatsRaw || '0')
-    const monthlyCredits = Number(creditsRaw || '0')
-    const adminPriceCents = Number(priceRaw || '0')
+    if (tier === null) return
+    const maxSeats = Number(seatsRaw)
+    const monthlyCredits = Number(creditsRaw)
+    const adminPriceCents = Number(priceRaw)
 
     if (!Number.isFinite(maxSeats) || !Number.isFinite(monthlyCredits) || !Number.isFinite(adminPriceCents)) return
 
@@ -129,7 +134,7 @@ export function AdminOrgDetailPage() {
 
   async function handleSetSeats() {
     const seatsRaw = window.prompt('Set max seats (0 for unlimited)', '0')
-    if (!seatsRaw) return
+    if (!seatsRaw?.trim()) return
     const seats = Number(seatsRaw)
     if (!Number.isFinite(seats) || seats < 0) return
     await runAction('set-seats', () => setOrganizationSeats(orgId, seats === 0 ? null : seats))

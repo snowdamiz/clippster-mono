@@ -237,6 +237,7 @@
     creatorProfileId,
     playbookEnabled,
     motionGraphics,
+    production,
     composeMusic,
     ...sources
   }: {
@@ -244,6 +245,7 @@
     creatorProfileId: number | null;
     playbookEnabled: boolean;
     motionGraphics: MotionGraphicsLevel;
+    production: import('@/ai-video/director/production').Production;
     composeMusic: boolean;
   } & StartingSources) {
     creating.value = true;
@@ -253,6 +255,7 @@
         creator_profile_id: creatorProfileId,
         playbook_enabled: playbookEnabled,
         motion_graphics: motionGraphics,
+        production,
         compose_music: composeMusic,
       });
       if (sources.files.length || sources.example) stashStartingSources(created.id, sources);

@@ -279,7 +279,6 @@ export function PostSheet({ visible, buildId, onClose }: PostSheetProps) {
       let scheduleTime: Date
       if (postNow) {
         scheduleTime = new Date()
-        scheduleTime.setMinutes(scheduleTime.getMinutes() + 1)
       } else {
         scheduleTime = new Date(scheduledAt)
         if (!isValidScheduleTime(scheduleTime)) {
@@ -318,6 +317,7 @@ export function PostSheet({ visible, buildId, onClose }: PostSheetProps) {
         media_url: uploadResult.media_url,
         thumbnail_url: uploadResult.thumbnail_url,
         caption: caption.trim() || undefined,
+        immediate: postNow,
         scheduled_at: formatScheduleDate(scheduleTime),
         clip_id: build.clip_id,
         media_type: mediaType,

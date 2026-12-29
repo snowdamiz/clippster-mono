@@ -15,6 +15,48 @@ import {
   Loader2
 } from 'lucide-react'
 import { api } from '@/lib/api'
+import { approveParticipant, rejectParticipant, verifySubmission, rejectSubmission } from '@/services/campaignApi'
+
+type ReviewRow = { id: number; status: string; clip_url?: string; user_id: number; view_count?: number }
+function CampaignReview({ org, campaign, tab }: { org: number; campaign: number; tab: 'participants' | 'submissions' }) {
+  const [rows, setRows] = useState<ReviewRow[]>([])
+  const [busy, setBusy] = useState(true)
+  const [error, setError] = useState('')
+  async function load() {
+    const response = await api.get<{ success: boolean; error?: string; submissions?: ReviewRow[]; participants?: ReviewRow[] }>(
+      `/organizations/${org}/campaigns/${campaign}/${tab}`)
+    if (!response.success) throw new Error(response.error || 'Could not load ' + tab)
+    setRows(response[tab] ?? [])
+  }
+  useEffect(() => { void load().catch(e => setError(String(e))).finally(() => setBusy(false)) }, [org, campaign, tab])
+  async function review(id: number, approve: boolean) {
+    const reason = !approve && tab === 'submissions' ? window.prompt('Reason for rejection')?.trim() : undefined
+    if (!approve && tab === 'submissions' && !reason) return
+    setBusy(true)
+    setError('')
+    try {
+      const result = tab === 'participants'
+        ? await (approve ? approveParticipant : rejectParticipant)(org, campaign, id)
+        : await (approve ? verifySubmission(org, id) : rejectSubmission(org, id, reason!))
+      if (!result.success) throw new Error(result.error || 'Review failed')
+      await load()
+    } catch (e) { setError(String(e)) } finally { setBusy(false) }
+  }
+  return <section aria-busy={busy}>
+    {error && <p role="alert">{error}</p>}
+    {busy && <Loader2 className="animate-spin" />}
+    {!busy && !error && !rows.length && <p>No {tab} yet</p>}
+    {rows.map(row => <div className="flex items-center gap-4 border-b border-white/10 py-4" key={row.id}>
+      <span>Clipper #{row.user_id}</span>
+      {row.clip_url && /^https?:\/\//i.test(row.clip_url) && <a className="underline" href={row.clip_url} target="_blank" rel="noreferrer">Open clip · {row.view_count ?? 0} views</a>}
+      <span>{row.status}</span>
+      {row.status === 'pending' && <>
+        <button disabled={busy} className="text-green-400" onClick={() => review(row.id, true)}>{tab === 'participants' ? 'Approve' : 'Verify'}</button>
+        <button disabled={busy} className="text-red-400" onClick={() => review(row.id, false)}>Reject</button>
+      </>}
+    </div>)}
+  </section>
+}
 import type { Campaign } from '@/types/organization'
 import { Breadcrumbs } from '@/components/dashboard/Breadcrumbs'
 
@@ -404,18 +446,9 @@ export default function CampaignDetailPage() {
             </div>
           )}
 
-          {activeTab === 'submissions' && (
-            <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-              <FileVideo size={48} />
-              <p className="mt-4">Submissions management coming soon</p>
-            </div>
-          )}
-
-          {activeTab === 'participants' && (
-            <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-              <Users size={48} />
-              <p className="mt-4">Participants list coming soon</p>
-            </div>
+          {(activeTab === 'submissions' || activeTab === 'participants') && orgId && campaignId && (
+            <CampaignReview key={orgId + ':' + campaignId + ':' + activeTab}
+              org={Number(orgId)} campaign={Number(campaignId)} tab={activeTab} />
           )}
 
           {activeTab === 'payments' && (

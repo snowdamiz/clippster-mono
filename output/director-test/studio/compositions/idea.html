@@ -1,0 +1,60 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"text","type":"string","label":"Headline","default":"Start with an idea."}]'>
+<head><meta charset="UTF-8" /></head>
+<body><template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden}
+#idea-bg{position:absolute;inset:0;background:var(--kit-bg)}
+#idea-light{position:absolute;left:-500px;top:-700px;width:2000px;height:1700px;background:radial-gradient(closest-side,rgba(126,134,165,.30),rgba(126,134,165,0))}
+#idea-frame{position:absolute;left:192px;top:150px;width:1536px;height:780px;border-radius:var(--kit-radius);overflow:hidden;transform-origin:50% 490px;box-shadow:34px 54px 110px rgba(0,0,0,.65)}
+#idea-frame svg{position:absolute;inset:0;width:100%;height:100%}
+#idea-clip{position:absolute;inset:0}
+#idea-text{position:absolute;left:84px;bottom:72px;width:1000px;font:700 172px/.98 var(--kit-display),sans-serif;letter-spacing:-.045em;color:var(--kit-text);text-wrap:balance}
+#idea-line{position:absolute;left:192px;top:638px;width:1536px;height:4px;background:var(--kit-muted);opacity:0}
+#idea-ph{position:absolute;left:-4px;top:0;width:8px;height:860px;border-radius:4px;background:var(--kit-accent);box-shadow:0 0 14px var(--kit-accent),0 0 60px rgba(255,90,71,.45)}
+#idea-ph i{position:absolute;left:-10px;top:-4px;width:28px;height:30px;background:var(--kit-accent);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+</style>
+<div id="root" data-composition-id="idea" data-width="1920" data-height="1080">
+<div id="idea-bg"><div id="idea-light"></div></div>
+<div id="idea-line"></div>
+<div id="idea-frame">
+<svg viewBox="0 0 1536 780" preserveAspectRatio="none">
+<defs>
+<linearGradient id="idea-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C74B4"/><stop offset=".55" stop-color="#A78BB9"/><stop offset="1" stop-color="#E7A08F"/></linearGradient>
+<radialGradient id="idea-sun" cx=".32" cy=".28" r=".8"><stop offset="0" stop-color="#FFB39B"/><stop offset=".5" stop-color="#F0705A"/><stop offset="1" stop-color="#B63F45"/></radialGradient>
+<linearGradient id="idea-r1" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#8A80C4"/><stop offset="1" stop-color="#4A4379"/></linearGradient>
+<linearGradient id="idea-r2" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#59648A"/><stop offset="1" stop-color="#2C334C"/></linearGradient>
+<linearGradient id="idea-r3" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#343B53"/><stop offset="1" stop-color="#14171F"/></linearGradient>
+<filter id="idea-sh" x="-10%" y="-20%" width="120%" height="140%"><feDropShadow dx="14" dy="-10" stdDeviation="22" flood-color="#0B0C14" flood-opacity=".55"/></filter>
+</defs>
+<rect width="1536" height="780" fill="url(#idea-sky)"/>
+<g id="idea-l0"><circle cx="1090" cy="300" r="330" fill="#fff" opacity=".07"/><circle cx="1090" cy="300" r="218" fill="url(#idea-sun)"/></g>
+<path id="idea-l1" filter="url(#idea-sh)" fill="url(#idea-r1)" d="M-120 150C140 60 330 150 560 300S1000 520 1230 420S1540 260 1700 300V900H-120Z"/>
+<path id="idea-l2" filter="url(#idea-sh)" fill="url(#idea-r2)" d="M-120 240C120 190 360 270 600 420S1060 640 1300 560S1580 440 1700 450V900H-120Z"/>
+<path id="idea-l3" filter="url(#idea-sh)" fill="url(#idea-r3)" d="M-120 330C160 300 420 370 720 520S1180 730 1400 690S1600 620 1700 620V900H-120Z"/>
+</svg>
+<div id="idea-clip"><div id="idea-text"></div></div>
+</div>
+<div id="idea-ph"><i></i></div>
+</div>
+<script>
+{
+document.getElementById("idea-text").textContent=window.__hyperframes.getVariables().text;
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#idea-l0",{x:-24},{x:24,duration:4,ease:"none"},0);
+tl.fromTo("#idea-l1",{x:26},{x:-10,duration:4,ease:"none"},0);
+tl.fromTo("#idea-l2",{x:44},{x:-22,duration:4,ease:"none"},0);
+tl.fromTo("#idea-l3",{x:64},{x:-40,duration:4,ease:"none"},0);
+tl.fromTo("#idea-ph",{x:192,y:110,height:860},{x:1728,duration:.85,ease:"power3.out"},.2);
+tl.fromTo("#idea-clip",{clipPath:"inset(0% 100% 0% 0%)"},{clipPath:"inset(0% 0% 0% 0%)",duration:.85,ease:"power3.out"},.2);
+tl.to("#idea-ph",{x:192,duration:.6,ease:"power2.inOut"},3.2);
+tl.to("#idea-clip",{clipPath:"inset(0% 100% 0% 0%)",duration:.6,ease:"power2.inOut"},3.2);
+tl.to("#idea-ph",{y:250,height:480,duration:.6,ease:"power2.inOut"},3.2);
+tl.to("#idea-frame",{scaleY:.005,duration:.55,ease:"power3.inOut"},3.2);
+tl.set("#idea-line",{opacity:1},3.68);
+tl.to("#idea-frame",{opacity:0,duration:.08},3.72);
+tl.fromTo("#idea-light",{x:0},{x:60,duration:4,ease:"none"},0);
+window.__timelines["idea"]=tl;
+}
+</script>
+</template></body></html>

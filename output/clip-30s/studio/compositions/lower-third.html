@@ -1,0 +1,41 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"text","type":"string","label":"Title","default":"NIGHT RUN"},{"id":"sub","type":"string","label":"Second line","default":"RACE HIGHLIGHTS"}]'>
+<head><meta charset="UTF-8" /></head>
+<body><template>
+<style>
+#root{position:absolute;inset:0}
+#lower-third-g{position:absolute;left:96px;top:772px;transform:skewX(-14deg);font-family:var(--kit-display),sans-serif;text-transform:uppercase;white-space:nowrap}
+#lower-third-r1,#lower-third-r2{display:flex;align-items:stretch;gap:10px}
+#lower-third-r2{margin-top:10px}
+#lower-third-bar{width:18px;background:var(--kit-accent)}
+#lower-third-main{background:var(--kit-bg);padding:14px 34px 14px 28px;overflow:hidden}
+#lower-third-text{font-weight:900;font-size:112px;line-height:1;color:var(--kit-text);letter-spacing:-.01em}
+#lower-third-subp{background:var(--kit-text);padding:9px 24px;overflow:hidden}
+#lower-third-sub{font-weight:800;font-size:38px;line-height:1;letter-spacing:.07em;color:var(--kit-bg)}
+#lower-third-chk{width:140px;background:repeating-conic-gradient(var(--kit-text) 0 25%,var(--kit-bg) 0 50%) 0 0/28px 28px}
+</style>
+<div id="root" data-composition-id="lower-third" data-width="1920" data-height="1080">
+<div id="lower-third-g">
+<div id="lower-third-r1"><div id="lower-third-bar"></div><div id="lower-third-main"><div id="lower-third-text"></div></div></div>
+<div id="lower-third-r2"><div id="lower-third-subp"><div id="lower-third-sub"></div></div><div id="lower-third-chk"></div></div>
+</div></div>
+<script>
+{
+const v=window.__hyperframes.getVariables(),q=n=>document.getElementById("lower-third-"+n);
+q("text").textContent=v.text;q("sub").textContent=v.sub;
+const tl=gsap.timeline({paused:true}),H="inset(0% 100% 0% 0%)",S="inset(0% 0% 0% 0%)",X="inset(0% 0% 0% 100%)";
+const show=(n,t,d)=>tl.fromTo(q(n),{clipPath:H},{clipPath:S,duration:d,ease:"expo.out"},t);
+const hide=(n,t,d)=>tl.fromTo(q(n),{clipPath:S},{clipPath:X,duration:d,ease:"power3.inOut",immediateRender:false},t);
+tl.fromTo(q("bar"),{scaleY:0,transformOrigin:"50% 100%"},{scaleY:1,duration:.3,ease:"power3.out"},0);
+show("main",.08,.55);
+tl.fromTo(q("text"),{x:-150},{x:0,duration:.6,ease:"expo.out"},.12);
+show("subp",.26,.42);
+tl.fromTo(q("sub"),{x:-70},{x:0,duration:.44,ease:"expo.out"},.28);
+show("chk",.36,.34);
+tl.fromTo(q("chk"),{backgroundPosition:"0px 0px"},{backgroundPosition:"84px 0px",duration:3.4,ease:"none"},.36);
+hide("chk",3.2,.4);hide("subp",3.24,.44);hide("main",3.3,.5);
+tl.fromTo(q("text"),{x:0},{x:90,duration:.5,ease:"power3.in",immediateRender:false},3.3);
+tl.fromTo(q("bar"),{scaleY:1},{scaleY:0,transformOrigin:"50% 0%",duration:.32,ease:"power3.in",immediateRender:false},3.3);
+window.__timelines["lower-third"]=tl;
+}
+</script></template></body></html>

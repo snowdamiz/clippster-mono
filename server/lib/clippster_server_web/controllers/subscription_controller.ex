@@ -10,7 +10,7 @@ defmodule ClippsterServerWeb.SubscriptionController do
   Get subscription status for the authenticated user.
   """
   def get_status(conn, _params) do
-    with {:ok, user_id} <- get_user_id_from_token(conn) do
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id) do
       status = Subscriptions.get_subscription_status(user_id)
 
       json(conn, %{
@@ -30,7 +30,7 @@ defmodule ClippsterServerWeb.SubscriptionController do
   Does not re-grant signup free credits.
   """
   def select_free(conn, _params) do
-    with {:ok, user_id} <- get_user_id_from_token(conn),
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id),
          {:ok, user} <- Accounts.mark_plan_selected(user_id) do
       json(conn, %{
         success: true,
@@ -88,7 +88,7 @@ defmodule ClippsterServerWeb.SubscriptionController do
   """
   def validate_promo(conn, %{"code" => code, "tier" => tier})
       when is_binary(code) and is_binary(tier) do
-    with {:ok, user_id} <- get_user_id_from_token(conn) do
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id) do
       # First try promo code validation
       case PromoCodes.validate_promo(code, tier, user_id) do
         {:ok, promo} ->
@@ -181,7 +181,7 @@ defmodule ClippsterServerWeb.SubscriptionController do
   end
 
   def get_subscription_offer(conn, params) do
-    with {:ok, user_id} <- get_user_id_from_token(conn),
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id),
          code when is_binary(code) <- params["code"],
          {:ok, offer} <- PromoCodes.subscription_offer(code, user_id) do
       json(conn, %{success: true, offer: offer})
@@ -231,7 +231,7 @@ defmodule ClippsterServerWeb.SubscriptionController do
   defp create_checkout_with_stripe(conn, tier, promo_code, billing_interval, params) do
     require Logger
 
-    with {:ok, user_id} <- get_user_id_from_token(conn),
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id),
          {:ok, user} <- get_user(user_id),
          {:ok, tier_info} <- validate_tier(tier) do
       # Validate promo code if provided
@@ -708,7 +708,7 @@ defmodule ClippsterServerWeb.SubscriptionController do
     promo_code = Map.get(params, "promo_code")
     billing_interval = Map.get(params, "billing_interval", "monthly")
 
-    with {:ok, user_id} <- get_user_id_from_token(conn),
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id),
          {:ok, tier_info} <- validate_tier(tier),
          {:ok, sol_usd_rate} <- ClippsterServer.PriceService.get_sol_price() do
       # Calculate base price (yearly = 11 months)
@@ -819,7 +819,7 @@ defmodule ClippsterServerWeb.SubscriptionController do
     promo_code = Map.get(params, "promo_code")
     billing_interval = Map.get(params, "billing_interval", "monthly")
 
-    with {:ok, user_id} <- get_user_id_from_token(conn),
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id),
          {:ok, tier_info} <- validate_tier(tier),
          {:ok, sol_usd_rate} <- ClippsterServer.PriceService.get_sol_price() do
       base_usd = if billing_interval == "yearly", do: tier_info.usd * 11, else: tier_info.usd
@@ -843,7 +843,11 @@ defmodule ClippsterServerWeb.SubscriptionController do
 
       expected_sol_amount = expected_usd / sol_usd_rate
 
-      case verify_crypto_payment(tx_signature, from_address, expected_sol_amount) do
+      case ClippsterServer.CryptoSettlement.verify(
+             tx_signature,
+             from_address,
+             expected_sol_amount
+           ) do
         {:ok, :verified} ->
           activation_result =
             if validated_promo && validated_promo.promo_type == "bundle" do
@@ -867,6 +871,12 @@ defmodule ClippsterServerWeb.SubscriptionController do
 
           case activation_result do
             {:ok, %{subscription: subscription}} ->
+              ClippsterServer.Affiliates.record_signup_commission(
+                user_id,
+                tier,
+                Decimal.new(to_string(expected_usd))
+              )
+
               if validated_promo do
                 PromoCodes.create_redemption(validated_promo.id, user_id, %{
                   subscription_id: subscription.id
@@ -930,7 +940,7 @@ defmodule ClippsterServerWeb.SubscriptionController do
   Upgrades are prorated immediately. Downgrades take effect at next billing cycle.
   """
   def change_tier(conn, %{"tier" => new_tier}) do
-    with {:ok, user_id} <- get_user_id_from_token(conn) do
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id) do
       case Subscriptions.change_subscription_tier(user_id, new_tier) do
         {:ok, %{type: "upgrade", user: _user}} ->
           status = Subscriptions.get_subscription_status(user_id)
@@ -986,7 +996,7 @@ defmodule ClippsterServerWeb.SubscriptionController do
   Cancel a pending downgrade.
   """
   def cancel_pending_change(conn, _params) do
-    with {:ok, user_id} <- get_user_id_from_token(conn) do
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id) do
       {:ok, _user} = Subscriptions.cancel_pending_tier_change(user_id)
       status = Subscriptions.get_subscription_status(user_id)
 
@@ -1001,7 +1011,7 @@ defmodule ClippsterServerWeb.SubscriptionController do
   Cancel the user's subscription.
   """
   def cancel(conn, _params) do
-    with {:ok, user_id} <- get_user_id_from_token(conn),
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id),
          {:ok, _user} <- get_user(user_id) do
       # Use the subscription service which now immediately cancels in Stripe
       case Subscriptions.cancel_subscription(user_id) do
@@ -1042,7 +1052,7 @@ defmodule ClippsterServerWeb.SubscriptionController do
   Get subscription history for the user.
   """
   def history(conn, _params) do
-    with {:ok, user_id} <- get_user_id_from_token(conn) do
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id) do
       subscriptions = Subscriptions.list_user_subscriptions(user_id)
 
       history =
@@ -1077,7 +1087,7 @@ defmodule ClippsterServerWeb.SubscriptionController do
   Deactivate the user's profile. Cancels any active subscription and marks account as deactivated.
   """
   def deactivate_profile(conn, _params) do
-    with {:ok, user_id} <- get_user_id_from_token(conn),
+    with {:ok, user_id} <- Map.fetch(conn.assigns, :current_user_id),
          {:ok, user} <- get_user(user_id) do
       # Cancel Stripe subscription if active
       if user.subscription_status in ["active"] do
@@ -1124,42 +1134,6 @@ defmodule ClippsterServerWeb.SubscriptionController do
 
   # Private helpers
 
-  defp get_user_id_from_token(conn) do
-    case get_token_claims(conn) do
-      {:ok, claims} ->
-        {:ok, claims["user_id"]}
-
-      {:error, _} ->
-        {:error, :unauthorized}
-    end
-  end
-
-  defp get_token_claims(conn) do
-    case get_req_header(conn, "authorization") do
-      ["Bearer " <> token] ->
-        decode_token(token)
-
-      _ ->
-        {:error, :unauthorized}
-    end
-  end
-
-  defp decode_token(token) do
-    case String.split(token, ".") do
-      [_header, payload, _signature] ->
-        try do
-          payload
-          |> Base.url_decode64!(padding: false)
-          |> Jason.decode()
-        rescue
-          _ -> {:error, :invalid_token}
-        end
-
-      _ ->
-        {:error, :invalid_token}
-    end
-  end
-
   defp get_user(user_id) do
     case Accounts.get_user(user_id) do
       nil -> {:error, :user_not_found}
@@ -1176,45 +1150,5 @@ defmodule ClippsterServerWeb.SubscriptionController do
 
   defp generate_quote_id do
     :crypto.strong_rand_bytes(16) |> Base.encode16(case: :lower)
-  end
-
-  defp verify_crypto_payment(tx_signature, from_address, expected_sol_amount) do
-    alias ClippsterServer.Credits
-    alias ClippsterServer.JsScripts
-
-    company_wallet = Credits.get_company_wallet_address()
-
-    payload =
-      Jason.encode!(%{
-        tx_signature: tx_signature,
-        from_address: from_address,
-        to_address: company_wallet,
-        expected_sol_amount: expected_sol_amount,
-        rpc_url: System.get_env("SOLANA_RPC_URL", "https://api.mainnet-beta.solana.com")
-      })
-
-    temp_file =
-      Path.join(System.tmp_dir!(), "sub_verify_#{:erlang.unique_integer([:positive])}.json")
-
-    File.write!(temp_file, payload)
-
-    script_path = JsScripts.script_path("payment_verify.js")
-    node_path = JsScripts.find_node_executable()
-
-    result =
-      case System.cmd(node_path, [script_path, temp_file], stderr_to_stdout: true) do
-        {output, 0} ->
-          case Jason.decode(output) do
-            {:ok, %{"valid" => true}} -> {:ok, :verified}
-            {:ok, %{"valid" => false, "error" => error}} -> {:error, error}
-            _ -> {:error, :verification_failed}
-          end
-
-        {_output, _exit_code} ->
-          {:error, :verification_failed}
-      end
-
-    File.rm(temp_file)
-    result
   end
 end

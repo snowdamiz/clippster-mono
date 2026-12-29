@@ -26,6 +26,7 @@ import type {
 } from '../types';
 import { AgentTools, type AgentProgress } from './tools';
 import { driveAgentTurns } from './turnLoop';
+import { publicBrief,type Storyboard } from '../director/production';
 import { finalAgentDocument } from './finalDocument';
 import type { CreatorSkillPackage } from '@clippster/shared-types';
 
@@ -51,6 +52,7 @@ export interface AgentRunCallbacks {
 }
 
 export interface AgentRunOptions {
+  storyboard?:Storyboard;
   session: VideoSession;
   kind: 'generate' | 'revise';
   request: string;
@@ -89,6 +91,9 @@ export async function runAgent(
   options: AgentRunOptions
 ): Promise<{ session: VideoSession; message: string; playbookPackage: CreatorSkillPackage | null }> {
   const { session, kind, request, workspace, policy, callbacks = {}, signal } = options;
+  const storyboard = options.storyboard ?? session.document?.storyboard;
+  await workspace.ensureVoice(storyboard);
+  throwIfAborted(signal);
   const run = await videoApi.startRun(session.id, kind, request, options.maxCredits);
   callbacks.onStarted?.();
 
@@ -102,7 +107,7 @@ export async function runAgent(
     const prepared = kind === 'generate' ? await prepareGenerate(options) : null;
     // Free and local, cached by content hash: what happens in any screen recordings.
     const screenActivity = await indexScreenActivity(media, signal);
-    const brief = prepared ? { ...prepared.brief, ...screenBriefs(screenActivity) } : {};
+    const brief={...(prepared?{...prepared.brief,...screenBriefs(screenActivity)}:{}),...(storyboard?{storyboard:publicBrief(storyboard)}:{})};
     throwIfAborted(signal);
 
     if (kind === 'generate') {
@@ -119,6 +124,8 @@ export async function runAgent(
     const tools = new AgentTools(
       {
         workspace,
+        storyboard,
+        requireReview:true,
         compileContext,
         media,
         sourceSegments:
@@ -167,6 +174,7 @@ export async function runAgent(
     if (options.requirePlaybookPackage && !tools.playbookPackage) {
       throw new Error('The AI editor did not submit the required research and publishing package.');
     }
+    if(tools.needsReview)throw Error('The final cut did not pass the visual review. The run will be refunded.');
     const files = await readCompositionFiles(workspace);
     const document = finalAgentDocument(tools.document, files, media, policy.max_output_seconds, session.reference_blueprint?.shots.length ?? 0);
     await writeCompiledDocument(workspace, document, compileContext);

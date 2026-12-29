@@ -18,6 +18,7 @@ import type {
 } from './types';
 
 export type SessionPatch = Partial<{
+  production: import('./director/production').Production;
   name: string | null;
   media_items: MediaItem[];
   speech_index: SpeechIndex;
@@ -155,7 +156,7 @@ export async function startRun(
 
 export async function turn(
   runId: number,
-  input: { brief?: GenerateBrief | Record<string, never>; results?: ToolResult[] }
+  input: { brief?: Partial<GenerateBrief> & {storyboard?: ReturnType<typeof import('./director/production').publicBrief>}; results?: ToolResult[] }
 ): Promise<TurnResponse> {
   return (await api.post(`/ai/video/runs/${runId}/turn`, input)).data;
 }

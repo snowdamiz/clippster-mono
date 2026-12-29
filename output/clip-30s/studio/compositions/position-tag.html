@@ -1,0 +1,43 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"text","type":"string","label":"New position","default":"P2"},{"id":"from","type":"string","label":"Previous position","default":"P3"}]'>
+<head><meta charset="UTF-8" /></head>
+<body><template>
+<style>
+#root{position:absolute;inset:0}
+#position-tag-g{position:absolute;left:112px;top:640px;width:480px;height:136px;transform:skewX(-14deg);font-family:var(--kit-display),sans-serif;font-weight:900;color:var(--kit-text);white-space:nowrap}
+#position-tag-old{position:absolute;left:0;top:0;height:136px;display:flex}
+#position-tag-bar{width:14px;margin-right:10px;background:var(--kit-accent)}
+#position-tag-oldp{width:150px;background:var(--kit-bg);display:flex;align-items:center;justify-content:center}
+#position-tag-from{font-size:92px;line-height:1}
+#position-tag-chev{position:absolute;left:188px;top:46px;width:54px;height:44px}
+#position-tag-new{position:absolute;left:256px;top:0;width:190px;height:136px;background:var(--kit-accent);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#position-tag-text{font-size:122px;line-height:1}
+#position-tag-chk{position:absolute;left:456px;top:0;width:34px;height:136px;background:repeating-conic-gradient(var(--kit-text) 0 25%,var(--kit-bg) 0 50%) 0 0/34px 34px}
+</style>
+<div id="root" data-composition-id="position-tag" data-width="1920" data-height="1080">
+<div id="position-tag-g">
+<div id="position-tag-old"><div id="position-tag-bar"></div><div id="position-tag-oldp"><div id="position-tag-from"></div></div></div>
+<svg id="position-tag-chev" viewBox="0 0 54 44" fill="none" stroke="var(--kit-text)" stroke-width="8"><path d="M4 4 L20 22 L4 40"/><path d="M28 4 L44 22 L28 40"/></svg>
+<div id="position-tag-new"><div id="position-tag-text"></div></div><div id="position-tag-chk"></div>
+</div></div>
+<script>
+{
+const v=window.__hyperframes.getVariables(),q=n=>document.getElementById("position-tag-"+n);
+q("text").textContent=v.text;q("from").textContent=v.from;
+const tl=gsap.timeline({paused:true}),H="inset(0% 100% 0% 0%)",S="inset(0% 0% 0% 0%)",X="inset(0% 0% 0% 100%)",N=1.0;
+const show=(k,t,d)=>tl.fromTo(q(k),{clipPath:H},{clipPath:S,duration:d,ease:"expo.out"},t);
+const hide=(k,t,d)=>tl.fromTo(q(k),{clipPath:S},{clipPath:X,duration:d,ease:"power3.inOut",immediateRender:false},t);
+show("old",.05,.5);
+tl.fromTo(q("old"),{x:110},{x:120,duration:.95,ease:"none"},0);
+tl.fromTo(q("old"),{x:120},{x:0,duration:.42,ease:"power3.inOut",immediateRender:false},N-.1);
+tl.fromTo(q("from"),{scale:1,color:kit.v("text")},{scale:.8,color:kit.v("muted"),duration:.35,ease:"power2.out",immediateRender:false},N);
+show("new",N,.42);
+tl.fromTo(q("text"),{x:-130},{x:0,duration:.48,ease:"expo.out"},N);
+show("chk",N+.16,.3);
+tl.fromTo(q("chev"),{opacity:0,x:-26},{opacity:1,x:0,duration:.35,ease:"power3.out"},N+.14);
+tl.fromTo(q("chev"),{x:0},{x:7,duration:.9,ease:"sine.inOut",immediateRender:false},N+.5);
+tl.fromTo(q("chev"),{opacity:1},{opacity:0,duration:.2,immediateRender:false},2.38);
+hide("old",2.28,.38);hide("new",2.34,.4);hide("chk",2.4,.34);
+window.__timelines["position-tag"]=tl;
+}
+</script></template></body></html>

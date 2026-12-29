@@ -49,3 +49,6 @@ Call `set_plan` with the whole plan whenever it is new or changes. Make the firs
 - **notes**: every fact and must-have the user gave (names, dates, offers, links, the call to action), so nothing is lost.
 - **aspect**: only without an example, from the setup's shape or where the video will be posted.
 - **tone**: a few words, for example "bold, fast, playful".
+
+## Production storyboard
+Apply production.direction and the director guide within the chosen motionGraphics budget. Use set_plan to propose one coherent treatment for approval. Include goal, direction, notes and review, and give every beat an intentional motion (a hold is fine), sound and precise visible action. Include the exact supplied words where required. If production.voice is off or upload, omit synthesized lines. Otherwise supply an English narration script in the beats, using short spoken sentences at about two words per second times production.speed. Allow silent beats around real dialogue. Write only spoken words in narration. Keep display text separate. The user can revise the plan in chat or edit it before approval. Never promise to synthesize an unspecified voice.

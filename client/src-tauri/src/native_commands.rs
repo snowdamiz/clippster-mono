@@ -36,6 +36,7 @@ macro_rules! with_native_commands {
             commands::file_utils::get_file_info,
             commands::file_utils::get_media_metadata,
             commands::file_utils::generate_video_thumbnail,
+            commands::reference_video::prepare_reference_video,
             commands::reference_video::cancel_reference_analysis,
             commands::video_measure::import_reference_video,
             commands::video_measure::measure_video,

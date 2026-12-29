@@ -424,7 +424,7 @@ async function openDocument(projectData: unknown) {
 
 	if (isFullSerializedDocument(projectData)) {
 		const existing = localId ? await storageService.loadProject({ id: localId }) : null;
-		if (existing) {
+		if (existing && existing.project.metadata.updatedAt.getTime() >= Date.parse(projectData.metadata.updatedAt)) {
 			await loadImageProject(localId!);
 		} else {
 			await hydrateImageProjectFromDocument(projectData);

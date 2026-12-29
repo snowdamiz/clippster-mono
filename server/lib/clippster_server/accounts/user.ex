@@ -430,7 +430,13 @@ defmodule ClippsterServer.Accounts.User do
     ])
     |> validate_inclusion(:subscription_status, ["none", "active", "cancelled", "expired"])
     |> validate_inclusion(:subscription_tier, ["basic", "starter", "creator", "pro", nil])
-    |> validate_inclusion(:subscription_renewal_method, ["stripe", "crypto", "admin", nil])
+    |> validate_inclusion(:subscription_renewal_method, [
+      "stripe",
+      "crypto",
+      "admin",
+      "promo_bundle",
+      nil
+    ])
   end
 
   defp put_wallet_provider(changeset) do

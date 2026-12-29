@@ -1,0 +1,33 @@
+<!doctype html>
+<html data-composition-variables='[]'>
+<head><meta charset="UTF-8" /></head>
+<body><template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden}
+#flag-wipe-g{position:absolute;left:-180px;top:-60px;width:2280px;height:1200px;transform:skewX(-14deg)}
+.flag-wipe-c{position:absolute;width:96px;height:96px}
+#flag-wipe-edge{position:absolute;left:-340px;top:0;width:44px;height:100%;background:var(--kit-accent)}
+#flag-wipe-line{position:absolute;left:-270px;top:0;width:10px;height:100%;background:var(--kit-text)}
+</style>
+<div id="root" data-composition-id="flag-wipe" data-width="1920" data-height="1080" data-layout-allow-overflow>
+<div id="flag-wipe-g" data-layout-allow-overflow><div id="flag-wipe-edge"></div><div id="flag-wipe-line"></div></div></div>
+<script>
+{
+const g=document.getElementById("flag-wipe-g"),tl=gsap.timeline({paused:true}),C=24,Z=95;
+for(let c=0;c<C;c++)for(let r=0;r<13;r++){
+const ink=(c+r)%2;
+// Most dark squares stay open, so the race shows through the flag.
+if(ink&&(c+r*2)%3)continue;
+if(!ink&&(c*3+r*5)%8===0)continue;
+const e=document.createElement("div");e.className="flag-wipe-c";
+e.style.left=c*Z+"px";e.style.top=r*Z+"px";e.style.background=ink?"var(--kit-bg)":"var(--kit-text)";g.appendChild(e);
+const t=.09+c/C*.48+.028*Math.sin(r*.7+c*.28)+.02;
+const w=14*Math.sin(r*.65+c*.5);
+tl.fromTo(e,{scaleX:0,scaleY:.7,y:w-16,transformOrigin:"0% 50%"},{scaleX:1,scaleY:1,y:w,duration:.07,ease:"power2.out"},t);
+tl.fromTo(e,{scaleX:1,scaleY:1,y:w},{scaleX:0,scaleY:.35,y:w+18,transformOrigin:"100% 50%",duration:.1,ease:"power2.in",immediateRender:false},t+.075);
+}
+tl.fromTo("#flag-wipe-edge",{x:0},{x:3000,duration:.62,ease:"none"},0);
+tl.fromTo("#flag-wipe-line",{x:0},{x:3000,duration:.6,ease:"none"},0);
+window.__timelines["flag-wipe"]=tl;
+}
+</script></template></body></html>

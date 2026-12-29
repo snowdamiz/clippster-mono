@@ -653,7 +653,6 @@
     getClipsWithVersionsByProjectId,
     getClipsWithVersionsForProjectAndChildren,
     deleteProject,
-    deleteProjectWithRetention,
     createProject,
     updateProject,
     getRawVideosByProjectId,
@@ -678,9 +677,9 @@
     isLiveClipsContainerProject,
   } from '@/services/database';
   import { isShortVideoAutoClipEligible, SHORT_VIDEO_CLIP_THRESHOLD_SECONDS } from '@/services/database/auto-clips';
-  import { useInEditorClips } from '@/stores/useInEditorClips';
   import { useClipThumbnailStore } from '@/stores/clipThumbnails';
   import { persistentCache } from '@/utils/persistentCache';
+  import { deleteProjectWithFiles } from '@/services/projectDeletion';
   import { getWatermarkImage } from '@/services/database/watermarks';
   import { extractMintId } from '@/services/pumpfun';
   import { useFormatters } from '@/composables/useFormatters';
@@ -772,8 +771,6 @@
   const { getRelativeTime, formatDuration } = useFormatters();
   const { success, error } = useToast();
   const { activeSessions } = useLivestreamMonitoring();
-  const inEditorStore = useInEditorClips();
-  inEditorStore.hydrate();
   const { processVideoFile } = useVideoOperations();
   const {
     getActiveDownloads,
@@ -4720,90 +4717,6 @@
 
   // Helper function to delete a project and its associated video files from the filesystem
   // Uses enhanced deletion that respects in-editor and built clip retention
-  async function deleteProjectWithFiles(projectId: string): Promise<void> {
-    // Get in-editor clip IDs to preserve them during deletion
-    const inEditorClipIds = new Set(inEditorStore.entries.map((e) => e.clipId));
-
-    // Delete the project using enhanced deletion that retains built and in-editor clips
-    const { deletedClipIds, retainedClipIds } = await deleteProjectWithRetention(projectId, inEditorClipIds);
-
-    console.log(
-      `[Projects] Project ${projectId} deleted. Clips deleted: ${deletedClipIds.length}, retained: ${retainedClipIds.length}`
-    );
-
-    // Get all raw videos for this project
-    const videos = await getRawVideosByProjectId(projectId);
-
-    // If there are retained clips (built or in-editor), preserve audio/waveform caches
-    // These caches are needed for waveform display and editing
-    const hasRetainedClips = retainedClipIds.length > 0;
-
-    // Track unique session IDs for livestream recording cleanup
-    const sessionIdsToDelete = new Set<string>();
-
-    for (const video of videos) {
-      try {
-        // Check if this is a livestream recording by checking the file path
-        // Livestream recordings are stored in: livestream_recordings/{session_id}/segment_*.ts
-        if (video.file_path.includes('livestream_recordings')) {
-          const pathParts = video.file_path.split(/[/\\]/);
-          const recordingsIndex = pathParts.findIndex((part) => part === 'livestream_recordings');
-          if (recordingsIndex !== -1 && recordingsIndex + 1 < pathParts.length) {
-            const sessionId = pathParts[recordingsIndex + 1];
-            sessionIdsToDelete.add(sessionId);
-          }
-        }
-
-        // Always delete proxy files for this video source
-        // Proxies are tied to the raw video, not the clips, so they should always be deleted
-        try {
-          await invoke('delete_proxy_files', {
-            sourceId: video.id,
-          });
-          console.log(`[Projects] Deleted proxy files for source: ${video.id}`);
-        } catch (proxyErr) {
-          console.warn(`[Projects] Failed to delete proxy files for source ${video.id}:`, proxyErr);
-          // Continue with other deletions
-        }
-
-        if (hasRetainedClips) {
-          // Only delete video file and thumbnail, preserve audio/waveform caches
-          // Retained clips (built or in-editor) still need these caches
-          await invoke('delete_video_file', {
-            filePath: video.file_path,
-            thumbnailPath: video.thumbnail_path || null,
-          });
-          console.log(
-            `[Projects] Deleted video/thumbnail only (preserving caches for ${retainedClipIds.length} retained clips): ${video.file_path}`
-          );
-        } else {
-          // No retained clips, safe to delete everything
-          await invoke('delete_raw_video_files', {
-            filePath: video.file_path,
-            thumbnailPath: video.thumbnail_path || null,
-          });
-          console.log(`[Projects] Comprehensive cleanup completed for: ${video.file_path}`);
-        }
-      } catch (err) {
-        console.warn(`[Projects] Failed to delete video files for: ${video.file_path}`, err);
-        // Continue deleting other files even if one fails
-      }
-    }
-
-    // Delete livestream recording directories
-    for (const sessionId of sessionIdsToDelete) {
-      try {
-        await invoke('delete_livestream_recording', {
-          sessionId,
-        });
-        console.log(`[Projects] Deleted livestream recording directory for session: ${sessionId}`);
-      } catch (err) {
-        console.warn(`[Projects] Failed to delete livestream recording directory for session ${sessionId}:`, err);
-        // Continue with other deletions
-      }
-    }
-  }
-
   async function deleteProjectConfirmed() {
     if (!projectToDelete.value || deletingProject.value) return;
     deletingProject.value = true;

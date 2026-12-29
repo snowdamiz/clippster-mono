@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Lantern Tide, under ten</title>
+    <script src="assets/gsap.min.js"></script>
+    <script>
+window.kit = (() => {
+  const EASES = {
+    snappy: { out: "power4.out", in: "power3.in", inOut: "power3.inOut", pop: "back.out(1.4)" },
+    smooth: { out: "power2.out", in: "power2.in", inOut: "sine.inOut", pop: "power2.out" },
+    bouncy: { out: "back.out(1.7)", in: "back.in(1.4)", inOut: "power2.inOut", pop: "elastic.out(1, 0.55)" },
+  };
+  const ease = EASES["snappy"];
+  const all = (t) => (typeof t === "string" ? Array.from(document.querySelectorAll(t)) : Array.isArray(t) ? t : [t]);
+  const split = (el, unit) => {
+    const text = el.textContent;
+    el.textContent = "";
+    const parts = unit === "letters" ? Array.from(text) : text.split(/(\s+)/);
+    return parts.filter((p) => p.length).map((part) => {
+      if (/^\s+$/.test(part)) { el.appendChild(document.createTextNode(part)); return null; }
+      const span = document.createElement("span");
+      span.style.display = "inline-block";
+      span.textContent = part === " " ? "\u00a0" : part;
+      el.appendChild(span);
+      return span;
+    }).filter(Boolean);
+  };
+  return {
+    ease,
+    /** A CSS variable's value, e.g. kit.v("accent"). */
+    v: (name) => getComputedStyle(document.documentElement).getPropertyValue("--kit-" + name).trim(),
+    letters: (el) => split(el, "letters"),
+    words: (el) => split(el, "words"),
+    /** Fade up into place; targets stagger by `stagger` s. */
+    rise: (tl, targets, at, { y = 40, duration = 0.5, stagger = 0.08 } = {}) =>
+      tl.fromTo(all(targets), { opacity: 0, y }, { opacity: 1, y: 0, duration, stagger, ease: ease.out, immediateRender: false }, at),
+    /** Scale in from small with a little overshoot. */
+    pop: (tl, targets, at, { from = 0.6, duration = 0.45, stagger = 0.06 } = {}) =>
+      tl.fromTo(all(targets), { opacity: 0, scale: from }, { opacity: 1, scale: 1, duration, stagger, ease: ease.pop, immediateRender: false }, at),
+    /** Reveal with a moving edge (clip-path); from "left", "right", "up" or "down". */
+    wipe: (tl, targets, at, { from = "left", duration = 0.55, stagger = 0.08 } = {}) => {
+      const start = { left: "inset(0% 100% 0% 0%)", right: "inset(0% 0% 0% 100%)", up: "inset(100% 0% 0% 0%)", down: "inset(0% 0% 100% 0%)" }[from];
+      return tl.fromTo(all(targets), { clipPath: start }, { clipPath: "inset(0% 0% 0% 0%)", duration, stagger, ease: ease.inOut, immediateRender: false }, at);
+    },
+    /** Letters slam in one after another. Returns when the last one lands. */
+    slam: (tl, el, at, { gap = 0.05, duration = 0.35 } = {}) => {
+      const parts = split(el, "letters");
+      parts.forEach((p, i) => tl.fromTo(p, { opacity: 0, scale: 1.8, y: -30, filter: "blur(10px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration, ease: ease.out, immediateRender: false }, at + i * gap));
+      return at + (parts.length - 1) * gap + duration;
+    },
+    /** Type text on, one letter at a time, with an optional caret element. */
+    type: (tl, el, at, { perLetter = 0.045, caret = null } = {}) => {
+      const parts = split(el, "letters");
+      parts.forEach((p, i) => tl.set(p, { opacity: 1 }, at + i * perLetter));
+      tl.set(parts, { opacity: 0 }, 0);
+      if (caret) tl.fromTo(caret, { opacity: 1 }, { opacity: 0, duration: 0.01, repeat: 9, yoyo: true, repeatDelay: 0.25, immediateRender: false }, at + parts.length * perLetter);
+      return at + parts.length * perLetter;
+    },
+    /** Count a number up in the element's text. */
+    count: (tl, el, to, at, { from = 0, duration = 1.2, decimals = 0, prefix = "", suffix = "" } = {}) => {
+      const state = { n: from };
+      const show = () => { el.textContent = prefix + state.n.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + suffix; };
+      show();
+      return tl.to(state, { n: to, duration, ease: "power2.out", onUpdate: show }, at);
+    },
+    /** A slow push for the whole scene so no stretch looks frozen. */
+    drift: (tl, targets, duration, { scale = 1.06, at = 0 } = {}) =>
+      tl.fromTo(all(targets), { scale: 1 }, { scale, duration, ease: "none" }, at),
+    /** Leave: fade and lift out. */
+    exit: (tl, targets, at, { y = -24, duration = 0.3 } = {}) =>
+      tl.to(all(targets), { opacity: 0, y, duration, ease: ease.in }, at),
+  };
+})();
+    </script>
+    <style>
+      :root { --kit-bg: #071019; --kit-surface: #0E1B26; --kit-text: #FFFFFF; --kit-muted: #B9C7D1; --kit-accent: #FFB74D; --kit-accent2: #6FD3FF; --kit-display: "Bebas Neue", "Montserrat", sans-serif; --kit-body: "Montserrat", "Montserrat", sans-serif; --kit-radius: 18px; }
+      @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/BebasNeue-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+      @font-face { font-family: "Montserrat"; src: url("assets/fonts/Montserrat-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+      @font-face { font-family: "Montserrat"; src: url("assets/fonts/Montserrat-ExtraBold.woff2") format("woff2"); font-weight: 800; font-style: normal; }
+      @font-face { font-family: "Montserrat"; src: url("assets/fonts/Montserrat-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; }
+      @font-face { font-family: "Montserrat"; src: url("assets/fonts/Montserrat-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      .frame { position: absolute; inset: 0; z-index: 1; }
+      .frame > .clip { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+      .frame > .clip.backdrop { filter: blur(48px) brightness(0.5) saturate(1.2); transform: scale(1.2); }
+      .frame > .clip.contained { object-fit: contain; }
+      .frame > .cam { position: absolute; inset: 0; }
+      .cam > .clip { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+      .cam > .clip.contained { object-fit: contain; }
+      .mark { position: absolute; opacity: 0; pointer-events: none; --k: 1; }
+      .mark-box { border: calc(4px * var(--k)) solid var(--c); border-radius: calc(14px * var(--k)); box-shadow: 0 0 0 calc(2px * var(--k)) rgba(0,0,0,0.35), 0 0 calc(28px * var(--k)) var(--c); }
+      .mark-box.dim { box-shadow: 0 0 0 9999px rgba(0,0,0,0.5), 0 0 calc(28px * var(--k)) var(--c); }
+      .mark-click { width: calc(64px * var(--k)); height: calc(64px * var(--k)); translate: -50% -50%; border: calc(4px * var(--k)) solid var(--c); border-radius: 50%; box-shadow: 0 0 calc(18px * var(--k)) var(--c); }
+      .mark-callout { padding: calc(10px * var(--k)) calc(18px * var(--k)); border-radius: 999px; background: rgba(12,12,18,0.9); border: calc(2px * var(--k)) solid var(--c); color: #fff; font: 600 calc(30px * var(--k))/1.2 var(--kit-body); white-space: nowrap; }
+      .mark-callout.side-top { translate: -50% calc(-100% - 20px * var(--k)); }
+      .mark-callout.side-bottom { translate: -50% calc(20px * var(--k)); }
+      .mark-callout.side-top.align-end { translate: calc(-100% + 24px * var(--k)) calc(-100% - 20px * var(--k)); }
+      .mark-callout.side-bottom.align-end { translate: calc(-100% + 24px * var(--k)) calc(20px * var(--k)); }
+      .mark-callout.side-top.align-start { translate: calc(-24px * var(--k)) calc(-100% - 20px * var(--k)); }
+      .mark-callout.side-bottom.align-start { translate: calc(-24px * var(--k)) calc(20px * var(--k)); }
+      .mark-callout.side-left { translate: calc(-100% - 20px * var(--k)) -50%; }
+      .mark-callout.side-right { translate: calc(20px * var(--k)) -50%; }
+      .mark-cursor { left: 0; top: 0; transform-origin: 2px 2px; scale: var(--k); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+      .fx { position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0; }
+      #fx-flash { background: #fff; }
+      #fx-dip { background: #000; }
+      .overlay { position: absolute; inset: 0; }
+      .overlay-graphics { z-index: 20; }
+      .overlay-text { z-index: 30; }
+      .overlay-captions { z-index: 40; }
+      .overlay-sponsor { z-index: 50; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080" data-fps="30">
+      <div id="shot-s1-frame" class="frame"><div id="shot-s1-cam" class="cam"><video id="shot-s1" class="clip" data-slot-id="s1" data-start="0" data-duration="5" data-track-index="0" src="assets/media/m3-mofinish01.mp4" data-media-start="7.2" data-has-audio="true" data-volume="1" playsinline></video></div></div>
+      <div id="shot-s2-frame" class="frame"><video id="shot-s2" class="clip" data-slot-id="s2" data-start="5" data-duration="7" data-track-index="0" src="assets/media/m1-emostart01.mp4" data-media-start="1.4" data-has-audio="true" data-volume="1" playsinline></video></div>
+      <div id="shot-s3-frame" class="frame"><div id="shot-s3-cam" class="cam"><video id="shot-s3" class="clip" data-slot-id="s3" data-start="12" data-duration="8" data-track-index="0" src="assets/media/m2-demomiss01.mp4" data-media-start="0.6" data-has-audio="true" data-volume="1" playsinline></video><div id="shot-s3-mark-0" class="mark mark-callout side-top" style="left:883.2px;top:540px;--c:#FFB74D;--k:1">NEAR MISS</div></div></div>
+      <div id="shot-s4-frame" class="frame"><video id="shot-s4" class="clip" data-slot-id="s4" data-start="20" data-duration="6" data-track-index="0" src="assets/media/m3-mofinish01.mp4" data-media-start="1.2" data-has-audio="true" data-volume="1" playsinline></video></div>
+      <div id="shot-s5-frame" class="frame"><div id="shot-s5" class="clip" data-slot-id="s5" data-composition-id="end-card" data-composition-src="compositions/end-card.html" data-start="26" data-duration="4" data-track-index="0" data-width="1920" data-height="1080" data-variable-values="{&quot;headline&quot;:&quot;9:58.4&quot;,&quot;__editorOwner&quot;:&quot;s5&quot;,&quot;__editorDuration&quot;:4}"></div></div>
+      <div id="fx-dip" class="fx"></div>
+      <div id="fx-flash" class="fx"></div>
+      <div id="ov-split-start" class="overlay overlay-graphics" data-composition-id="split" data-composition-src="compositions/split.html" data-start="5" data-duration="7" data-track-index="2" data-width="1920" data-height="1080" data-variable-values="{&quot;label&quot;:&quot;START&quot;,&quot;time&quot;:&quot;0:00.0&quot;,&quot;from&quot;:0,&quot;to&quot;:0.05,&quot;__editorOwner&quot;:&quot;split-start&quot;,&quot;__editorDuration&quot;:7}"></div>
+      <div id="ov-title" class="overlay overlay-text" data-composition-id="title" data-composition-src="compositions/title.html" data-start="5.4" data-duration="4.6" data-track-index="3" data-width="1920" data-height="1080" data-variable-values="{&quot;text&quot;:&quot;BEAT THE CLOCK&quot;,&quot;__editorOwner&quot;:&quot;title&quot;,&quot;__editorDuration&quot;:4.6}"></div>
+      <div id="ov-split-miss" class="overlay overlay-graphics" data-composition-id="split" data-composition-src="compositions/split.html" data-start="15.6" data-duration="4.4" data-track-index="2" data-width="1920" data-height="1080" data-variable-values="{&quot;label&quot;:&quot;NEAR MISS&quot;,&quot;time&quot;:&quot;6:47.0&quot;,&quot;from&quot;:0.66,&quot;to&quot;:0.7,&quot;__editorOwner&quot;:&quot;split-miss&quot;,&quot;__editorDuration&quot;:4.4}"></div>
+      <div id="ov-split-gate" class="overlay overlay-graphics" data-composition-id="split" data-composition-src="compositions/split.html" data-start="20" data-duration="6" data-track-index="2" data-width="1920" data-height="1080" data-variable-values="{&quot;label&quot;:&quot;LAST GATE&quot;,&quot;time&quot;:&quot;9:58.4&quot;,&quot;from&quot;:0.93,&quot;to&quot;:1,&quot;__editorOwner&quot;:&quot;split-gate&quot;,&quot;__editorDuration&quot;:6}"></div>
+    </div>
+    <script>
+      window.__timelines ??= {};
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#fx-flash", { opacity: 0 }, 0);
+      tl.set("#fx-dip", { opacity: 0 }, 0);
+      tl.set("#shot-s1-cam", { x: 0, y: 0, scale: 1, transformOrigin: "0 0" }, 0);
+      tl.to("#shot-s1-cam", { x: -38.4, y: 0, scale: 1.04, duration: 2.7, ease: "power2.inOut" }, 0);
+      tl.to("#shot-s1-cam", { x: -134.4, y: 0, scale: 1.14, duration: 0.25, ease: "power3.out" }, 2.7);
+      tl.to("#shot-s1-cam", { x: -172.8, y: 0, scale: 1.18, duration: 2.05, ease: "power2.inOut" }, 2.95);
+      tl.set("#fx-flash", { opacity: 1 }, 5);
+      tl.to("#fx-flash", { opacity: 0, duration: 0.2, ease: "power2.out" }, 5);
+      tl.set("#shot-s3-mark-0", { opacity: 0 }, 0);
+      tl.fromTo("#shot-s3-mark-0", { opacity: 0, y: 12 }, { opacity: 1, x: 0, y: 0, duration: 0.3, ease: "power3.out", immediateRender: false }, 14.95);
+      tl.to("#shot-s3-mark-0", { opacity: 0, duration: 0.2, ease: "power1.in" }, 16.25);
+      tl.fromTo("#shot-s4-frame", { scale: 1.25 }, { scale: 1, duration: 0.3, ease: "power3.out" }, 20);
+      tl.to("#fx-dip", { opacity: 1, duration: 0.25, ease: "power1.in" }, 25.75);
+      tl.to("#fx-dip", { opacity: 0, duration: 0.25, ease: "power1.out" }, 26);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

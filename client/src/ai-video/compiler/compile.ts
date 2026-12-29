@@ -1,6 +1,33 @@
+import { duckPoints,voiceIssues } from '../director/production';
 import { MEDIA_REF } from '../director/validate';
 import { kitCss, kitScript } from './kit';
 import type { CameraKey, EditDocument, EditShot, MediaKind, ShotMark, VariableValue } from '../types';
+
+/** Visual-only edits can reuse the entire original soundtrack, including across shot boundaries. */
+export function originalSoundtrack(
+  document: EditDocument,
+  context: CompileContext,
+  files: Record<string, string>
+): string | undefined {
+  const { shots, storyboard, music } = document;
+  if (document.clipAudio !== 1 || (music && music.volume > 0) ||
+      (storyboard?.cues.length && storyboard.settings.volume > 0)) return;
+  const id = shots[0]?.mediaId;
+  const media = id && context.media[id];
+  if (!media || media.kind !== 'video' || !media.hasAudio || !media.src) return;
+
+  // A nested composition can contribute sound independently of the main timeline.
+  if (Object.values(files).some(html => /<audio\b|data-has-audio\s*=\s*["']?true/i.test(html))) return;
+
+  let cursor = 0;
+  for (const shot of shots) {
+    if (shot.scene || shot.mediaId !== id || shot.speed !== 1 ||
+        Math.abs(shot.sourceIn - cursor) > 0.0005) return;
+    cursor += shot.duration;
+  }
+  // Documents are stored to millisecond precision. Never extend a trimmed edit.
+  if (Math.abs(cursor - media.duration) <= 0.0005) return media.src;
+}
 
 /** Linked media as the compiled project sees it. */
 export interface CompileMedia {
@@ -356,6 +383,7 @@ function placementAttributes(
 }
 
 /** Compile an edit document into the project's root `index.html`. */
+
 export function compileDocument(document: EditDocument, context: CompileContext): string {
   const { width, height, fps } = document.format;
   const placed = placeShots(document);
@@ -513,6 +541,13 @@ export function compileDocument(document: EditDocument, context: CompileContext)
       })}></div>`
   );
 
+  const issue=voiceIssues(document)[0];
+  if(issue)throw Error(issue);
+  const cues=document.storyboard?.cues??[];
+  const voice=cues.map((cue,i)=>'<audio '+attributes({
+    id:'narration-'+i, 'data-timeline-role':'voiceover', 'data-start':cue.start,'data-duration':cue.duration,
+    'data-track-index':11,'data-volume':document.storyboard!.settings.volume,src:cue.src
+  })+'></audio>').join('\n      ');
   let music = '';
   const song = document.music ? context.media[document.music.mediaId] : undefined;
   if (document.music && song) {
@@ -524,7 +559,7 @@ export function compileDocument(document: EditDocument, context: CompileContext)
       lanes: [
         {
           target: 'volume',
-          points: [
+          points: cues.length && document.storyboard!.settings.volume>0 ? duckPoints(cues,length,volume,fade) : [
             { t: 0, v: volume },
             { t: Number(num(length - fade)), v: volume },
             { t: Number(num(length)), v: 0 },
@@ -583,7 +618,7 @@ ${indent(fontFaces, 6)}
 ${indent(elements, 6)}
       <div id="fx-dip" class="fx"></div>
       <div id="fx-flash" class="fx"></div>
-${indent(overlays, 6)}${music ? `\n      ${music}` : ''}
+${indent(overlays, 6)}${voice?'\n      '+voice:''}${music ? `\n      ${music}` : ''}
     </div>
     <script>
       window.__timelines ??= {};

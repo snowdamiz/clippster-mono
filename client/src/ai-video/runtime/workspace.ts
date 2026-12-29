@@ -1,3 +1,4 @@
+import type { Storyboard } from '../director/production';
 import { invoke } from '@tauri-apps/api/core';
 import { hyperframesRequest, type RequestOptions } from './hyperframesClient';
 
@@ -44,6 +45,16 @@ export interface FrameScanSample {
   thumb: number[];
 }
 
+interface RenderResult {
+  outputPath: string;
+  bytes: number;
+  duration: number | null;
+  warnings: string[];
+  audioCopied: boolean;
+}
+
+type RenderOptions = RequestOptions & { fps?: number; crf?: number; sourceAudio?: string; files?: Record<string, string>; review?: {width:number;height:number;duration:number;voice:boolean} };
+
 /** Renderer operations shared by the desktop and web AI edit workers. */
 export interface VideoWorkspace {
   readonly projectDir: string;
@@ -56,7 +67,7 @@ export interface VideoWorkspace {
   listFiles(): Promise<string[]>;
   check(options?: RequestOptions): Promise<CheckReport>;
   snapshot(times: number[], outDir: string, against?: string, options?: RequestOptions): Promise<{ outDir: string; files: string[] }>;
-  render(outputPath: string, options?: RequestOptions & { fps?: number; crf?: number; files?: Record<string, string> }): Promise<{ outputPath: string; bytes: number; duration: number | null; warnings: string[] }>;
+  render(outputPath: string, options?: RenderOptions): Promise<RenderResult>;
   /** Synthesize a composed score to `generated/<name>.wav` in the project. */
   composeMusic?(score: unknown, name: string, options?: RequestOptions): Promise<{ path: string; seconds: number; gridSeconds: number }>;
   /** Sample small frames at the given times to catch washed-out, blank or frozen stretches. */
@@ -71,6 +82,12 @@ export class HyperframesWorkspace implements VideoWorkspace {
     /** Project-relative font files (`assets/fonts/Family-Weight.ttf`), declared by the compiler. */
     readonly fonts: string[]
   ) {}
+
+  async ensureVoice(board?:Storyboard){
+    if(board?.cues.length){
+      await hyperframesRequest('ensureNarration',{projectDir:this.projectDir,settings:board.settings,cues:board.cues});
+    }
+  }
 
   static async open(sessionId: number): Promise<HyperframesWorkspace> {
     const projectDir = await invoke<string>('hyperframes_workspace_dir', { sessionId });
@@ -159,15 +176,10 @@ export class HyperframesWorkspace implements VideoWorkspace {
 
   render(
     outputPath: string,
-    options: RequestOptions & { fps?: number; crf?: number; files?: Record<string, string> } = {}
+    options: RenderOptions = {}
   ) {
-    const { fps, crf, files, ...request } = options;
-    return hyperframesRequest<{
-      outputPath: string;
-      bytes: number;
-      duration: number | null;
-      warnings: string[];
-    }>('render', { projectDir: this.projectDir, outputPath, fps, crf, files }, request);
+    const { fps, crf, files, review, sourceAudio, ...request } = options;
+    return hyperframesRequest<RenderResult>('render', { projectDir: this.projectDir, outputPath, fps, crf, files, review, sourceAudio }, request);
   }
 }
 

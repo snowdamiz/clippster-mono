@@ -1,0 +1,87 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const W=1152,H=864,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(1.5);document.body.append(r.domElement);
+r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
+const s=new T.Scene();const pm=new T.PMREMGenerator(r);s.environment=pm.fromScene(new RoomEnvironment(),.05).texture;s.environmentIntensity=.28;
+const cam=new T.PerspectiveCamera(27,W/H,.1,60);cam.position.set(.35,1.66,7.75);cam.lookAt(.06,1.44,0);
+const M=(c,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:.55,...o});
+const add=(g,m,p=[0,0,0],par=s,ro=[0,0,0],sc=[1,1,1])=>{const x=new T.Mesh(g,m);x.position.set(...p);x.rotation.set(...ro);x.scale.set(...sc);x.castShadow=x.receiveShadow=true;par.add(x);return x};
+const sph=(rr=1,a=64,b=48)=>new T.SphereGeometry(rr,a,b),cap=(rr,l)=>new T.CapsuleGeometry(rr,l,12,32);
+// room, softly blurred by a painted backdrop
+const bg=document.createElement('canvas');bg.width=1024;bg.height=768;const g=bg.getContext('2d');
+{const q=g.createLinearGradient(0,0,1024,768);q.addColorStop(0,'#2b3163');q.addColorStop(.55,'#22274f');q.addColorStop(1,'#171a38');g.fillStyle=q;g.fillRect(0,0,1024,768);g.filter='blur(16px)';
+ // shelf with books, plant, synth, window
+ g.fillStyle='#0a0e22';g.fillRect(640,250,360,16);g.fillRect(640,430,360,16);
+ [['#e8a45a',660,170,26,80],['#5ff0b4',692,186,22,64],['#ada4fb',720,160,30,90],['#e9e4ff',756,190,20,60],['#4b63c9',782,176,34,74],['#e86f8b',900,196,54,54]].forEach(([c,x,y,w,h])=>{g.fillStyle=c;g.globalAlpha=.75;g.fillRect(x,y,w,h)});
+ g.fillStyle='#2f8f6b';for(let i=0;i<9;i++){g.beginPath();g.ellipse(700+i*9,372+(i%3)*12,12,46,(i-4)*.28,0,7);g.fill()}g.fillStyle='#d8d2ee';g.fillRect(712,398,54,34);
+ g.fillStyle='#20294f';g.fillRect(812,370,170,60);g.fillStyle='#ffcf8a';for(let i=0;i<7;i++)g.fillRect(826+i*21,384,10,10);
+ g.globalAlpha=.95;const w=g.createLinearGradient(60,80,360,420);w.addColorStop(0,'#5b6fe0');w.addColorStop(1,'#a87ad6');g.fillStyle=w;g.fillRect(50,60,270,350);g.fillStyle='#10163a';g.fillRect(178,60,14,350);g.fillRect(50,220,270,12);
+ g.globalAlpha=1;g.filter='blur(42px)';g.fillStyle='#ffb56b';g.globalAlpha=.55;g.beginPath();g.arc(960,560,70,0,7);g.fill();}
+const bt=new T.CanvasTexture(bg);bt.colorSpace=T.SRGBColorSpace;const back=new T.Mesh(new T.PlaneGeometry(13.6,10.2),new T.MeshBasicMaterial({map:bt,toneMapped:false}));back.position.set(.1,1.2,-4.5);s.add(back);
+// lights
+const key=new T.SpotLight('#fff0df',95,30,.6,.8,1.7);key.position.set(-3.6,4.8,5.4);key.target.position.set(0,1.2,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0004;key.shadow.radius=7;s.add(key,key.target);
+const rim=new T.SpotLight('#8f7bff',190,30,.7,.7,1.7);rim.position.set(4.4,3.6,-3);rim.target.position.set(0,1.4,0);s.add(rim,rim.target);
+const rim2=new T.SpotLight('#5ff0b4',85,30,.7,.7,1.7);rim2.position.set(-4.6,2.4,-2.6);rim2.target.position.set(0,1.3,0);s.add(rim2,rim2.target);
+const fill=new T.PointLight('#7aa0ff',9,20,1.6);fill.position.set(3,1.2,5);s.add(fill);
+// NOVA
+const skin=M('#c98660',{roughness:.5,sheen:.35,sheenColor:new T.Color('#ffb59a'),sheenRoughness:.5}),hair=M('#2a1b3a',{roughness:.42,sheen:.8,sheenColor:new T.Color('#8a6bd0')}),knit=M('#d9d3f3',{roughness:.9,sheen:.5}),
+ dark=M('#14172a',{roughness:.35,clearcoat:.6}),mint=M('#5ff0b4',{roughness:.35,clearcoat:.5}),white=M('#ffffff',{roughness:.2,clearcoat:1}),lip=M('#a8483f',{roughness:.45}),black=M('#1a1016',{roughness:.12,clearcoat:1});
+const body=new T.Group();s.add(body);
+const torso=new T.Mesh(new T.LatheGeometry(new T.SplineCurve([[.98,-2.2],[1.0,-1.6],[1.02,-1],[1.02,-.5],[.93,-.12],[.7,.14],[.46,.29],[.36,.42]].map(p=>new T.Vector2(...p))).getPoints(48),96),knit);torso.scale.set(1.08,1,.72);torso.castShadow=torso.receiveShadow=true;body.add(torso);
+add(new T.TorusGeometry(.4,.115,20,64),knit,[0,.43,.02],body,[Math.PI/2,0,0],[1,.92,1]);
+for(const m of [-1,1])add(cap(.36,1.5),knit,[m*1.06,-1.05,.02],body,[0,0,m*.16]);
+{const c=document.createElement('canvas');c.width=512;c.height=256;const k=c.getContext('2d');k.strokeStyle='#6a57d8';k.lineWidth=13;k.lineCap='round';for(let j=0;j<3;j++){k.strokeStyle=['#6a57d8','#39b98a','#6a57d8'][j];k.beginPath();for(let x=60;x<=452;x+=6)k.lineTo(x,82+j*44+Math.sin(x/38+j*.9)*17);k.stroke()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.Mesh(new T.CylinderGeometry(1.2,1.2,.62,48,1,true,-.55,1.1),new T.MeshStandardMaterial({map:t,transparent:true,roughness:.9}));m.scale.set(1.0,1,.71);m.position.set(0,-.62,.03);body.add(m)}
+add(cap(.225,.4),skin,[0,.55,0],body);
+const head=new T.Group();head.position.set(0,.78,0);body.add(head);
+// head shape: a sphere sculpted at the jaw and cheeks
+const hg=sph(.78,96,72);{const p=hg.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const d=Math.max(0,-y/.78);x*=1-.2*d*d;z*=1-.1*d;if(z>0){const ch=Math.exp(-(((Math.abs(x)-.34)/.2)**2)-(((y+.2)/.2)**2));z+=.045*ch}y*=1.06;p.setXYZ(i,x*.97,y,z*.95)}hg.computeVertexNormals()}
+add(hg,skin,[0,.66,0],head);
+const nose=add(sph(.092),skin,[0,.58,.765],head,[0,0,0],[.95,.85,.9]);
+const eyes=[],lids=[],brows=[];
+for(const m of [-1,1]){const e=new T.Group();e.position.set(m*.27,.72,.655);e.rotation.y=m*.3;head.add(e);
+ add(sph(.115),white,[0,0,0],e,[0,0,0],[.92,1.12,.5]).castShadow=false;const iris=new T.Group();e.add(iris);add(sph(.074),M('#4a2c1e',{roughness:.1,clearcoat:1}),[0,-.004,.034],iris,[0,0,0],[.95,1.08,.42]);add(sph(.046),black,[0,-.004,.055],iris,[0,0,0],[1,1.1,.4]);const gl=new T.Mesh(sph(.018),new T.MeshBasicMaterial({color:'#fff'}));gl.position.set(-.024,.034,.079);iris.add(gl);
+ const lid=add(sph(.128),skin,[0,.02,-.004],e,[0,0,0],[.95,1.12,.56]);lids.push([lid,e,iris]);
+ // upper lash line
+ add(new T.TorusGeometry(.107,.016,10,32,Math.PI*.86),hair,[0,.002,.03],e,[-.1,0,Math.PI*.07],[1,1.13,.6]);
+ brows.push(add(cap(.0235,.17),hair,[m*.28,.93,.665],head,[0,m*.25,Math.PI/2-m*.03]));
+ add(sph(.14),skin,[m*.755,.6,-.02],head,[0,0,m*.12],[.42,.95,.7]);
+ const bl=new T.Mesh(sph(.13),new T.MeshPhysicalMaterial({color:'#e07a62',transparent:true,opacity:.16,roughness:.8}));bl.position.set(m*.43,.46,.535);bl.scale.set(1,.6,.42);bl.rotation.y=m*.45;head.add(bl)}
+// mouth: dark cavity with teeth, shaped per frame
+const mouth=new T.Group();mouth.position.set(0,.325,.69);mouth.rotation.x=.16;head.add(mouth);
+const cav=add(sph(.13),M('#4a1620',{roughness:.5}),[0,0,0],mouth,[0,0,0],[1,.6,.25]);const teeth=add(sph(.1),white,[0,.03,.012],mouth,[0,0,0],[1,.28,.26]);
+const smile=new T.Mesh(new T.TorusGeometry(.15,.0165,12,48,Math.PI*.8),lip);smile.rotation.z=Math.PI*1.1;smile.position.set(0,.09,.02);mouth.add(smile);
+// hair: cropped bob with volume, fringe swept to one side
+const hb=sph(.86,96,72);{const p=hb.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const a=Math.atan2(x,z);const w=.012*Math.sin(a*18+y*5);const f=1+w;x*=f;z*=f;if(y<0){x*=1+.1*Math.min(1,-y);}p.setXYZ(i,x,y,z)}hb.computeVertexNormals()}
+const src=hb.toNonIndexed(),cut=new T.BufferGeometry();{const p=src.attributes.position,k=[];for(let i=0;i<p.count;i+=3){const v=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(p,i+j));const c=v[0].clone().add(v[1]).add(v[2]).divideScalar(3);const front=c.z>.22&&c.y<.42+.0*c.x&&Math.abs(c.x)<.66;const low=c.y<.1?c.z<.02-.25*(c.y<-.45):true;if(!front&&low&&c.y>-.72)k.push(...v)}cut.setFromPoints(k);cut.computeVertexNormals()}
+hair.side=T.DoubleSide;const hh=new T.Mesh(cut,hair);hh.position.set(0,.74,-.07);hh.castShadow=hh.receiveShadow=true;head.add(hh);
+for(const [x,y,z,rx,ry,rz,a,b,c] of [[-.3,1.24,.55,.35,-.25,.62,.2,.5,.16],[-.02,1.3,.6,.35,0,.95,.19,.5,.16],[.3,1.22,.55,.3,.3,1.35,.2,.42,.16],[.55,1.02,.4,.1,.7,.25,.17,.42,.15],[-.58,.98,.4,.1,-.7,-.12,.17,.46,.15],[-.74,.46,.18,0,-.3,-.05,.15,.52,.2],[.74,.46,.18,0,.3,.05,.15,.52,.2]]){add(sph(1),hair,[x,y,z],head,[rx,ry,rz],[a,b,c])}
+// headphones
+const hp=new T.Group();head.add(hp);add(new T.TorusGeometry(.98,.052,16,72,Math.PI),dark,[0,.66,-.03],hp,[0,0,0],[.98,1.04,1]);
+for(const m of [-1,1]){add(new T.CylinderGeometry(.27,.27,.15,48),dark,[m*.93,.6,0],hp,[0,0,Math.PI/2]);add(new T.TorusGeometry(.215,.075,16,48),M('#2a2f4d',{roughness:.7}),[m*.855,.6,0],hp,[0,Math.PI/2,0]);add(new T.TorusGeometry(.2,.017,12,48),mint,[m*1.008,.6,0],hp,[0,Math.PI/2,0])}
+// boom mic in the foreground
+const mic=new T.Group();mic.position.set(-1.0,.42,1.9);mic.rotation.set(-.1,.75,.42);s.add(mic);
+add(cap(.2,.4),dark,[0,.3,0],mic);add(new T.CylinderGeometry(.208,.208,.055,48),mint,[0,.06,0],mic);add(new T.CylinderGeometry(.165,.165,.5,48),M('#1d2138',{metalness:.5,roughness:.35}),[0,-.25,0],mic);
+add(new T.CylinderGeometry(.06,.06,2,20),M('#2a2f45',{metalness:.7,roughness:.3}),[0,-1.3,0],mic);
+// gesturing hand
+const arm=new T.Group();arm.position.set(1.28,-.95,.85);s.add(arm);add(cap(.25,.75),knit,[0,.12,0],arm,[0,0,0]);add(new T.TorusGeometry(.2,.075,14,36),knit,[0,.62,0],arm,[Math.PI/2,0,0]);
+const hand=new T.Group();hand.position.set(0,.8,0);arm.add(hand);add(sph(.2),skin,[0,.1,0],hand,[0,0,0],[.92,1.05,.5]);
+[[-.13,.3,.16,.12],[-.045,.35,.2,.03],[.045,.34,.19,-.04],[.128,.28,.15,-.14]].forEach(([x,y,l,z])=>add(cap(.047,l),skin,[x,y,0],hand,[-.12,0,z]));add(cap(.052,.13),skin,[-.22,.13,.05],hand,[0,0,.85]);
+// 10 s loop: every term is periodic
+const TAU=Math.PI*2,sin=(p,k,o=0)=>Math.sin(TAU*(p*k)+o);
+function talk(p){const e=Math.max(0,.55+.6*sin(p,3,.4)+.25*sin(p,7,1));return Math.min(1,e)*(.5+.5*Math.abs(sin(p,17,.3)*.7+sin(p,29,1.1)*.45))}
+const blinks=[.07,.235,.41,.545,.72,.735,.91];
+window.render=(f)=>{const p=f/300;const o=talk(p);
+ body.position.set(.05+.03*sin(p,1),.62+.012*sin(p,4),0);body.rotation.set(.02*sin(p,2,1),.07*sin(p,1,.6),.012*sin(p,2));
+ head.rotation.set(.045*sin(p,3,.5)+.03*o-.02,.17*sin(p,1,1.2)+.09*sin(p,3,.2)-.02,.05*sin(p,2,.7));
+ const bl=Math.max(...blinks.map(b=>Math.max(0,1-Math.abs(p-b)*300/3.2)));
+ lids.forEach(([l,,iris],i)=>{l.rotation.x=0;const c=.0+bl;l.scale.set(.96,1.13*(.02+c),.57+.03*c);l.position.y=.128*(1-c)*.98;l.visible=c>.05;iris.position.x=.02*sin(p,2,.4)+.012*sin(p,5);iris.position.y=.008*sin(p,3)});
+ brows.forEach((b,i)=>b.position.y=.93+.028*Math.max(0,sin(p,3,.2))+.012*o);
+ cav.scale.set(.85+.18*(1-o),.12+.62*o,.26);cav.visible=o>.1;teeth.visible=o>.16;teeth.scale.set(.88,.1+.2*o,.26);teeth.position.y=.018+.035*o;smile.position.y=.1-.02*o;smile.scale.set(1+.06*(1-o),1-.18*o,1);
+ const h=.5-.5*Math.cos(TAU*(p*2+.1)),h2=Math.pow(h,1.4);arm.position.y=-1.5+1.22*h2;arm.rotation.set(-.15,-.25,.1+.12*sin(p,6)*h2);hand.rotation.z=.2*sin(p,6,1)*h2;
+ mic.rotation.z=.42;r.render(s,cam)};
+window.render(20);window.ready=1;
+</script>

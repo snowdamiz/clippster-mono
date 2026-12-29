@@ -1,0 +1,424 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 8
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 8,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 8.333,
+        "selector": "#stripe-wipe-g",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -144.61,
+          "top": -40,
+          "right": 2064.61,
+          "bottom": 1120,
+          "width": 2209.22,
+          "height": 1160
+        },
+        "containerSelector": "#ov-g-stripes > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 144.61,
+          "right": 144.61,
+          "top": 40,
+          "bottom": 40
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/stripe-wipe.html",
+        "bbox": {
+          "x": -144.61,
+          "y": -40,
+          "width": 2209.22,
+          "height": 1160
+        },
+        "firstSeen": 8.333,
+        "lastSeen": 8.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8.333
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 8.333,
+        "selector": "#stripe-wipe-g > div:nth-of-type(1)",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": 2596.45,
+          "top": -40,
+          "right": 2897.67,
+          "bottom": 1120,
+          "width": 301.22,
+          "height": 1160
+        },
+        "containerSelector": "#stripe-wipe-g",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -144.61,
+          "top": -40,
+          "right": 2064.61,
+          "bottom": 1120,
+          "width": 2209.22,
+          "height": 1160
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/stripe-wipe.html",
+        "bbox": {
+          "x": 2596.45,
+          "y": -40,
+          "width": 301.22,
+          "height": 1160
+        },
+        "firstSeen": 8.333,
+        "lastSeen": 8.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8.333
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "info",
+        "time": 8.333,
+        "selector": "#stripe-wipe-g > div:nth-of-type(2)",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": 2301.67,
+          "top": -40,
+          "right": 2760.89,
+          "bottom": 1120,
+          "width": 459.22,
+          "height": 1160
+        },
+        "containerSelector": "#stripe-wipe-g",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": -144.61,
+          "top": -40,
+          "right": 2064.61,
+          "bottom": 1120,
+          "width": 2209.22,
+          "height": 1160
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/stripe-wipe.html",
+        "bbox": {
+          "x": 2301.67,
+          "y": -40,
+          "width": 459.22,
+          "height": 1160
+        },
+        "firstSeen": 8.333,
+        "lastSeen": 8.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8.333
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 8.333,
+        "selector": "#stripe-wipe-g > div:nth-of-type(4)",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 1732.98,
+          "top": -40,
+          "right": 2212.2,
+          "bottom": 1120,
+          "width": 479.22,
+          "height": 1160
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 292.2,
+          "top": 40,
+          "bottom": 40
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/stripe-wipe.html",
+        "bbox": {
+          "x": 1732.98,
+          "y": -40,
+          "width": 479.22,
+          "height": 1160
+        },
+        "firstSeen": 8.333,
+        "lastSeen": 8.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8.333
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 8.333,
+        "selector": "#stripe-wipe-g > div:nth-of-type(5)",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 1506.31,
+          "top": -40,
+          "right": 1882.53,
+          "bottom": 1120,
+          "width": 376.22,
+          "height": 1160
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 40,
+          "bottom": 40
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/stripe-wipe.html",
+        "bbox": {
+          "x": 1506.31,
+          "y": -40,
+          "width": 376.22,
+          "height": 1160
+        },
+        "firstSeen": 8.333,
+        "lastSeen": 8.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8.333
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 8.333,
+        "selector": "#stripe-wipe-g > div:nth-of-type(6)",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 1379.44,
+          "top": -40,
+          "right": 1682.66,
+          "bottom": 1120,
+          "width": 303.22,
+          "height": 1160
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 40,
+          "bottom": 40
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/stripe-wipe.html",
+        "bbox": {
+          "x": 1379.44,
+          "y": -40,
+          "width": 303.22,
+          "height": 1160
+        },
+        "firstSeen": 8.333,
+        "lastSeen": 8.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8.333
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 8.333,
+        "selector": "#stripe-wipe-g > div:nth-of-type(7)",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 1145.85,
+          "top": -40,
+          "right": 1461.07,
+          "bottom": 1120,
+          "width": 315.22,
+          "height": 1160
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 40,
+          "bottom": 40
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/stripe-wipe.html",
+        "bbox": {
+          "x": 1145.85,
+          "y": -40,
+          "width": 315.22,
+          "height": 1160
+        },
+        "firstSeen": 8.333,
+        "lastSeen": 8.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          8.333
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 25,
+        "selector": "#finish-line-position",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 687.43,
+          "top": 655,
+          "right": 803.83,
+          "bottom": 756,
+          "width": 116.4,
+          "height": 101
+        },
+        "containerSelector": "#finish-line-strip > div:nth-of-type(75)",
+        "text": "P2",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.04,
+        "dataAttributes": {},
+        "sourceFile": "compositions/finish-line.html",
+        "bbox": {
+          "x": 687.43,
+          "y": 655,
+          "width": 116.4,
+          "height": 101
+        },
+        "firstSeen": 25,
+        "lastSeen": 25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          25
+        ]
+      }
+    ],
+    "duration": 30,
+    "samples": [
+      1.667,
+      5,
+      8.333,
+      11.667,
+      15,
+      18.333,
+      21.667,
+      25,
+      28.333
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 8,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.667,
+      8.333,
+      15,
+      21.667,
+      28.333
+    ],
+    "checked": 2,
+    "passed": 2
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

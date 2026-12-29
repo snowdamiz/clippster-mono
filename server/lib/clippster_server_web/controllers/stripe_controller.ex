@@ -329,7 +329,7 @@ defmodule ClippsterServerWeb.StripeController do
          {:ok, user} <- get_user(user_id),
          {:ok, _org} <- get_organization(org_id),
          true <- Organizations.is_admin?(org_id, user_id),
-         {:ok, pack_info} <- validate_pack_type(pack_type) do
+         {:ok, pack_info} <- validate_pack_type(pack_type, :organization) do
       # Validate promo code if provided
       validated_promo =
         if promo_code do
@@ -847,7 +847,7 @@ defmodule ClippsterServerWeb.StripeController do
           org ->
             cond do
               cancel_at_period_end == true ->
-                case ClippsterServer.OrganizationSubscriptions.cancel_subscription(org.id) do
+                case ClippsterServer.OrganizationSubscriptions.cancel_subscription(org.id, false) do
                   {:ok, _} ->
                     IO.puts(
                       "[Stripe Webhook] Marked org subscription as cancelled for org #{org.id}"
@@ -867,20 +867,7 @@ defmodule ClippsterServerWeb.StripeController do
                 end
 
               true ->
-                # Check for pending tier change on org
-                if org.pending_subscription_tier do
-                  case ClippsterServer.OrganizationSubscriptions.apply_pending_tier_change(org.id) do
-                    {:ok, _} ->
-                      IO.puts("[Stripe Webhook] Applied pending tier change for org #{org.id}")
-
-                    {:error, reason} ->
-                      IO.puts(
-                        "[Stripe Webhook] Failed to apply pending tier change: #{inspect(reason)}"
-                      )
-                  end
-                else
-                  IO.puts("[Stripe Webhook] Org subscription update - status: #{status}")
-                end
+                :ok
             end
         end
 
@@ -888,7 +875,7 @@ defmodule ClippsterServerWeb.StripeController do
         cond do
           cancel_at_period_end == true ->
             # User has requested cancellation
-            case Subscriptions.cancel_subscription(user.id) do
+            case Subscriptions.cancel_subscription(user.id, false) do
               {:ok, _} ->
                 IO.puts("[Stripe Webhook] Marked subscription as cancelled for user #{user.id}")
 
@@ -918,18 +905,7 @@ defmodule ClippsterServerWeb.StripeController do
             end
 
           true ->
-            # Check for pending tier change
-            if user.pending_subscription_tier do
-              case Subscriptions.apply_pending_tier_change(user.id) do
-                {:ok, %{type: "downgrade_applied"}} ->
-                  IO.puts("[Stripe Webhook] Applied pending tier change for user #{user.id}")
-
-                _ ->
-                  :ok
-              end
-            else
-              IO.puts("[Stripe Webhook] Subscription update - status: #{status}")
-            end
+            :ok
         end
     end
   end
@@ -942,7 +918,7 @@ defmodule ClippsterServerWeb.StripeController do
 
   # Handle subscription renewal from invoice.payment_succeeded
   defp handle_invoice_renewal(stripe_subscription_id, invoice) do
-    period_start_unix = invoice_period_start_unix(invoice)
+    period_start_unix = invoice_period(invoice, "start")
 
     # Try user subscription first
     case Subscriptions.get_user_by_stripe_subscription(stripe_subscription_id) do
@@ -974,7 +950,10 @@ defmodule ClippsterServerWeb.StripeController do
         end
 
       user ->
-        case Subscriptions.renew_subscription(user.id, period_start_unix: period_start_unix) do
+        case Subscriptions.renew_subscription(user.id,
+               period_start_unix: period_start_unix,
+               period_end_unix: invoice_period(invoice, "end")
+             ) do
           {:ok, :already_renewed} ->
             IO.puts(
               "[Stripe Webhook] User #{user.id} already renewed for this period (period_start_unix=#{inspect(period_start_unix)}) - skipping"
@@ -982,15 +961,6 @@ defmodule ClippsterServerWeb.StripeController do
 
           {:ok, _result} ->
             IO.puts("[Stripe Webhook] Renewed subscription for user #{user.id}")
-
-            # Apply pending tier change (downgrade) if any
-            case Subscriptions.apply_pending_tier_change(user.id) do
-              {:ok, %{type: "downgrade_applied"}} ->
-                IO.puts("[Stripe Webhook] Applied pending downgrade for user #{user.id}")
-
-              _ ->
-                :ok
-            end
 
             # Record affiliate recurring commission
             amount_total = safe_get(invoice, "amount_paid") || 0
@@ -1467,6 +1437,14 @@ defmodule ClippsterServerWeb.StripeController do
            stripe_payment_intent_id: payment_intent
          ) do
       {:ok, %{transaction: _transaction, org_credit: _org_credit}} ->
+        Affiliates.record_credit_pack_commission(
+          user_id_int,
+          if(is_integer(amount_total),
+            do: Decimal.div(Decimal.new(amount_total), 100),
+            else: amount
+          )
+        )
+
         IO.puts(
           "[Stripe Webhook] Successfully added #{hours_int} hours to organization #{org_id} with transaction record"
         )
@@ -1685,18 +1663,18 @@ defmodule ClippsterServerWeb.StripeController do
   # Used as the renewal anchor for the idempotency guard. Looks at the first
   # line item's period.start (Stripe charges in advance, so this is the next
   # cycle's start). Falls back to the top-level invoice.period_start.
-  defp invoice_period_start_unix(invoice) do
+  defp invoice_period(invoice, field) do
     line_period_start =
       with lines when not is_nil(lines) <- safe_get(invoice, "lines"),
            data when is_list(data) <- safe_get(lines, "data"),
            [first | _] <- data,
            period when not is_nil(period) <- safe_get(first, "period") do
-        safe_get(period, "start")
+        safe_get(period, field)
       else
         _ -> nil
       end
 
-    line_period_start || safe_get(invoice, "period_start")
+    line_period_start || safe_get(invoice, "period_#{field}")
   end
 
   # Safely access a field from either a Stripe struct (dot notation) or a plain map (bracket access).
@@ -1802,8 +1780,11 @@ defmodule ClippsterServerWeb.StripeController do
     end
   end
 
-  defp validate_pack_type(pack_type) do
-    case Credits.get_pack_info(pack_type) do
+  defp validate_pack_type(pack_type, owner \\ :personal) do
+    case if(owner == :organization,
+           do: Credits.get_org_pack_info(pack_type),
+           else: Credits.get_pack_info(pack_type)
+         ) do
       nil -> {:error, :invalid_pack}
       pack_info -> {:ok, pack_info}
     end

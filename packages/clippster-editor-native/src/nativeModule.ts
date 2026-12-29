@@ -21,6 +21,7 @@ export type ClippsterEditorNativeModule = NativeModule<ClippsterEditorNativeEven
   setPreviewQuality(quality: PreviewQuality | string): Promise<void>;
   getCurrentTime(): Promise<number>;
   export(requestJson: string): Promise<{ outputPaths: string[] }>;
+  framePortrait?(source: string, output: string, layout: string): Promise<void>;
   cancelExport(): Promise<void>;
   generateProxy(sourceUri: string, destUri: string): Promise<string>;
   generateThumbnail(

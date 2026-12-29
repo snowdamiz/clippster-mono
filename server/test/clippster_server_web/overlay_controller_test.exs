@@ -73,8 +73,8 @@ defmodule ClippsterServerWeb.OverlayControllerTest do
     )
   end
 
-  test "AI Image project access is independent of the balance and limited to Creator" do
-    for {tier, status} <- [{"creator", 200}, {"pro", 403}, {"basic", 403}] do
+  test "AI Image project access is independent of the balance and available to Creator and Pro" do
+    for {tier, status} <- [{"creator", 200}, {"pro", 200}, {"basic", 403}] do
       user = subscriber(tier) |> with_credits!(0)
       conn = build_conn() |> assign(:current_user, user) |> Map.put(:params, %{"name" => "Logo"})
       conn |> ClippsterServerWeb.AIImageController.call(:create_session) |> json_response(status)

@@ -115,7 +115,7 @@ export function workspaceRoutes(store: Store, config: Config, auth: Auth, jobs: 
   function idle(id: string, owner: string) {
     jobs.assertIdle(id, owner)
     requireValue(
-      !Array.from(uploads.values()).includes(owner),
+      !uploads.has(id),
       409,
       'Wait for the current upload to finish.'
     )
@@ -213,12 +213,9 @@ export function workspaceRoutes(store: Store, config: Config, auth: Auth, jobs: 
       `Videos must be ${Math.round(config.maxSourceBytes / 1024 ** 3)} GB or smaller.`
     )
     // Reserve the project before awaiting I/O so concurrent uploads cannot overwrite it.
-    requireValue(uploads.size < 2, 503, 'The upload queue is full. Please try again shortly.')
-    requireValue(
-      !store.activeJobs().some((job) => job.owner === session.owner),
-      409,
-      'Wait for your current media jobs before uploading.'
-    )
+    requireValue(uploads.size < 10, 503, 'The upload queue is full. Please try again shortly.')
+    requireValue([...uploads.values()].filter(owner => owner === session.owner).length < 5,
+      429, 'You can upload five videos at a time.')
     uploads.set(project.id, session.owner)
     const directory = projectDirectory(config, project.id)
     const path = join(directory, 'upload')

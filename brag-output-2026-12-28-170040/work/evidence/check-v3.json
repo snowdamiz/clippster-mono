@@ -1,0 +1,324 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 4
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 4,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 27.567,
+        "selector": "div.halo",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 155,
+          "top": -265,
+          "right": 1765,
+          "bottom": 1345,
+          "width": 1610,
+          "height": 1610
+        },
+        "containerSelector": "#shot-s5 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "top": 265,
+          "bottom": 265
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/end-card.html",
+        "bbox": {
+          "x": 155,
+          "y": -265,
+          "width": 1610,
+          "height": 1610
+        },
+        "firstSeen": 26.067,
+        "lastSeen": 27.567,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          26.067,
+          27.567
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 7.667,
+        "selector": "#ov-split-start > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 680,
+          "top": 942,
+          "right": 788.42,
+          "bottom": 981,
+          "width": 108.42,
+          "height": 39
+        },
+        "containerSelector": "div.shade",
+        "text": "START",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 5,
+          "end": 12
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/split.html",
+        "bbox": {
+          "x": 680,
+          "y": 942,
+          "width": 108.42,
+          "height": 39
+        },
+        "firstSeen": 7.667,
+        "lastSeen": 7.667,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7.667
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 7.667,
+        "selector": "#ov-split-start > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > span:nth-of-type(2)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 1132.28,
+          "top": 942,
+          "right": 1240,
+          "bottom": 981,
+          "width": 107.72,
+          "height": 39
+        },
+        "containerSelector": "div.shade",
+        "text": "0:00.0",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 5,
+          "end": 12
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/split.html",
+        "bbox": {
+          "x": 1132.28,
+          "y": 942,
+          "width": 107.72,
+          "height": 39
+        },
+        "firstSeen": 7.667,
+        "lastSeen": 7.667,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7.667
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 7.667,
+        "selector": "div.line.hot > span:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 660.55,
+          "top": 372.58,
+          "right": 1259.45,
+          "bottom": 601.65,
+          "width": 598.9,
+          "height": 229.07
+        },
+        "containerSelector": "div.line.hot",
+        "text": "CLOCK",
+        "fixHint": "Text is 599px x 229px inside 1953px x 259px and overflows by up to 3px; increase the container height to at least ~262px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": -16.51,
+          "top": 376.04,
+          "right": 1936.51,
+          "bottom": 634.94,
+          "width": 1953.02,
+          "height": 258.89
+        },
+        "overflow": {
+          "top": 3.46
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": 660.55,
+          "y": 372.58,
+          "width": 598.9,
+          "height": 229.07
+        },
+        "firstSeen": 7.667,
+        "lastSeen": 7.667,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7.667
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 7.667,
+        "selector": "div.lock",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -16.51,
+          "top": 200.59,
+          "right": 1936.51,
+          "bottom": 634.94,
+          "width": 1953.02,
+          "height": 434.34
+        },
+        "containerSelector": "#ov-title > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 16.51,
+          "right": 16.51
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/title.html",
+        "bbox": {
+          "x": -16.51,
+          "y": 200.59,
+          "width": 1953.02,
+          "height": 434.34
+        },
+        "firstSeen": 7.667,
+        "lastSeen": 7.667,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7.667
+        ]
+      }
+    ],
+    "duration": 27.6,
+    "samples": [
+      1.533,
+      4.6,
+      7.667,
+      10.733,
+      13.8,
+      16.867,
+      19.933,
+      23,
+      26.067,
+      27.567
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 5,
+    "truncated": false,
+    "faceCheck": {
+      "ran": false,
+      "reason": "could not download opencv.js (fetch failed)"
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.533,
+      7.667,
+      13.8,
+      19.933,
+      26.067
+    ],
+    "checked": 9,
+    "passed": 9
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 221
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "7445f7b5-771d-462a-bfc0-47e728e8e15e",
+    "revision": null,
+    "report": "/home/claude/work/ws/v3/.hyperframes/artifacts/checks/7445f7b5-771d-462a-bfc0-47e728e8e15e.json",
+    "attribution": "unversioned"
+  },
+  "_meta": {
+    "version": "0.10.80",
+    "latestVersion": "0.10.80",
+    "updateAvailable": false,
+    "checkedAt": "2026-12-29T01:17:05.201Z"
+  }
+}

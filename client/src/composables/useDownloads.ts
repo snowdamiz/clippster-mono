@@ -830,6 +830,7 @@ export function useDownloads() {
       const download: ActiveDownload = {
         id: downloadId,
         title: segmentTitle,
+        provider,
         mintId,
         progress: {
           download_id: downloadId,

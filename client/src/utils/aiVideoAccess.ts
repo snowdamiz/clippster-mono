@@ -10,5 +10,5 @@ export function canAccessAIVideo(user: Subscriber): boolean {
   );
 }
 export function canAccessCreatorTools(user: Subscriber): boolean {
-  return user?.subscription?.tier === 'creator' && canAccessAIVideo(user);
+  return ['creator', 'pro'].includes(user?.subscription?.tier ?? '') && canAccessAIVideo(user);
 }

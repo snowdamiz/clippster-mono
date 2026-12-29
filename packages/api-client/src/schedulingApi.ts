@@ -64,6 +64,7 @@ export interface ScheduledPost {
 }
 
 export interface SchedulePostData {
+  immediate?: boolean
   platform: SocialPlatform;
   media_url: string;
   caption?: string;

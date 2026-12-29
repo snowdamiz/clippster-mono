@@ -8,6 +8,32 @@ defmodule ClippsterServerWeb.CampaignController do
   alias ClippsterServer.Storage
 
   plug ClippsterServerWeb.AuthPlug
+  plug :authorize_campaign_scope
+
+  defp authorize_campaign_scope(%{path_params: %{"organization_id" => org_id} = path} = conn, _) do
+    resource =
+      cond do
+        path["participant_id"] -> Campaigns.get_participant(path["participant_id"])
+        path["submission_id"] -> Campaigns.get_submission(path["submission_id"])
+        path["payment_id"] -> Campaigns.get_campaign_payment(path["payment_id"])
+        true -> :none
+      end
+
+    campaign_id = path["id"] || (is_map(resource) && resource.campaign_id)
+
+    if resource && Organizations.is_member?(org_id, conn.assigns.current_user.id) &&
+         (resource == :none || to_string(resource.campaign_id) == to_string(campaign_id)) &&
+         (!campaign_id || Campaigns.in_organization?(campaign_id, org_id)) do
+      conn
+    else
+      conn
+      |> put_status(404)
+      |> json(%{success: false, error: "Campaign resource not found"})
+      |> halt()
+    end
+  end
+
+  defp authorize_campaign_scope(conn, _), do: conn
 
   defp can_access_campaigns?(user) do
     AppSettings.is_campaigns_enabled?() or user.is_admin or user.campaigns_enabled
@@ -1160,19 +1186,47 @@ defmodule ClippsterServerWeb.CampaignController do
   @doc """
   Complete a payment for a campaign submission.
   """
+  def create_payment(conn, %{"submission_id" => id} = params) do
+    with %{} = submission <- Campaigns.get_submission(id),
+         {:ok, amount} <- ClippsterServer.CreditAmount.positive(params["amount"]),
+         {:ok, payment} <- Campaigns.create_payment(submission, amount, conn.assigns.current_user) do
+      json(conn, %{success: true, payment: serialize_payment(payment)})
+    else
+      _ -> conn |> put_status(422) |> json(%{success: false, error: "Cannot create payment"})
+    end
+  end
+
+  def verify_payment(conn, %{"payment_id" => id} = params) do
+    attrs = %{
+      verification_notes: params["verification_notes"],
+      verification_screenshot_url: params["verification_screenshot_url"]
+    }
+
+    with %{} = payment <- Campaigns.get_campaign_payment(id),
+         {:ok, updated} <-
+           Campaigns.verify_payment_completion(payment, attrs, conn.assigns.current_user) do
+      json(conn, %{success: true, payment: serialize_payment(updated)})
+    else
+      _ -> conn |> put_status(422) |> json(%{success: false, error: "Cannot verify payment"})
+    end
+  end
+
   def complete_payment(conn, %{"organization_id" => _org_id, "payment_id" => payment_id} = params) do
     user = conn.assigns.current_user
 
-    case Campaigns.get_payment_method(payment_id) do
+    case Campaigns.get_campaign_payment(payment_id) do
       nil ->
         conn
         |> put_status(404)
         |> json(%{success: false, error: "Payment not found"})
 
       payment ->
-        attrs = Map.take(params, ["external_transaction_id"])
+        attrs = %{external_transaction_id: params["external_transaction_id"]}
 
         case Campaigns.complete_payment(payment, attrs, user) do
+          {:error, :already_completed} ->
+            conn |> put_status(409) |> json(%{success: false, error: "Already completed"})
+
           {:ok, updated} ->
             json(conn, %{success: true, payment: serialize_payment(updated)})
 

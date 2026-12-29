@@ -44,11 +44,11 @@ export async function exportEditorProject(
   await FileSystem.makeDirectoryAsync(exportDir, { intermediates: true })
   const outputs: string[] = []
   const buildIds: string[] = []
-  const vodConfig = document.projectId ? await getProjectVodPresetConfig(document.projectId) : null
+  let linkedClipId = document.linkedClipId ?? (document.kind === 'clip' ? document.targetId : null)
+  const vodConfig = document.projectId ? await getProjectVodPresetConfig(document.projectId, linkedClipId) : null
   const brandingConfig =
     (vodConfig?.orgBranding?.brandingConfig as BrandingConfig | undefined) ?? null
   const brandingAssets = brandingConfig ? await getAllCachedAssets() : []
-  let linkedClipId = document.linkedClipId ?? (document.kind === 'clip' ? document.targetId : null)
   if (!linkedClipId && document.projectId) {
     const firstVideo = getVideoTrack(document).items[0]
     const source = firstVideo ? document.assets[firstVideo.assetId] : null

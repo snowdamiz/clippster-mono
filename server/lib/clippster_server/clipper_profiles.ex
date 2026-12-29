@@ -252,7 +252,7 @@ defmodule ClippsterServer.ClipperProfiles do
   """
   def add_channel_link(profile_id, attrs) do
     %ClipperChannelLink{}
-    |> ClipperChannelLink.create_changeset(Map.put(attrs, :clipper_profile_id, profile_id))
+    |> ClipperChannelLink.create_changeset(Map.put(attrs, "clipper_profile_id", profile_id))
     |> Repo.insert()
   end
 

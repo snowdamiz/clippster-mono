@@ -89,7 +89,8 @@ export async function measureAudio(path, { signal } = {}) {
 /** Measure one video. `target` optionally gives { duration } for the request. */
 export async function evaluateVideo({ path, target = {} }, { signal } = {}) {
   const info = await probeVideo(path, { signal });
-  const { frames, fps } = await grayFrames(path, { width: W, height: H, signal });
+  // Bound full-length scans on hour-long exports. Short films are evaluated at source rate.
+  const { frames, fps } = await grayFrames(path, { width: W, height: H, fps:info.duration>300?Math.min(info.fps,4):undefined, signal });
   const duration = frames.length / fps || info.duration;
   const stats = frames.map(frameStats);
   const diffs = frames.map((frame, i) => (i ? frameDiff(frames[i - 1], frame) : 0));
@@ -153,7 +154,7 @@ export async function evaluateVideo({ path, target = {} }, { signal } = {}) {
   return {
     file: path,
     score: Math.max(0, 100 - errors * 15 - warnings * 5),
-    format: { width: info.width, height: info.height, fps: round(fps, 2), duration: round(duration) },
+    format: { width: info.width, height: info.height, fps: round(info.fps, 2), duration: round(duration) },
     pacing: {
       cuts: cuts.length,
       cutTimes: cuts,

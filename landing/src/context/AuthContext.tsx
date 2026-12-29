@@ -1,4 +1,5 @@
 import { createContext, useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import type { AuthUser, AuthContextType, AuthResult } from '@/types/auth'
 import { API_BASE } from '@/lib/apiBase'
 
@@ -19,6 +20,8 @@ function getStoredUser(): AuthUser | null {
     return null
   }
 }
+
+const referralKey = 'referral_code'
 
 function getStoredProvider(): 'wallet' | 'google' | 'email' | null {
   if (typeof window === 'undefined') return null
@@ -44,6 +47,12 @@ async function apiFetch(path: string, options: RequestInit = {}): Promise<any> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(() => !!getStoredToken())
   const [authChecked, setAuthChecked] = useState(() => !getStoredToken())
+  const { search } = useLocation()
+  useEffect(() => {
+    const referral = new URLSearchParams(search).get('ref')?.trim()
+    if (referral) localStorage.setItem(referralKey, referral)
+  }, [search])
+
   const [user, setUser] = useState<AuthUser | null>(getStoredUser)
   const [token, setToken] = useState<string | null>(getStoredToken)
   const [authProvider, setAuthProvider] = useState<'wallet' | 'google' | 'email' | null>(getStoredProvider)
@@ -55,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const clearPendingVerification = useCallback(() => setPendingVerificationEmail(null), [])
 
   const setAuthState = useCallback((userData: AuthUser, authToken: string, provider: 'wallet' | 'google' | 'email') => {
+    localStorage.removeItem(referralKey)
     setUser(userData)
     setToken(authToken)
     setAuthProvider(provider)
@@ -94,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const data = await apiFetch('/auth/email/register', {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, referral_code: localStorage.getItem(referralKey) || undefined }),
       })
       if (data.success) {
         setPendingVerificationEmail(email)
@@ -222,8 +232,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const authenticateWithGoogle = useCallback(async (): Promise<AuthResult> => {
     setLoading(true)
     setError(null)
-    const origin = encodeURIComponent(window.location.origin)
-    window.location.href = `${API_BASE}/auth/google?web=true&origin=${origin}`
+    const params = new URLSearchParams({ web: 'true', origin: window.location.origin })
+    const referral = localStorage.getItem(referralKey)
+    if (referral) params.set('referral_code', referral)
+    window.location.href = `${API_BASE}/auth/google?${params}`
     // Page navigates away — return a pending promise (never resolves)
     return new Promise<AuthResult>(() => {})
   }, [])

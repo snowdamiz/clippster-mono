@@ -4,23 +4,18 @@ defmodule ClippsterServerWeb.ProgressSocket do
   ## Channels
   channel "progress:*", ClippsterServerWeb.ProgressChannel
 
-  # Socket params are passed from the client and can
-  # be used to verify and authenticate a user.
   @impl true
-  def connect(_params, socket, _connect_info) do
-    {:ok, socket}
+  def connect(%{"token" => token}, socket, _) when is_binary(token) do
+    with {:ok, %{"user_id" => id}} <- ClippsterServer.Auth.TokenGenerator.verify_token(token),
+         %{is_restricted: false, id: user_id} <- ClippsterServer.Accounts.get_user(id) do
+      {:ok, assign(socket, :user_id, user_id)}
+    else
+      _ -> :error
+    end
   end
 
-  # Socket id's are topics that allow you to identify all sockets for a given user:
-  #
-  #     def id(socket), do: "user_socket:#{socket.assigns.user_id}"
-  #
-  # Would allow you to broadcast a "disconnect" event and terminate
-  # all active sockets and channels for a given user:
-  #
-  #     ClippsterServerWeb.Endpoint.broadcast("user_socket:#{user_id}", "disconnect", %{})
-  #
-  # Returning `nil` makes this socket anonymous.
+  def connect(_, _, _), do: :error
+
   @impl true
-  def id(_socket), do: nil
+  def id(socket), do: "progress_user:#{socket.assigns.user_id}"
 end

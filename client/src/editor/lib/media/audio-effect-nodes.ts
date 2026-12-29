@@ -4,6 +4,9 @@
  */
 import type { AudioEffect } from "../../types/audio-effects";
 
+const pitchControls = new WeakMap<AudioNode, AudioBufferSourceNode[]>();
+const outputs = new WeakMap<AudioNode, AudioNode>();
+
 export function buildAudioEffectChain(
 	ctx: AudioContext,
 	effects: AudioEffect[],
@@ -179,8 +182,72 @@ export function buildAudioEffectChain(
 				break;
 			}
 
-			// Effects that need more complex processing (reverb, delay, chorus, etc.)
-			// are not easily done with simple Web Audio nodes — skip for now
+      case "reverb":
+      case "delay": {
+        const input = ctx.createGain(), output = ctx.createGain();
+        const wet = ctx.createGain(), dry = ctx.createGain();
+        wet.gain.value = fx.mix / 100;
+        dry.gain.value = 1 - wet.gain.value;
+        input.connect(dry).connect(output);
+        const delay = ctx.createDelay(2);
+        input.connect(delay);
+        if (fx.type === "delay") {
+          delay.delayTime.value = fx.time / 1000;
+          const feedback = ctx.createGain();
+          feedback.gain.value = fx.feedback / 100;
+          delay.connect(feedback).connect(delay);
+          delay.connect(wet);
+        } else {
+          delay.delayTime.value = fx.preDelay / 1000;
+          const impulse = ctx.createBuffer(2, Math.ceil(ctx.sampleRate * fx.decay), ctx.sampleRate);
+          for (let c = 0; c < 2; c++) {
+            const samples = impulse.getChannelData(c);
+            for (let i = 0; i < samples.length; i++)
+              samples[i] = (2 * Math.random() - 1) * Math.pow(1 - i / samples.length, 2 + fx.damping / 25);
+          }
+          const convolver = ctx.createConvolver();
+          convolver.buffer = impulse;
+          delay.connect(convolver).connect(wet);
+        }
+        wet.connect(output);
+        outputs.set(input, output);
+        nodes.push(input);
+        break;
+      }
+      case "pitchShift": {
+        if (!fx.semitones) break;
+        const input = ctx.createGain(), output = ctx.createGain();
+        const dry = ctx.createGain();
+        dry.gain.value = 1 - fx.mix / 100;
+        input.connect(dry).connect(output);
+        const slope = 1 - 2 ** (fx.semitones / 12);
+        const period = 0.08 / Math.abs(slope);
+        const controls: AudioBufferSourceNode[] = [];
+        pitchControls.set(input, controls);
+        for (const phase of [0, 0.5]) {
+          const delay = ctx.createDelay(0.1), gain = ctx.createGain();
+          const envelope = ctx.createBuffer(2, Math.ceil(period * ctx.sampleRate), ctx.sampleRate);
+          const ramp = envelope.getChannelData(0), fade = envelope.getChannelData(1);
+          for (let i = 0; i < ramp.length; i++) {
+            const t = (i / ramp.length + phase) % 1;
+            ramp[i] = 0.08 * (slope > 0 ? t : 1 - t);
+            fade[i] = Math.sin(t * Math.PI) ** 2 * fx.mix / 100;
+          }
+          const control = ctx.createBufferSource(), splitter = ctx.createChannelSplitter(2);
+          control.buffer = envelope;
+          control.loop = true;
+          gain.gain.value = 0;
+          control.connect(splitter);
+          splitter.connect(delay.delayTime, 0);
+          splitter.connect(gain.gain, 1);
+          input.connect(delay).connect(gain).connect(output);
+          controls.push(control);
+          control.start();
+        }
+        outputs.set(input, output);
+        nodes.push(input);
+        break;
+      }
 			default:
 				break;
 		}
@@ -198,9 +265,19 @@ export function connectChain(source: AudioNode, chain: AudioNode[], destination:
 		return;
 	}
 
+	const controls = chain.flatMap(node => pitchControls.get(node) ?? []);
+	if (controls.length) {
+		source.addEventListener("ended", () => {
+			for (const control of controls) {
+				control.stop();
+				control.disconnect();
+			}
+		}, { once: true });
+	}
 	source.connect(chain[0]);
 	for (let i = 0; i < chain.length - 1; i++) {
-		chain[i].connect(chain[i + 1]);
+		(outputs.get(chain[i]) ?? chain[i]).connect(chain[i + 1]);
 	}
-	chain[chain.length - 1].connect(destination);
+	const last = chain[chain.length - 1];
+	(outputs.get(last) ?? last).connect(destination);
 }

@@ -783,13 +783,19 @@
   }
 
   async function onExportAction(action: AIImageExportAction) {
-    const url = workingImageUrl.value;
+    let url = workingImageUrl.value;
     if (!url || !session.value) return;
     exportBusy.value = true;
     try {
       const name = session.value.name || 'AI Thumbnail';
       const width = session.value.canvas_width || 1280;
       const height = session.value.canvas_height || 720;
+      if (generationMode.value === 'editable' && (action === 'export' || action === 'save-local')) {
+        url = await composeEditableFeedPreview({
+          plateUrl: session.value.plate_url || url, recipe: session.value.recipe ?? null,
+          canvasWidth: width, canvasHeight: height, feedWidth: width, format: 'image/png',
+        });
+      }
       if (action === 'export') {
         await exportImageToDisk({ imageUrl: url, name });
       } else if (action === 'save-local') {

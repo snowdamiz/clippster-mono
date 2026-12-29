@@ -20,10 +20,11 @@ import {
 } from './analysis/reference';
 import { indexSources, type SourceProgress } from './analysis/sources';
 import { analyzeVideoSpeech } from './analysis/speech';
-import type { CompileContext } from './compiler/compile';
+import { originalSoundtrack, type CompileContext } from './compiler/compile';
 import { exportFiles, linkProjectMedia, syncWorkspace } from './runtime/project';
 import { HyperframesWorkspace } from './runtime/workspace';
 import { mediaAspect } from './director/aspect';
+import { voiceIssues,type Production,type Storyboard } from './director/production';
 import { documentDuration } from './director/validate';
 import type {
   AspectRatio,
@@ -44,6 +45,7 @@ export type Stage = 'setup' | 'working' | 'result';
 
 /** Live state of a generate run, for the working stage. */
 export interface WorkingState {
+  approved:Storyboard;
   request: string;
   /** The example was still being analyzed when the build started. */
   analyzingExample: boolean;
@@ -62,6 +64,9 @@ export interface AnalysisState {
 }
 
 export interface ExportState {
+  warnings?:string[];
+  audioCopied?: boolean;
+  reviewing?:boolean;
   progress: number;
   path: string | null;
   error: string | null;
@@ -282,6 +287,8 @@ export function useAIVideoProject() {
       const { workspace: ws, context } = await ensureWorkspace();
       const current = session.value;
       if (token !== generation || !current) return;
+      await ws.ensureVoice(current.document?.storyboard);
+      if (token !== generation) return;
       await syncWorkspace(ws, current.composition_files ?? {}, current.document, context);
       previewUrl.value ??= await ws.serve();
       revision.value++;
@@ -656,7 +663,12 @@ export function useAIVideoProject() {
   }
 
   /** Build the video (paid), following the planning chat and its plan when there is one. */
-  async function build() {
+  async function saveProduction(production:Production){
+    if(!session.value||running.value)throw Error('The project is busy.');
+    mergeSession(await videoApi.updateSession(session.value.id,{production}),['production']);
+  }
+
+  async function build(storyboard:Storyboard) {
     const current = session.value;
     if (!current || !canBuild.value) return;
     const text = buildRequest();
@@ -666,6 +678,7 @@ export function useAIVideoProject() {
     const abort = (controller = new AbortController());
     const before = currentVersion();
     const state = reactive<WorkingState>({
+      approved:storyboard,
       request: text,
       analyzingExample: needsExampleAnalysis.value,
       exampleReady: !needsExampleAnalysis.value,
@@ -689,6 +702,8 @@ export function useAIVideoProject() {
       const { session: done } = await runAgent({
         session: latest,
         kind: 'generate',
+        storyboard,
+        maxCredits:goCost.value??undefined,
         request: text,
         workspace: ws,
         policy: activePolicy,
@@ -739,6 +754,7 @@ export function useAIVideoProject() {
       const { session: done } = await runAgent({
         session: current,
         kind: 'revise',
+        maxCredits:activePolicy.credits.revise,
         request: message,
         workspace: ws,
         policy: activePolicy,
@@ -801,6 +817,8 @@ export function useAIVideoProject() {
     const current = session.value;
     const before = currentVersion();
     if (!current || !before || running.value) return;
+    const [issue]=voiceIssues(next);
+    if(issue){reportError(new Error(issue));return;}
     await flushTextEdit();
     history.value.push(before);
     session.value = { ...current, document: next };
@@ -883,13 +901,20 @@ export function useAIVideoProject() {
       if (!version?.document) throw new Error('No video is ready to export.');
       const { workspace: ws, context } = await ensureWorkspace();
       const requested = await join(await videoDir(), `${slugify(name)}.mp4`);
+      await ws.ensureVoice(version.document.storyboard);
       const result = await ws.render(requested, {
         fps: version.document.format.fps,
+        review:{...version.document.format,duration:documentDuration(version.document),voice:!!version.document.storyboard?.cues.length && version.document.storyboard.settings.volume>0},
+        sourceAudio: originalSoundtrack(version.document, context, version.files),
         files: exportFiles(version.files, version.document, context),
-        onProgress: (progress) =>
-          exportState.value && (exportState.value.progress = Math.round(progress * 100)),
+        onProgress: (progress,stage) =>{
+          if(exportState.value){
+            exportState.value.progress=Math.round(progress*100);
+            exportState.value.reviewing=stage==='review';
+          }
+        },
       });
-      exportState.value = { progress: 100, path: result.outputPath, error: null };
+      exportState.value = { progress: 100, path: result.outputPath, error: null, warnings: result.warnings, audioCopied: result.audioCopied };
       await saveToLibrary(result.outputPath, name, result.duration, result.bytes);
     } catch (error) {
       exportState.value = {
@@ -919,7 +944,7 @@ export function useAIVideoProject() {
       const variants = pairExportVariants(ratios, paths);
       if (variants.length !== ratios.length)
         throw new Error('Some aspect ratio outputs were not created.');
-      exportState.value = { progress: 100, path: masterPath, error: null, variants };
+      exportState.value = { ...state,progress: 100, path: masterPath, error: null, variants };
       const name = current.name || current.document.title || 'AI video';
       const duration = documentDuration(current.document);
       for (const variant of variants) {
@@ -1017,6 +1042,7 @@ export function useAIVideoProject() {
     setMotionGraphics,
     setComposeMusic,
     sendPlan,
+    saveProduction,
     build,
     revise,
     cancel,

@@ -1,3 +1,6 @@
+import { Platform } from 'react-native'
+import { getNativeEditorModule } from '@clippster/editor-native'
+import { manualSourceRect } from '@clippster/shared-types'
 import type { ManualFramingConfig } from '@clippster/shared-types'
 import { buildFramingFilterGraph } from '@clippster/clip-export'
 import * as FileSystem from 'expo-file-system/legacy'
@@ -61,6 +64,16 @@ export async function prepareManualFraming(
       if (!uri.startsWith('file://') || !(await FileSystem.getInfoAsync(uri)).exists)
         throw new Error('A framing media asset is unavailable. Replace it before exporting.')
     }
+    const output = temporaryDirectory + 'framed.mp4'
+    if (Platform.OS === 'ios') {
+      const native = getNativeEditorModule()
+      if (!native?.framePortrait) throw new Error('Update the iOS app to export portrait layouts.')
+      await native.framePortrait(source, output, JSON.stringify({
+        ...framing,
+        baseRect: manualSourceRect(framing, 1080, 1920)
+      }))
+      return { document: framedExportDocument(document, output, duration), cleanup }
+    }
     const graph = buildFramingFilterGraph({
       framingConfig: framing,
       targetRatio: '9:16',
@@ -69,7 +82,6 @@ export async function prepareManualFraming(
       mediaSources: Object.fromEntries(media.map(([uri], index) => [uri, index + 1]))
     })
     if (!graph) throw new Error('The framing layout could not be rendered.')
-    const output = temporaryDirectory + 'framed.mp4'
     const path = (uri: string) => decodeURI(uri.replace(/^file:\/\//, ''))
     await runFfmpeg([
       '-y',

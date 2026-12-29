@@ -106,6 +106,48 @@ pub async fn cancel_reference_analysis(
     }
 }
 
+/// Sample a temporary reference without replacing an AI video session's source.
+#[tauri::command]
+pub async fn prepare_reference_video(
+    state: State<'_, ReferenceAnalysisState>,
+    input: ReferenceVideoInput,
+    on_event: Channel<ReferenceProgress>,
+) -> Result<serde_json::Value, String> {
+    use base64::{engine::general_purpose::STANDARD, Engine};
+    validate_job_id(&input.job_id)?;
+    let cancelled = state.start(&input.job_id)?;
+    let result = timeout(Duration::from_secs(Limits::configured().job_timeout), async {
+        let dir = TempJobDir(create_job_dir(&input.job_id)?);
+        let video = acquire_reference(&input, &dir.0, &on_event, &cancelled).await?;
+        let ffmpeg = crate::sidecar::resolve_sidecar_binary("ffmpeg")?;
+        let mut frames = Vec::with_capacity(12);
+        for index in 0..12 {
+            emit(&on_event, "frames", 40 + index * 5, "Sampling thumbnail frames");
+            let timestamp = video.probed.duration * (f64::from(index) + 0.5) / 12.0;
+            let output = run_command(
+                &ffmpeg,
+                &["-v", "error", "-ss", &timestamp.to_string(), "-i", &video.path.to_string_lossy(),
+                  "-frames:v", "1", "-vf", "scale=640:640:force_original_aspect_ratio=decrease",
+                  "-f", "image2pipe", "-c:v", "mjpeg", "pipe:1"],
+                30,
+                &cancelled,
+            ).await?;
+            if !output.status.success() {
+                return Err(format!("Could not sample thumbnail: {}", concise_stderr(&output)));
+            }
+            if !output.stdout.is_empty() {
+                frames.push(serde_json::json!({
+                    "timestamp": timestamp, "mimeType": "image/jpeg",
+                    "base64Data": STANDARD.encode(output.stdout)
+                }));
+            }
+        }
+        Ok(serde_json::json!({"metadata": video.metadata(), "frames": frames}))
+    }).await;
+    state.finish(&input.job_id);
+    result.map_err(|_| "Thumbnail preparation timed out.".to_string())?
+}
+
 /// A reference video that has been downloaded (or validated, for uploads) and probed.
 pub(crate) struct AcquiredReference {
     pub path: PathBuf,
