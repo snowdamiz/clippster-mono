@@ -226,7 +226,8 @@ export function usePreviewInteraction({
 			// Live preview transforms update tracks through ScenesManager, so the
 			// selection chrome must listen to scenes to stay aligned while dragging.
 			scenes: true,
-			project: false,
+			// A template takes the main track off the canvas and into its boxes.
+			project: true,
 		},
 	});
 	const pointerRaf = useDragRaf();
@@ -311,8 +312,10 @@ export function usePreviewInteraction({
 		// what the user sees on the preview.
 		const isOverlayTrack = (track: TimelineTrack) =>
 			track.type === "text" || track.type === "caption" || track.type === "sticker";
-		const allTracks = tracks.value;
-		const visibleTracks = allTracks.filter((t) => !("hidden" in t && t.hidden));
+		const hasTemplate = !!editor.project.getActiveOrNull()?.settings.clipTemplate;
+		const visibleTracks = tracks.value.filter(
+			(t) => !("hidden" in t && t.hidden) && !(hasTemplate && isMainTrack(t)),
+		);
 		const orderedTracks = [
 			...visibleTracks.filter((t) => isMainTrack(t)),
 			...visibleTracks.filter((t) => !isMainTrack(t) && !isOverlayTrack(t)),
@@ -1046,6 +1049,7 @@ export function usePreviewInteraction({
 		selectedBounds,
 		dragState,
 		hoveredElementId,
+		currentTime,
 		showCenterGuideX,
 		showCenterGuideY,
 		previewFocused,

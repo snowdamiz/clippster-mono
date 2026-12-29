@@ -583,6 +583,13 @@
         @create-new="onCreateNewProject"
       />
 
+      <TemplatePickerDialog
+        :open="isTemplatePickerOpen"
+        :clip-title="templatePickerClip"
+        @choose="chooseTemplate"
+        @cancel="chooseTemplate(undefined)"
+      />
+
       <!-- Auth Modal -->
       <AuthModal v-model="showAuthModal" />
 
@@ -720,6 +727,9 @@
   import QuickPublishWizard from '@/components/QuickPublishWizard.vue';
   import { useRouter } from 'vue-router';
   import ExistingProjectDialog from '@/components/clip-editor/ExistingProjectDialog.vue';
+  import TemplatePickerDialog from '@/components/clip-editor/TemplatePickerDialog.vue';
+  import { useTemplatePicker } from '@/composables/useTemplatePicker';
+  import { queueTemplate } from '@/editor/templates/queued-template';
   import AuthModal from '@/components/AuthModal.vue';
   import ConfirmationModal from '@/components/ConfirmationModal.vue';
   import { createVideoEditorProjectFromClip } from '@/services/video-editor-project-creator';
@@ -1441,6 +1451,7 @@
   const folderDownloadDropdownId = ref<string | null>(null);
   const folderPrompts = ref<Prompt[]>([]);
 
+  const { isTemplatePickerOpen, templatePickerClip, pickTemplate, chooseTemplate } = useTemplatePicker();
   const showExistingProjectDialog = ref(false);
   const existingProjectForClip = ref<VideoEditorProject | null>(null);
   const pendingClipToEdit = ref<{
@@ -2978,6 +2989,9 @@
     endTime: number,
     segments: { start_time: number; end_time: number }[]
   ) {
+    const template = await pickTemplate(clipTitle);
+    if (template === undefined) return;
+
     try {
       const result = await createVideoEditorProjectFromClip({
         clipId,
@@ -2988,6 +3002,7 @@
       });
 
       showFolderDialog.value = false;
+      queueTemplate(result.projectId, template);
       router.push({ path: '/editor', query: { projectId: result.projectId } });
     } catch (err) {
       console.error('[Projects] Failed to create video editor project:', err);

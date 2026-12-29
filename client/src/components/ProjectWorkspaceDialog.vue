@@ -386,6 +386,14 @@
     @cancel="onExistingProjectCancel"
   />
 
+  <!-- Quick-edit template, asked before a clip's first edit -->
+  <TemplatePickerDialog
+    :open="isTemplatePickerOpen"
+    :clip-title="templatePickerClip"
+    @choose="chooseTemplate"
+    @cancel="chooseTemplate(undefined)"
+  />
+
   <!-- Quick Publish Wizard -->
   <QuickPublishWizard
     :show="showPublishWizard"
@@ -476,6 +484,9 @@
   import { useTranscriptionOnly } from '@/composables/useTranscriptionOnly';
   import { useRouter } from 'vue-router';
   import ExistingProjectDialog from './clip-editor/ExistingProjectDialog.vue';
+  import TemplatePickerDialog from './clip-editor/TemplatePickerDialog.vue';
+  import { useTemplatePicker } from '@/composables/useTemplatePicker';
+  import { queueTemplate } from '@/editor/templates/queued-template';
   import QuickPublishWizard from './QuickPublishWizard.vue';
   import SimplifiedPublishDialog from './SimplifiedPublishDialog.vue';
   import {
@@ -585,6 +596,7 @@
   const isCreatingProject = ref(false);
 
   // Existing project dialog state (shown when clip has been edited before)
+  const { isTemplatePickerOpen, templatePickerClip, pickTemplate, chooseTemplate } = useTemplatePicker();
   const showExistingProjectDialog = ref(false);
   const existingProjectForClip = ref<VideoEditorProject | null>(null);
   const isFullProjectEditorOpen = ref(false);
@@ -5155,6 +5167,9 @@
     forceRawSource = false,
     sourcePath?: string,
   ) {
+    const template = await pickTemplate(clipTitle);
+    if (template === undefined) return;
+
     isCreatingProject.value = true;
 
     try {
@@ -5186,8 +5201,9 @@
 
       console.log('[ProjectWorkspaceDialog] Navigating to editor with projectId:', result.projectId);
 
-      // Navigate to the new OpenCut editor
+      // Navigate to the new OpenCut editor, which applies the template once loaded
       // Don't close the dialog - the route change will handle cleanup
+      queueTemplate(result.projectId, template);
       router.push({ path: '/editor', query: { projectId: result.projectId } });
     } catch (error) {
       console.error('[ProjectWorkspaceDialog] Failed to create video editor project:', error);

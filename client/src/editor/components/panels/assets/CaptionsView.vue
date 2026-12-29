@@ -1,14 +1,20 @@
 <script setup lang="ts">
 import { translateCaptionLines, type CaptionOutputLanguage } from "../../../lib/translate-captions";
-import { joinCaptionWords } from "../../../lib/caption-text";
 import { ref, computed } from "vue";
 import { useEditor } from "../../../composables/useEditor";
 import { useCaptionGeneration } from "../../../composables/useCaptionGeneration";
 import { CAPTION_PRESETS, getPresetById } from "../../../constants/caption-constants";
 import type { CaptionPreset } from "../../../constants/caption-constants";
 import type { CaptionPresetId } from "../../../types/timeline";
-import { buildCaptionElement } from "../../../lib/timeline/element-utils";
-import type { CaptionLine, CaptionWord } from "../../../types/timeline";
+import {
+	captionLinesFromWords,
+	captionStyleFromPreset,
+	removeCaptionTracks,
+	replaceCaptions,
+	restyleCaptions,
+} from "../../../lib/timeline-captions";
+import { UpdateCaptionTracksCommand } from "../../../lib/commands";
+import type { CaptionWord } from "../../../types/timeline";
 import {
 	collectTimelineSpeechElements,
 	transcribeTimelineSpeechElements,
@@ -96,91 +102,9 @@ function getHighlightStyle(preset: CaptionPreset): Record<string, string> {
 function applyPreset(preset: CaptionPreset) {
 	selectedPresetId.value = preset.id;
 
-	const styleUpdates = {
-		presetId: preset.id,
-		highlightStyle: preset.highlightStyle,
-		highlightColor: preset.highlightColor,
-		color: preset.color,
-		backgroundColor: preset.backgroundColor,
-		fontSize: preset.fontSize,
-		fontFamily: preset.fontFamily,
-		fontWeight: preset.fontWeight,
-		fontStyle: preset.fontStyle,
-		letterSpacing: preset.letterSpacing,
-		lineHeight: preset.lineHeight,
-		stroke: preset.stroke,
-		shadow: preset.shadow,
-		glow: preset.glow,
-		gradient: preset.gradient,
-		maxWordsPerLine: preset.maxWordsPerLine,
-	};
-
-	const tracks = editor.timeline.getTracks();
-	for (const track of tracks) {
-		if (track.type !== "caption") continue;
-		for (const el of track.elements) {
-			if (el.type !== "caption") continue;
-			const captionEl = el as import("../../../types/timeline").CaptionElement;
-
-			if (captionEl.maxWordsPerLine !== preset.maxWordsPerLine) {
-				const allWords = captionEl.lines.flatMap((l) => l.words);
-				if (allWords.length === 0) {
-					editor.timeline.updateCaptionElement({ trackId: track.id, elementId: el.id, updates: styleUpdates });
-					continue;
-				}
-				const newLines: CaptionLine[] = [];
-				for (let i = 0; i < allWords.length; i += preset.maxWordsPerLine) {
-					const chunk = allWords.slice(i, i + preset.maxWordsPerLine);
-					newLines.push({
-						text: joinCaptionWords(chunk),
-						words: chunk,
-						startTime: chunk[0].start,
-						endTime: chunk[chunk.length - 1].end,
-					});
-				}
-				editor.timeline.updateCaptionElement({
-					trackId: track.id,
-					elementId: el.id,
-					updates: { ...styleUpdates, lines: newLines } as any,
-				});
-			} else {
-				editor.timeline.updateCaptionElement({ trackId: track.id, elementId: el.id, updates: styleUpdates });
-			}
-		}
-	}
-}
-
-const SILENCE_GAP_THRESHOLD = 0.6;
-
-function groupWordsIntoLines(words: CaptionWord[], maxPerLine: number): CaptionLine[] {
-	const lines: CaptionLine[] = [];
-	for (let i = 0; i < words.length; i += maxPerLine) {
-		const chunk = words.slice(i, i + maxPerLine);
-		if (chunk.length === 0) continue;
-		lines.push({
-			text: joinCaptionWords(chunk),
-			words: chunk,
-			startTime: chunk[0].start,
-			endTime: chunk[chunk.length - 1].end,
-		});
-	}
-	return lines;
-}
-
-function splitWordsBySilence(words: CaptionWord[]): CaptionWord[][] {
-	if (words.length === 0) return [];
-	const segments: CaptionWord[][] = [];
-	let current: CaptionWord[] = [words[0]];
-	for (let i = 1; i < words.length; i++) {
-		const gap = words[i].start - words[i - 1].end;
-		if (gap > SILENCE_GAP_THRESHOLD) {
-			segments.push(current);
-			current = [];
-		}
-		current.push(words[i]);
-	}
-	if (current.length > 0) segments.push(current);
-	return segments;
+	editor.command.execute({
+		command: new UpdateCaptionTracksCommand((tracks) => restyleCaptions(tracks, captionStyleFromPreset(preset))),
+	});
 }
 
 async function generateCaptionElements(words: CaptionWord[], projectId: string, target: CaptionOutputLanguage) {
@@ -189,56 +113,24 @@ async function generateCaptionElements(words: CaptionWord[], projectId: string, 
 		return;
 	}
 
+	const translated = target !== "original";
 	const preset = selectedPreset.value;
-	const captionColor = target !== "original" && preset.color === "transparent" ? preset.highlightColor : preset.color;
-	const speechSegments = splitWordsBySilence(words);
-	const lines = speechSegments.flatMap((segment) =>
-		groupWordsIntoLines(segment, target === "original" ? preset.maxWordsPerLine : 10),
-	);
+	const style = captionStyleFromPreset(preset);
+	if (translated) {
+		// Translated words have no timing of their own, so nothing can light up in sync.
+		style.highlightStyle = "none";
+		style.maxWordsPerLine = 7;
+		if (preset.color === "transparent") style.color = preset.highlightColor;
+	}
+	const lines = captionLinesFromWords(words, translated ? 10 : preset.maxWordsPerLine);
 	const result = target === "original" ? lines : await translateCaptionLines(lines, target, (message) => {
 		processingStep.value = message;
 	});
 	if (editor.project.getActive()?.metadata.id !== projectId) return;
 
-	const existingTracks = editor.timeline.getTracks();
-	for (const track of existingTracks) {
-		if (track.type === "caption") editor.timeline.removeTrack({ trackId: track.id });
-	}
-
-	// Keep every generated caption on a single track. Auto-placement would
-	// otherwise open extra caption lanes whenever word timings slightly overlap.
-	const captionTrackId = editor.timeline.addTrack({ type: "caption" });
-
-	for (const line of result) {
-		const captionEl = buildCaptionElement({
-			lines: [line],
-			startTime: line.startTime,
-			duration: Math.max(0.05, line.endTime - line.startTime),
-			raw: {
-				presetId: preset.id,
-				highlightStyle: target === "original" ? preset.highlightStyle : "none",
-				highlightColor: preset.highlightColor,
-				color: captionColor,
-				backgroundColor: preset.backgroundColor,
-				fontSize: preset.fontSize,
-				fontFamily: preset.fontFamily,
-				fontWeight: preset.fontWeight,
-				fontStyle: preset.fontStyle,
-				letterSpacing: preset.letterSpacing,
-				lineHeight: preset.lineHeight,
-				stroke: preset.stroke,
-				shadow: preset.shadow,
-				glow: preset.glow,
-				gradient: preset.gradient,
-				maxWordsPerLine: target === "original" ? preset.maxWordsPerLine : 7,
-			},
-		});
-		editor.timeline.insertElement({
-			element: captionEl,
-			placement: { mode: "explicit", trackId: captionTrackId },
-		});
-	}
-
+	editor.command.execute({
+		command: new UpdateCaptionTracksCommand((tracks) => replaceCaptions({ tracks, lines: result, style })),
+	});
 	error.value = null;
 }
 
@@ -303,10 +195,7 @@ async function handleGenerateSubtitles() {
 }
 
 function handleRemoveCaptions() {
-	const tracks = editor.timeline.getTracks();
-	for (const track of tracks) {
-		if (track.type === "caption") editor.timeline.removeTrack({ trackId: track.id });
-	}
+	editor.command.execute({ command: new UpdateCaptionTracksCommand(removeCaptionTracks) });
 }
 </script>
 

@@ -4,6 +4,8 @@ import { useRoute, useRouter } from "vue-router";
 import EditorLayout from "@/editor/components/EditorLayout.vue";
 import { EditorCore } from "@/editor/core";
 import { loadClippsterProject } from "@/editor/bridge/project-loader";
+import { applyClipTemplate } from "@/editor/templates/actions";
+import { takeQueuedTemplate } from "@/editor/templates/queued-template";
 import { AlertTriangle, ArrowLeft, Loader2, RotateCcw } from "lucide-vue-next";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -51,6 +53,9 @@ async function loadProject() {
 		loadedEditor = editor;
 		console.log('[OpenCutEditor] Project loaded successfully');
 
+		await applyQueuedTemplate(editor, projectId);
+		if (controller.signal.aborted) return;
+
 		console.log('[OpenCutEditor] Project fully loaded and ready');
 		isLoading.value = false;
 	} catch (err) {
@@ -59,6 +64,18 @@ async function loadProject() {
 		console.error('[OpenCutEditor] Error stack:', err instanceof Error ? err.stack : 'No stack trace');
 		error.value = err instanceof Error ? err.message : "Failed to load project";
 		isLoading.value = false;
+	}
+}
+
+async function applyQueuedTemplate(editor: EditorCore, projectId: string) {
+	const template = takeQueuedTemplate(projectId);
+	if (!template) return;
+	loadStage.value = "Applying template…";
+	try {
+		await applyClipTemplate(editor, template);
+	} catch (err) {
+		// The clip is still editable without it, and the Templates tab can try again.
+		console.error("[OpenCutEditor] Could not apply the template:", err);
 	}
 }
 

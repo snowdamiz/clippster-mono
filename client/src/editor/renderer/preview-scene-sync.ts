@@ -6,6 +6,7 @@ import type { MediaAsset } from "../types/assets";
 import type { Transition } from "../types/transitions";
 import type { TBackground, TCanvasSize } from "../types/project";
 import type { ManualSourceFramingPayload } from "@/types";
+import type { ClipTemplateState } from "../templates/types";
 import { previewPerfMarkBuildScene } from "../lib/preview-performance";
 
 export type PreviewSceneInputs = {
@@ -16,6 +17,7 @@ export type PreviewSceneInputs = {
 	background: TBackground;
 	transitions: Transition[];
 	canvasSourceFraming?: ManualSourceFramingPayload | null;
+	clipTemplate?: ClipTemplateState | null;
 };
 
 export type PreviewSceneCache = {
@@ -32,6 +34,7 @@ export function buildPreviewSceneTree(inputs: PreviewSceneInputs): RootNode {
 		background: inputs.background,
 		transitions: inputs.transitions,
 		canvasSourceFraming: inputs.canvasSourceFraming ?? null,
+		clipTemplate: inputs.clipTemplate ?? null,
 	});
 }
 
@@ -50,6 +53,7 @@ export function getPreviewSceneTreeCached(
 		background: inputs.background,
 		duration: inputs.duration,
 		canvasSourceFraming: inputs.canvasSourceFraming ?? null,
+		clipTemplate: inputs.clipTemplate ?? null,
 	});
 
 	if (cache.fingerprint === fp && cache.tree) {

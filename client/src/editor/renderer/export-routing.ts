@@ -71,14 +71,16 @@ export function canUseFastVideoExport({
 	tracks,
 	sceneTransitions,
 	canvasSourceFraming,
+	clipTemplate,
 	background,
 }: {
 	tracks: TimelineTrack[];
 	sceneTransitions: Transition[];
 	canvasSourceFraming: unknown;
+	clipTemplate?: unknown;
 	background: TBackground;
 }): boolean {
-	if (canvasSourceFraming || sceneTransitions.length > 0) return false;
+	if (canvasSourceFraming || clipTemplate || sceneTransitions.length > 0) return false;
 	if (background.type !== "color" || background.color.toLowerCase() !== "#000000") {
 		return false;
 	}

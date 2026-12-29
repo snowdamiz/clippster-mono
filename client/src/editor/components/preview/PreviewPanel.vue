@@ -51,6 +51,7 @@ import {
 	configurePreviewDecode,
 } from "../../lib/preview-decode-settings";
 import { videoCache } from "../../video-cache/service";
+import { getMainStageSize } from "../../renderer/scene-builder";
 
 const { editor, version } = useEditor({
 	subscribe: {
@@ -170,6 +171,7 @@ const activeProject = computed(() => {
 });
 
 const canvasSourceFraming = computed(() => activeProject.value?.settings.canvasSourceFraming ?? null);
+const clipTemplate = computed(() => activeProject.value?.settings.clipTemplate ?? null);
 
 const projectWidth = computed(() => activeProject.value?.settings?.canvasSize?.width ?? 1920);
 const projectHeight = computed(() => activeProject.value?.settings?.canvasSize?.height ?? 1080);
@@ -235,12 +237,24 @@ const previewBackingSize = computed(() => {
 
 let pendingDecodeCacheReset = false;
 
+/**
+ * Shape of the box videos are decoded into. A template crops parts out of the whole source
+ * frame, so it needs the source's shape: a 9:16 box would leave a 16:9 stream 608px tall.
+ */
+const decodeFrameSize = computed(() => {
+	void version.value;
+	if (!clipTemplate.value) return { width: projectWidth.value, height: projectHeight.value };
+	return getMainStageSize(editor.timeline.getTracks(), editor.media.getAssets());
+});
+const decodeFrameWidth = computed(() => decodeFrameSize.value.width);
+const decodeFrameHeight = computed(() => decodeFrameSize.value.height);
+
 watch(
-	[projectWidth, projectHeight, previewQuality, autoPreviewHeight],
+	[decodeFrameWidth, decodeFrameHeight, previewQuality, autoPreviewHeight],
 	([width, height, quality], previous) => {
 		configurePreviewDecode({
-			projectWidth: projectWidth.value,
-			projectHeight: projectHeight.value,
+			projectWidth: width,
+			projectHeight: height,
 			previewQuality: previewQuality.value,
 			autoQualityHeight: autoPreviewHeight.value,
 		});
@@ -435,6 +449,7 @@ function schedulePreviewSceneRebuild() {
 		background: background.value,
 		transitions: sceneTransitions.value,
 		canvasSourceFraming: canvasSourceFraming.value,
+		clipTemplate: clipTemplate.value,
 	};
 
 	const run = () => {
@@ -461,7 +476,7 @@ function schedulePreviewSceneRebuild() {
 }
 
 watch(
-	[sceneTracks, mediaAssets, background, layoutWidth, layoutHeight, sceneTransitions, canvasSourceFraming],
+	[sceneTracks, mediaAssets, background, layoutWidth, layoutHeight, sceneTransitions, canvasSourceFraming, clipTemplate],
 	schedulePreviewSceneRebuild,
 	{ immediate: true, flush: "post" },
 );
@@ -1412,7 +1427,7 @@ function getBrandingOverlayStyle(overlay: { x: number; y: number; scale: number;
 
 			<div class="flex items-center gap-1">
 				<CanvasSizeMenu />
-				<CanvasFramingControl v-if="!isImageMode && !is169Canvas" />
+				<CanvasFramingControl v-if="!isImageMode && !is169Canvas && !clipTemplate" />
 			</div>
 
 			<div class="flex min-w-0 items-center justify-end gap-0.5">

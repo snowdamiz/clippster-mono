@@ -15,6 +15,8 @@ import TransitionProperties from "./properties/TransitionProperties.vue";
 import { MousePointerClick } from "lucide-vue-next";
 import { EmptyState } from "@/components/ui/empty-state";
 import InspectorSection from "./shared/InspectorSection.vue";
+import ClipTemplateProperties from "../clip-templates/ClipTemplateProperties.vue";
+import { useClipTemplate } from "../../templates/useClipTemplate";
 import { useImageMode } from "../../composables/useImageMode";
 import type { Transition } from "../../types/transitions";
 
@@ -30,6 +32,7 @@ const { editor, version } = useEditor({
 });
 const { selectedElements } = useElementSelection();
 const { isImageMode } = useImageMode();
+const { template: clipTemplate } = useClipTemplate();
 
 const elementsWithTracks = computed(() => {
 	void version.value;
@@ -142,6 +145,8 @@ const selectedTransition = computed((): Transition | null => {
 				<TransitionProperties :transition="selectedTransition" />
 			</InspectorSection>
 		</div>
+
+		<ClipTemplateProperties v-else-if="!isImageMode && clipTemplate" />
 
 		<!-- Empty state -->
 		<EmptyState

@@ -5,6 +5,7 @@ import { useKeybindingsListener } from "../composables/useKeybindings";
 import { useImageMode } from "../composables/useImageMode";
 import { useSaveStatus } from "../composables/useSaveStatus";
 import { providePointerDrag } from "../composables/usePointerDrag";
+import { useTemplateAnalysis } from "../templates/useClipTemplate";
 import KeyboardShortcutsModal from "./KeyboardShortcutsModal.vue";
 import EditorHeader from "./EditorHeader.vue";
 import Timeline from "./timeline/Timeline.vue";
@@ -48,6 +49,7 @@ useEditorActions();
 useKeybindingsListener();
 const { isSaving, lastSavedAt } = useSaveStatus();
 providePointerDrag();
+useTemplateAnalysis();
 
 const previewPanelRef = ref<InstanceType<typeof PreviewPanel> | null>(null);
 
@@ -74,7 +76,7 @@ const TAB_KEYS = [
 
 type Tab = (typeof TAB_KEYS)[number];
 
-const IMAGE_MODE_ONLY_TABS: Tab[] = ["templates", "brandkit", "aitools"];
+const IMAGE_MODE_ONLY_TABS: Tab[] = ["brandkit", "aitools"];
 
 const visibleTabs = computed(() => TAB_KEYS.filter((t) => !IMAGE_MODE_ONLY_TABS.includes(t)));
 
@@ -125,6 +127,9 @@ function setImageDockTab(tab: ImageDockTab) {
 
 provide("setImageDockTab", setImageDockTab);
 provide("imageDockTab", imageDockTab);
+provide("openEditorTab", (tab: Tab) => {
+	activeTab.value = tab;
+});
 
 function toggleShortcutsModal() {
 	shortcutsOpen.value = !shortcutsOpen.value;

@@ -617,6 +617,7 @@ export class ProjectManager {
 			background,
 			transitions: [],
 			canvasSourceFraming: this.active.settings.canvasSourceFraming ?? null,
+			clipTemplate: this.active.settings.clipTemplate ?? null,
 		});
 
 		const renderer = new CanvasRenderer({

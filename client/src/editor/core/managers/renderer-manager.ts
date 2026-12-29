@@ -65,17 +65,20 @@ export function requiresSceneFrameExport({
 	tracks,
 	sceneTransitions,
 	canvasSourceFraming,
+	clipTemplate,
 	background,
 }: {
 	tracks: TimelineTrack[];
 	sceneTransitions: import("../../types/transitions").Transition[];
 	canvasSourceFraming: unknown;
+	clipTemplate?: unknown;
 	background: TBackground;
 }): boolean {
 	return !canUseFastVideoExport({
 		tracks,
 		sceneTransitions,
 		canvasSourceFraming,
+		clipTemplate,
 		background,
 	});
 }
@@ -505,6 +508,7 @@ export class RendererManager {
 				tracks,
 				sceneTransitions,
 				canvasSourceFraming: activeProject.settings.canvasSourceFraming ?? null,
+				clipTemplate: activeProject.settings.clipTemplate ?? null,
 				background,
 			});
 
@@ -519,6 +523,7 @@ export class RendererManager {
 						background,
 						transitions: sceneTransitions,
 						canvasSourceFraming: activeProject.settings.canvasSourceFraming ?? null,
+						clipTemplate: activeProject.settings.clipTemplate ?? null,
 					},
 					exportDuration: duration,
 					timeOffset,

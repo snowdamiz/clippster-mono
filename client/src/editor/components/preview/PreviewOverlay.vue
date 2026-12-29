@@ -12,6 +12,7 @@ import type { MaskShape, TimelineTrack } from "../../types/timeline";
 import { SetCanvasSourceFramingCommand } from "../../lib/commands/project/set-canvas-source-framing";
 import { getPlateRectLogical } from "../../renderer/canvas-169-framing-draw";
 import CropOverlay from "./CropOverlay.vue";
+import TemplateBoxOverlay from "../clip-templates/TemplateBoxOverlay.vue";
 
 const props = defineProps<{
 	canvasRef: HTMLCanvasElement | null;
@@ -30,6 +31,7 @@ const {
 	selectedBounds,
 	dragState,
 	hoveredElementId,
+	currentTime,
 	showCenterGuideX,
 	showCenterGuideY,
 	handleCanvasMouseDown,
@@ -44,6 +46,7 @@ const {
 const { isCropMode, enterCropMode, maskEditMode } = useEditorUIState();
 
 const overlayRef = ref<HTMLDivElement | null>(null);
+const templateBoxes = ref<InstanceType<typeof TemplateBoxOverlay> | null>(null);
 
 function getCanvasLocalMetrics() {
 	const canvas = props.canvasRef;
@@ -171,6 +174,9 @@ function onHandleMouseDown(event: MouseEvent, handle: HandlePosition) {
 
 function onOverlayMouseDown(event: MouseEvent) {
 	if (isCropMode.value) return;
+	// Boxes sit below every other layer, so they only get clicks that miss those.
+	if (hoveredElementId.value) templateBoxes.value?.deselect();
+	else templateBoxes.value?.press(event);
 	handleCanvasMouseDown(event);
 }
 
@@ -616,6 +622,7 @@ function onOverlayDblClick(_event: MouseEvent) {
 function onOverlayMouseMove(event: MouseEvent) {
 	if (isCropMode.value) return;
 	handleCanvasMouseMove(event);
+	templateBoxes.value?.hover(hoveredElementId.value ? null : event);
 }
 
 const cursorStyle = computed(() => {
@@ -628,6 +635,7 @@ const cursorStyle = computed(() => {
 		return "nwse-resize";
 	}
 	if (hoveredElementId.value) return "pointer";
+	if (templateBoxes.value?.isHovering) return "grab";
 	return "default";
 });
 </script>
@@ -639,8 +647,17 @@ const cursorStyle = computed(() => {
 		:style="{ cursor: cursorStyle }"
 		@mousedown="onOverlayMouseDown"
 		@mousemove="onOverlayMouseMove"
+		@mouseleave="templateBoxes?.hover(null)"
 		@dblclick="onOverlayDblClick"
 	>
+		<TemplateBoxOverlay
+			ref="templateBoxes"
+			:canvas-ref="canvasRef"
+			:canvas-width="canvasWidth"
+			:canvas-height="canvasHeight"
+			:time="currentTime"
+		/>
+
 		<!-- Hover outline (non-selected elements) -->
 		<svg
 			v-if="hoveredScreenBounds"

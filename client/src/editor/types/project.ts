@@ -1,6 +1,7 @@
 import type { ManualSourceFramingPayload } from "@/types";
 import type { TScene } from "./timeline";
 import type { ImageDocument } from "./image-document";
+import type { ClipTemplateState } from "../templates/types";
 
 export type AspectRatioId = "16:9" | "9:16" | "1:1" | "4:5";
 
@@ -81,6 +82,8 @@ export interface TProjectSettings {
 	coverForClipId?: string | null;
 	/** When canvas is not 16:9, how the first main-track full-frame layer is framed (matches Manual POI). */
 	canvasSourceFraming?: ManualSourceFramingPayload | null;
+	/** Quick-edit template that lays out the main track, with the user's changes to it. */
+	clipTemplate?: ClipTemplateState | null;
 	/** Pixel-engine document bag (Phase 5 architecture; compositor remains primary in v1). */
 	imageDocument?: ImageDocument | null;
 }

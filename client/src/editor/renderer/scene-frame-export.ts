@@ -6,6 +6,8 @@ import type { TBackground } from "../types/project";
 import { videoCache } from "../video-cache/service";
 import { getRenderFrame } from "./frame-policy";
 import { prewarmSceneSegmentsForExport } from "./scene-export-prewarm";
+import { getMainStageSize } from "./scene-builder";
+import { setPreviewDecodeSinkSizeOverride } from "../lib/preview-decode-settings";
 
 export { getSceneTracksForExport } from "./scene-export-tracks";
 
@@ -144,7 +146,9 @@ export function getSceneFrameTime({
 /**
  * Renders through the same scene tree + CanvasRenderer path as preview playback,
  * then writes JPEG/PNG frames for FFmpeg. Do not reset decoders or override decode
- * size — export must match what the user already saw in the preview canvas.
+ * size — export must match what the user already saw in the preview canvas. The one
+ * exception is a clip template: it enlarges small parts of the frame (a facecam in the
+ * corner), so it decodes at full size.
  */
 export async function writeSceneFrameSequenceToDisk(
 	params: SceneFrameExportParams,
@@ -163,6 +167,10 @@ export async function writeSceneFrameSequenceToDisk(
 	const { canvasSize, background } = sceneInputs;
 	const { width, height } = canvasSize;
 
+	if (sceneInputs.clipTemplate) {
+		setPreviewDecodeSinkSizeOverride(getMainStageSize(sceneInputs.tracks, sceneInputs.mediaAssets));
+		videoCache.clearAll();
+	}
 	videoCache.beginExportSession();
 	let renderer: CanvasRenderer | null = null;
 	const encodeCanvas = new OffscreenCanvas(width, height);
@@ -237,5 +245,9 @@ export async function writeSceneFrameSequenceToDisk(
 	} finally {
 		renderer?.dispose();
 		videoCache.endExportSession();
+		if (sceneInputs.clipTemplate) {
+			setPreviewDecodeSinkSizeOverride(null);
+			videoCache.clearAll();
+		}
 	}
 }

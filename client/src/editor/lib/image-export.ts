@@ -60,6 +60,7 @@ export async function renderActiveProjectToImageBlob(
 				}
 			})(),
 			canvasSourceFraming: project.settings.canvasSourceFraming ?? null,
+			clipTemplate: project.settings.clipTemplate ?? null,
 		});
 
 		const bg = project.settings.background;

@@ -13,6 +13,7 @@ import type { MediaAsset } from "../types/assets";
 import type { Transition } from "../types/transitions";
 import type { TBackground, TCanvasSize } from "../types/project";
 import type { ManualSourceFramingPayload } from "@/types";
+import type { ClipTemplateState } from "../templates/types";
 
 /**
  * Per-element payload hashed into `computeSceneInputFingerprint`.
@@ -207,8 +208,9 @@ export function computeSceneInputFingerprint(params: {
 	background: TBackground;
 	duration: number;
 	canvasSourceFraming?: ManualSourceFramingPayload | null;
+	clipTemplate?: ClipTemplateState | null;
 }): string {
-	const { tracks, mediaAssets, transitions, canvasSize, background, duration, canvasSourceFraming } = params;
+	const { tracks, mediaAssets, transitions, canvasSize, background, duration, canvasSourceFraming, clipTemplate } = params;
 
 	const mediaPart = mediaAssets
 		.map((m) => `${m.id}:${m.type}:${m.file?.size ?? 0}:${m.file?.lastModified ?? 0}:${m.videoDecodeFile?.size ?? 0}:${m.videoDecodeFile?.lastModified ?? 0}:${m.width ?? 0}:${m.height ?? 0}`)
@@ -240,5 +242,6 @@ export function computeSceneInputFingerprint(params: {
 	const bgPart = JSON.stringify(background);
 	const sizePart = `${canvasSize.width}x${canvasSize.height}`;
 	const framingPart = canvasSourceFraming ? JSON.stringify(canvasSourceFraming) : "";
-	return `${duration.toFixed(4)}|${sizePart}|${bgPart}|${framingPart}|${mediaPart}|${trackPart}|${trPart}`;
+	const templatePart = clipTemplate ? JSON.stringify(clipTemplate) : "";
+	return `${duration.toFixed(4)}|${sizePart}|${bgPart}|${framingPart}|${templatePart}|${mediaPart}|${trackPart}|${trPart}`;
 }

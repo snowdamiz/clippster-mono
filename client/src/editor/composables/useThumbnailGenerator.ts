@@ -48,6 +48,7 @@ export function useThumbnailGenerator() {
 				background,
 				transitions: [],
 				canvasSourceFraming: project.settings?.canvasSourceFraming ?? null,
+				clipTemplate: project.settings?.clipTemplate ?? null,
 			});
 
 			const renderer = new CanvasRenderer({ width: canvasWidth, height: canvasHeight, fps });

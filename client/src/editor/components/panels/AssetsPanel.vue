@@ -38,6 +38,7 @@ import UploadMediaView from "./assets/UploadMediaView.vue";
 import TranscriptView from "./assets/TranscriptView.vue";
 import ImageSourcesView from "./assets/ImageSourcesView.vue";
 import TemplatesView from "./assets/TemplatesView.vue";
+import ClipTemplatesView from "../clip-templates/ClipTemplatesView.vue";
 import BrandKitView from "./assets/BrandKitView.vue";
 import AIToolsView from "./assets/AIToolsView.vue";
 import AIBrollView from "./assets/AIBrollView.vue";
@@ -445,7 +446,8 @@ const sortOrder = ref<"asc" | "desc">("asc");
 		</div>
 
 		<!-- Image-mode-only views -->
-		<TemplatesView v-else-if="activeTab === 'templates'" />
+		<TemplatesView v-else-if="activeTab === 'templates' && isImageMode" />
+		<ClipTemplatesView v-else-if="activeTab === 'templates'" />
 		<BrandKitView v-else-if="activeTab === 'brandkit'" />
 		<AIToolsView v-else-if="activeTab === 'aitools'" />
 

@@ -139,8 +139,10 @@ async function loadClippsterProjectIntoEditor({
 				editor.media.setAssets({ assets: refreshedAssets });
 			}
 
-			if (resolved && loadedProject) {
-				const currentSettings = loadedProject.settings ?? DEFAULT_PROJECT_SETTINGS;
+			// Read again: the user may have edited settings while the source was looked up.
+			const currentProject = editor.project.getActive();
+			if (resolved && currentProject?.metadata.id === projectId) {
+				const currentSettings = currentProject.settings ?? DEFAULT_PROJECT_SETTINGS;
 				const shouldUpdateSourceSettings =
 					currentSettings.sourceProjectId !== resolved.sourceProjectId ||
 					currentSettings.sourceClipId !== resolved.sourceClipId ||
@@ -161,7 +163,7 @@ async function loadClippsterProjectIntoEditor({
 					});
 					editor.project.setActiveProject({
 						project: {
-							...loadedProject,
+							...currentProject,
 							settings: {
 								...currentSettings,
 								sourceProjectId: resolved.sourceProjectId,

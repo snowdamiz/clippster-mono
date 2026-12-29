@@ -11,6 +11,10 @@ import { EffectNode } from "./nodes/effect-node";
 import { CaptionNode } from "./nodes/caption-node";
 import { BlurBackgroundNode } from "./nodes/blur-background-node";
 import { TransitionNode, getTransitionOutgoingExtraTail } from "./nodes/transition-node";
+import { ClipTemplateNode } from "./nodes/clip-template-node";
+import { getClipTemplate } from "../templates/catalog";
+import { getStageSize } from "../templates/render";
+import type { ClipTemplateState } from "../templates/types";
 import type { TBackground, TCanvasSize } from "../types/project";
 import type { ManualSourceFramingPayload } from "@/types";
 import { DEFAULT_BLUR_INTENSITY } from "../constants/project-constants";
@@ -33,6 +37,8 @@ export type BuildSceneParams = {
 	transitions?: Transition[];
 	/** Main-track full-frame video/image clips use this framing when set. */
 	canvasSourceFraming?: ManualSourceFramingPayload | null;
+	/** Lays the main track out with a quick-edit template. Replaces canvasSourceFraming. */
+	clipTemplate?: ClipTemplateState | null;
 };
 
 type TransitionExtendableNode = BaseNode & {
@@ -105,8 +111,20 @@ function buildContinuousVideoDecodeKeys(
 	return { decodeKeys, coldStartElementIds };
 }
 
+/** Stage for a template: the shape of the first main-track clip. */
+export function getMainStageSize(tracks: TimelineTrack[], mediaAssets: MediaAsset[]) {
+	const first = tracks
+		.find((track) => isMainTrack(track))
+		?.elements.slice()
+		.sort((a, b) => a.startTime - b.startTime)[0];
+	const mediaId = first && "mediaId" in first ? first.mediaId : null;
+	return getStageSize(mediaAssets.find((asset) => asset.id === mediaId));
+}
+
 export function buildScene(params: BuildSceneParams) {
-	const { tracks, mediaAssets, duration, canvasSize, background, transitions, canvasSourceFraming } = params;
+	const { tracks, mediaAssets, duration, canvasSize, background, transitions, clipTemplate } = params;
+	const template = getClipTemplate(clipTemplate?.id);
+	const canvasSourceFraming = template ? null : params.canvasSourceFraming;
 
 	const rootNode = new RootNode({ duration });
 	const mediaMap = new Map(mediaAssets.map((m) => [m.id, m]));
@@ -137,9 +155,12 @@ export function buildScene(params: BuildSceneParams) {
 		}
 	}
 
-	const contentNodes: BaseNode[] = [];
+	let contentNodes: BaseNode[] = [];
+	const mainTrackNodes: BaseNode[] = [];
 
 	for (const track of orderedTracksBottomToTop) {
+		// With a template the main track feeds its video boxes; other tracks stay on top.
+		const trackNodes = template && isMainTrack(track) ? mainTrackNodes : contentNodes;
 		const transitionIncomingIds = new Set<string>();
 		for (const transition of transitions ?? []) {
 			const pair = resolveTransitionMediaPair({ transition, track });
@@ -414,7 +435,7 @@ export function buildScene(params: BuildSceneParams) {
 
 			transitionNode.outgoingNode = plan.outgoingNode;
 			transitionNode.incomingNode = plan.incomingNode;
-			contentNodes.push(transitionNode);
+			trackNodes.push(transitionNode);
 			consumedByTransition.add(plan.pair.outgoing.id);
 			consumedByTransition.add(plan.pair.incoming.id);
 		}
@@ -423,14 +444,14 @@ export function buildScene(params: BuildSceneParams) {
 		for (const element of elements) {
 			if ((element.type === "video" || element.type === "image") && !consumedByTransition.has(element.id)) {
 				const node = elementNodeMap.get(element.id);
-				if (node) contentNodes.push(node);
+				if (node) trackNodes.push(node);
 			}
 		}
 
 		// Add non-video/image elements as before
 		for (const element of elements) {
 			if (element.type === "text") {
-				contentNodes.push(
+				trackNodes.push(
 					new TextNode({
 						...element,
 						canvasCenter: { x: canvasSize.width / 2, y: canvasSize.height / 2 },
@@ -440,7 +461,7 @@ export function buildScene(params: BuildSceneParams) {
 			}
 
 			if (element.type === "sticker") {
-				contentNodes.push(
+				trackNodes.push(
 			new StickerNode({
 					iconName: element.iconName,
 					duration: element.duration,
@@ -463,7 +484,7 @@ export function buildScene(params: BuildSceneParams) {
 
 			if (element.type === "effect") {
 				const effectEl = element as EffectElement;
-				contentNodes.push(
+				trackNodes.push(
 					new EffectNode({
 						effectType: effectEl.effectType,
 						enabled: effectEl.enabled,
@@ -479,7 +500,7 @@ export function buildScene(params: BuildSceneParams) {
 
 			if (element.type === "caption") {
 				const captionEl = element as CaptionElement;
-				contentNodes.push(
+				trackNodes.push(
 					new CaptionNode({
 						...captionEl,
 						canvasCenter: { x: canvasSize.width / 2, y: canvasSize.height / 2 },
@@ -489,7 +510,20 @@ export function buildScene(params: BuildSceneParams) {
 		}
 	}
 
-	if (background.type === "blur") {
+	if (template && clipTemplate) {
+		contentNodes = [
+			new ClipTemplateNode({
+				template,
+				state: clipTemplate,
+				duration,
+				stage: getMainStageSize(tracks, mediaAssets),
+				contentNodes: mainTrackNodes,
+			}),
+			...contentNodes,
+		];
+	}
+
+	if (background.type === "blur" && !template) {
 		rootNode.add(
 			new BlurBackgroundNode({
 				blurIntensity: background.blurIntensity ?? DEFAULT_BLUR_INTENSITY,
