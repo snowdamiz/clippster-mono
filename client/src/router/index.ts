@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { subscriptionStillCoversAccess } from '@/composables/useSubscription';
+import { showGate } from '@/composables/useSubscriptionGate';
 import { featureFlags } from '@/composables/useFeatureFlags';
 import { canAccessAIVideo, canAccessCreatorTools } from '@/utils/aiVideoAccess';
 import { canAccessCampaigns, canAccessImageEditor } from '@/utils/featureAccess';
@@ -144,7 +145,7 @@ const router = createRouter({
       path: '/ai-image',
       name: 'ai-image',
       component: () => import('@/layouts/DashboardLayout.vue'),
-      meta: { requiresAuth: true, requiresCreatorTools: true },
+      meta: { requiresAuth: true, requiresCreatorTools: 'AI Image Creator' },
       children: [
         {
           path: '',
@@ -157,7 +158,7 @@ const router = createRouter({
       path: '/ai-image/session',
       name: 'ai-image-session',
       component: () => import('@/pages/AIImageCreatorSession.vue'),
-      meta: { requiresAuth: true, requiresCreatorTools: true, noLayout: true },
+      meta: { requiresAuth: true, requiresCreatorTools: 'AI Image Creator', noLayout: true },
     },
     {
       path: '/ai-image/thumbnail',
@@ -168,14 +169,14 @@ const router = createRouter({
     {
       path: '/overlay-creator',
       component: () => import('@/layouts/DashboardLayout.vue'),
-      meta: { requiresAuth: true, requiresCreatorTools: true },
+      meta: { requiresAuth: true, requiresCreatorTools: 'Overlay Creator' },
       children: [{ path: '', name: 'overlay-projects', component: () => import('@/overlay/Projects.vue') }],
     },
     {
       path: '/overlay-creator/edit/:id',
       name: 'overlay-editor',
       component: () => import('@/overlay/Editor.vue'),
-      meta: { requiresAuth: true, requiresCreatorTools: true, noLayout: true },
+      meta: { requiresAuth: true, requiresCreatorTools: 'Overlay Creator', noLayout: true },
     },
     {
       path: '/studio/record/session',
@@ -763,13 +764,16 @@ router.beforeEach(async (to, _from, next) => {
     return;
   }
 
-  if (to.meta.requiresCreatorTools && !canAccessCreatorTools(authStore.user)) {
-    next('/projects');
+  const creatorTool = to.meta.requiresCreatorTools;
+  if (typeof creatorTool === 'string' && !canAccessCreatorTools(authStore.user)) {
+    showGate(`Open ${creatorTool}`, 'general', 'creator');
+    next(false);
     return;
   }
 
   if (to.meta.requiresAIVideoAccess && !canAccessAIVideo(authStore.user)) {
-    next('/projects');
+    showGate('Open AI Video Editor', 'editor', 'basic');
+    next(false);
     return;
   }
 
@@ -813,11 +817,7 @@ router.beforeEach(async (to, _from, next) => {
         const routeName = typeof to.name === 'string' ? to.name : String(to.name);
         const context = routeLabels[routeName] || `Access ${routeName}`;
 
-        // Dispatch subscription gate event
-        const event = new CustomEvent('show-subscription-gate', {
-          detail: { context, type: 'general' },
-        });
-        window.dispatchEvent(event);
+        showGate(context, 'general', 'creator');
 
         // Prevent navigation
         next(false);

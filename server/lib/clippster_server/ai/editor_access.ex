@@ -2,6 +2,8 @@ defmodule ClippsterServer.AI.EditorAccess do
   @moduledoc "Subscription access for creation tools. Video credit checks happen at job submission."
   alias ClippsterServer.AppSettings
 
+  def can_access_video_editor?(%{is_admin: true}), do: true
+
   def can_access_video_editor?(%{
         subscription_tier: tier,
         subscription_status: status,
@@ -11,6 +13,8 @@ defmodule ClippsterServer.AI.EditorAccess do
       do: DateTime.compare(ends, DateTime.utc_now()) == :gt
 
   def can_access_video_editor?(_), do: false
+
+  def can_access_creator_tools?(%{is_admin: true}), do: true
 
   def can_access_creator_tools?(%{subscription_tier: tier} = user)
       when tier in ["creator", "pro"],

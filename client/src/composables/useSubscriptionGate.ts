@@ -11,6 +11,14 @@ export type GateActionType =
   | 'expired'
   | 'general';
 
+export type GateTier = 'basic' | 'creator';
+
+export function showGate(context?: string, type?: GateActionType, requiredTier?: GateTier) {
+  window.dispatchEvent(new CustomEvent('show-subscription-gate', {
+    detail: { context, type, requiredTier },
+  }));
+}
+
 export interface GateCheckOptions {
   /** Human-readable description of what the user tried to do */
   context?: string;
@@ -40,16 +48,6 @@ export function useSubscriptionGate() {
     useSubscription();
   const { totalAvailable, fetchBalance } = useCreditBalance();
   const authStore = useAuthStore();
-
-  /**
-   * Shows the subscription gate dialog with optional context
-   */
-  function showGate(context?: string, type?: GateActionType) {
-    const event = new CustomEvent('show-subscription-gate', {
-      detail: { context, type },
-    });
-    window.dispatchEvent(event);
-  }
 
   /**
    * Checks if user has subscription access. If not, shows the gate.

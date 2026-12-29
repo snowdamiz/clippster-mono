@@ -18,7 +18,7 @@
       </div>
 
       <!-- Plans -->
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid gap-2" :class="tiers.length === 3 ? 'grid-cols-3' : 'grid-cols-2'">
         <button
           v-for="tier in tiers"
           :key="tier.id"
@@ -48,7 +48,10 @@
       </div>
 
       <!-- Included -->
-      <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5">
+      <p v-if="requiredTier === 'basic'" class="text-xs text-fg-muted">
+        AI video generation is billed separately.
+      </p>
+      <ul v-else class="grid grid-cols-2 gap-x-4 gap-y-1.5">
         <li v-for="benefit in benefits" :key="benefit" class="flex items-center gap-2 text-xs text-fg-muted">
           <Check class="size-3.5 shrink-0 text-brand" />
           {{ benefit }}
@@ -66,6 +69,7 @@
 
 <script setup lang="ts">
   import { ref, computed, onMounted, onUnmounted } from 'vue';
+  import type { GateTier } from '@/composables/useSubscriptionGate';
   import { useRouter } from 'vue-router';
   import { Lock, Check, Zap, Download, Video, Radio, FolderPlus, AlertCircle } from 'lucide-vue-next';
   import { Badge } from '@/components/ui/badge';
@@ -80,11 +84,17 @@
   const actionType = ref<string | null>(null);
 
   // Subscription tiers for display (1 credit = 1 minute)
-  const tiers = ref([
+  const requiredTier = ref<GateTier>();
+  const plans = [
+    { id: 'basic', name: 'Basic', price_usd: 12.99, monthly_credits: 0 },
     { id: 'starter', name: 'Starter', price_usd: 24.99, monthly_credits: 600 },
     { id: 'creator', name: 'Creator', price_usd: 49.99, monthly_credits: 1800 },
     { id: 'pro', name: 'Pro', price_usd: 199.99, monthly_credits: 9000 },
-  ]);
+  ];
+  const tiers = computed(() => {
+    const minimum = requiredTier.value ?? 'starter';
+    return plans.slice(plans.findIndex((plan) => plan.id === minimum));
+  });
 
   const benefits = ['Mobile app', 'AI clip detection', 'Video editor', 'Credits roll over'];
 
@@ -116,6 +126,9 @@
   });
 
   const headerDescription = computed(() => {
+    if (requiredTier.value) {
+      return `Subscribe to ${tiers.value[0].name} or higher to unlock this feature.`;
+    }
     switch (actionType.value) {
       case 'expired':
         return 'Your subscription has expired. Renew now to continue creating amazing clips.';
@@ -140,7 +153,8 @@
   });
 
   // Open the gate dialog
-  function open(context?: string, type?: string) {
+  function open(context?: string, type?: string, tier?: GateTier) {
+    requiredTier.value = tier;
     actionContext.value = context || null;
     actionType.value = type || null;
     isOpen.value = true;
@@ -160,15 +174,15 @@
   }
 
   // Select a tier and go to billing
-  function selectTier(tier: any) {
+  function selectTier(tier: (typeof plans)[number]) {
     close();
     router.push({ path: '/billing', query: { tier: tier.id } });
   }
 
   // Listen for subscription-gate events from anywhere in the app
   function handleSubscriptionGateEvent(event: CustomEvent) {
-    const { context, type } = event.detail || {};
-    open(context, type);
+    const { context, type, requiredTier } = event.detail || {};
+    open(context, type, requiredTier);
   }
 
   onMounted(() => {

@@ -21,6 +21,12 @@ defmodule ClippsterServer.AI.EditorAccessTest do
     end
 
     refute EditorAccess.can_access_creator_tools?(nil)
-    refute EditorAccess.can_access_video_editor?(%{subscription_tier: "free", is_admin: true})
+    refute EditorAccess.can_access_video_editor?(%{subscription_tier: "free"})
+  end
+
+  test "admins can open all creation tools without a paid plan" do
+    admin = %{subscription_tier: "free", is_admin: true}
+    assert EditorAccess.can_access_video_editor?(admin)
+    assert EditorAccess.can_access_creator_tools?(admin)
   end
 end

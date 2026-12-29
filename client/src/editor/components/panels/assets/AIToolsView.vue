@@ -1,8 +1,6 @@
 <script setup lang="ts">
-  import { computed } from 'vue';
   import { useRouter } from 'vue-router';
   import { Sparkles, ExternalLink, Plus } from 'lucide-vue-next';
-  import { Badge } from '@/components/ui/badge';
   import { Button } from '@/components/ui/button';
   import { IconTile } from '@/components/ui/icon-tile';
   import { SectionHeader } from '@/components/ui/section-header';
@@ -10,14 +8,9 @@
   import { buildTextElement } from '@/editor/lib/timeline/element-utils';
   import { TIMELINE_CONSTANTS } from '@/editor/constants/timeline-constants';
   import { useEditor } from '@/editor/composables/useEditor';
-  import { useAuthStore } from '@/stores/auth';
-  import { canAccessCreatorTools } from '@/utils/aiVideoAccess';
 
   const router = useRouter();
-  const authStore = useAuthStore();
   const { editor } = useEditor();
-
-  const hasImageAccess = computed(() => canAccessCreatorTools(authStore.user));
 
   const quickTexts = ['MAKE IT HAPPEN', 'THE FUTURE IS NOW', 'LEVEL UP', 'BREAKING', 'WATCH THIS'];
 
@@ -34,7 +27,6 @@
   }
 
   function openImageCreator() {
-    if (!hasImageAccess.value) return;
     router.push('/ai-image');
   }
 </script>
@@ -42,19 +34,15 @@
 <template>
   <div class="flex h-full flex-col gap-4 overflow-y-auto p-3">
     <!-- AI Image Creator -->
-    <div
-      class="space-y-3 rounded-lg border border-line-subtle bg-surface-raised p-3"
-      :class="!hasImageAccess && 'opacity-60'"
-    >
+    <div class="space-y-3 rounded-lg border border-line-subtle bg-surface-raised p-3">
       <div class="flex items-center gap-2">
-        <IconTile :icon="Sparkles" :tone="hasImageAccess ? 'ai' : 'neutral'" size="sm" />
+        <IconTile :icon="Sparkles" tone="ai" size="sm" />
         <h3 class="min-w-0 flex-1 truncate text-xs font-semibold text-fg">AI Image Creator</h3>
-        <Badge v-if="!hasImageAccess" variant="neutral">Creator</Badge>
       </div>
       <p class="text-xs leading-relaxed text-fg-muted">
         Create and revise images in a conversation. Included with Creator.
       </p>
-      <Button variant="primary" size="sm" block :disabled="!hasImageAccess" @click="openImageCreator">
+      <Button variant="primary" size="sm" block @click="openImageCreator">
         Open AI Image Creator
         <ExternalLink />
       </Button>

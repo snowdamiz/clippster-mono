@@ -42,3 +42,11 @@ it.each(['basic', 'starter', 'creator', 'pro'])(
     );
   }
 );
+
+it('allows admins to use all creation tools without a subscription', () => {
+  const admin = { is_admin: true };
+  expect(canAccessAIVideo(admin)).toBe(true);
+  expect(canAccessCreatorTools(admin)).toBe(true);
+  expect(canAccessAIVideo({ subscription: { tier: 'free' } })).toBe(false);
+  expect(canAccessCreatorTools({ subscription: { tier: 'free' } })).toBe(false);
+});

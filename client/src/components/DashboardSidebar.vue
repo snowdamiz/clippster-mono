@@ -169,7 +169,6 @@
     DropdownMenuTrigger,
   } from '@/components/ui/dropdown-menu';
   import api from '@/services/api';
-  import { canAccessAIVideo, canAccessCreatorTools } from '@/utils/aiVideoAccess';
   import { canAccessCampaigns, canAccessImageEditor } from '@/utils/featureAccess';
   import { useTourFlags } from '@/composables/useAppTour';
   import { Avatar } from '@/components/ui/avatar';
@@ -467,18 +466,6 @@
         return true;
       })
       .map((item) => {
-        if (item.path === '/ai-video') {
-          const hasAccess = canAccessAIVideo(authStore.user);
-          return {
-            ...item,
-            disabled: !hasAccess,
-            badge: hasAccess ? item.badge : 'Paid plan',
-          };
-        }
-        if (item.path === '/overlay-creator' || item.path === '/ai-image') {
-          const allowed = canAccessCreatorTools(authStore.user);
-          return { ...item, disabled: !allowed, badge: allowed ? item.badge : 'Creator' };
-        }
         if (item.path === '/design-studio') {
           const hasAccess = canAccessImageEditor(authStore.user);
           return {
