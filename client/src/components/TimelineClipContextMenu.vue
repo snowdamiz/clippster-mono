@@ -6,13 +6,13 @@
 
     <TimelineMenuItem :icon="Play" label="Play clip" @click="handlePlayClip" />
     <TimelineMenuItem v-if="allowEditor !== false" :icon="Pencil" label="Edit clip" @click="handleEditClip" />
-    <TimelineMenuItem v-if="allowEditor !== false" :icon="LayoutTemplate" label="Quick edit" @click="handleQuickEditClip" />
+    <TimelineMenuItem v-if="allowEditor !== false" :icon="WandSparkles" label="Quick Edits" @click="handleQuickEditClip" />
   </TimelineFloatingMenu>
 </template>
 
 <script setup lang="ts">
   import { computed } from 'vue';
-  import { LayoutTemplate, Play, Pencil } from 'lucide-vue-next';
+  import { WandSparkles, Play, Pencil } from 'lucide-vue-next';
   import type { ClipContextMenuInfo } from '../types';
   import TimelineFloatingMenu from './TimelineFloatingMenu.vue';
   import TimelineMenuItem from './TimelineMenuItem.vue';

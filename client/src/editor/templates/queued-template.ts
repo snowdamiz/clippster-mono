@@ -1,5 +1,5 @@
 /**
- * Template picked with Quick edit, waiting for the editor to open it. Not a URL
+ * Template picked in Quick Edits, waiting for the editor to open it. Not a URL
  * parameter: the layout remounts the editor whenever the address changes, and a reload
  * would apply the template again over later edits.
  */

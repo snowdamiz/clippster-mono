@@ -584,12 +584,7 @@
         @create-new="onCreateNewProject"
       />
 
-      <TemplatePickerDialog
-        :open="isTemplatePickerOpen"
-        :clip-title="templatePickerClip"
-        @choose="chooseTemplate"
-        @cancel="chooseTemplate(null)"
-      />
+      <QuickEditDialog :clip="quickEditClip" @choose="chooseQuickEdit" />
 
       <!-- Auth Modal -->
       <AuthModal v-model="showAuthModal" />
@@ -728,8 +723,8 @@
   import QuickPublishWizard from '@/components/QuickPublishWizard.vue';
   import { useRouter } from 'vue-router';
   import ExistingProjectDialog from '@/components/clip-editor/ExistingProjectDialog.vue';
-  import TemplatePickerDialog from '@/components/clip-editor/TemplatePickerDialog.vue';
-  import { useTemplatePicker } from '@/composables/useTemplatePicker';
+  import QuickEditDialog from '@/components/clip-editor/QuickEditDialog.vue';
+  import { useQuickEdit } from '@/composables/useQuickEdit';
   import { queueTemplate } from '@/editor/templates/queued-template';
   import AuthModal from '@/components/AuthModal.vue';
   import ConfirmationModal from '@/components/ConfirmationModal.vue';
@@ -1452,7 +1447,7 @@
   const folderDownloadDropdownId = ref<string | null>(null);
   const folderPrompts = ref<Prompt[]>([]);
 
-  const { isTemplatePickerOpen, templatePickerClip, pickTemplate, chooseTemplate } = useTemplatePicker();
+  const { quickEditClip, chooseQuickEdit, startQuickEdit } = useQuickEdit();
   const showExistingProjectDialog = ref(false);
   const existingProjectForClip = ref<VideoEditorProject | null>(null);
   const pendingClipToEdit = ref<{
@@ -2894,12 +2889,10 @@
   const getClipTitle = (clip: ClipWithVersion) =>
     clip.current_version?.name || clip.current_version_name || clip.name || 'Untitled Clip';
 
-  // Pick a template first, then open the clip in the video editor with it applied
   async function onClipsTabQuickEditClip(clipId: string) {
     const clip = folderClips.value.find((c) => c.id === clipId);
     if (!clip) return;
-    const template = await pickTemplate(getClipTitle(clip));
-    if (template) await onClipsTabEditClip(clipId, template);
+    await startQuickEdit({ id: clipId, title: getClipTitle(clip) }, (template) => onClipsTabEditClip(clipId, template));
   }
 
   async function onClipsTabEditClip(clipId: string, template?: string) {

@@ -29,16 +29,18 @@
                 class="workspace-dialog__player-column"
                 :class="{ 'workspace-dialog__player-column--fullscreen': isFullscreen }"
               >
-                <div v-if="selectedCreatorSkillEdit" class="border-b border-line-subtle px-3 py-2 text-xs text-fg-muted">
+                <div v-if="quickEditBarClipId" class="border-b border-line-subtle px-3 py-2 text-xs text-fg-muted">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-medium text-fg">Clip version</span>
+                    <span class="font-medium text-fg">Quick Edits</span>
                     <div class="inline-flex rounded-md border border-line-subtle bg-surface p-0.5">
-                      <button type="button" class="rounded px-2.5 py-1" :class="selectedCreatorSkillEdit.selectedVersion === 'raw' ? 'bg-brand-soft text-brand' : 'text-fg-muted'" @click="onSelectCreatorSkillVersion('raw')">Raw clip</button>
-                      <button type="button" class="rounded px-2.5 py-1 disabled:opacity-40" :class="selectedCreatorSkillEdit.selectedVersion === 'edited' ? 'bg-brand-soft text-brand' : 'text-fg-muted'" :disabled="!selectedCreatorSkillEdit.edited?.path" @click="onSelectCreatorSkillVersion('edited')">AI edit</button>
+                      <button type="button" class="rounded px-2.5 py-1" :class="selectedCreatorSkillEdit?.selectedVersion !== 'edited' ? 'bg-brand-soft text-brand' : 'text-fg-muted'" @click="onSelectCreatorSkillVersion('raw')">Raw clip</button>
+                      <button type="button" class="rounded px-2.5 py-1 disabled:opacity-40" :class="selectedCreatorSkillEdit?.selectedVersion === 'edited' ? 'bg-brand-soft text-brand' : 'text-fg-muted'" :disabled="!selectedCreatorSkillEdit?.edited?.path" :title="selectedCreatorSkillEdit ? undefined : 'This clip was detected without an AI edit'" @click="onSelectCreatorSkillVersion('edited')">AI edit</button>
+                      <button type="button" class="rounded px-2.5 py-1 text-fg-muted hover:text-fg disabled:opacity-40" :disabled="isCreatingProject" @click="onQuickEditClip(quickEditBarClipId)">Templates</button>
                     </div>
-                    <span v-if="!selectedCreatorSkillEdit.edited?.path" class="text-fg-subtle">{{ selectedCreatorSkillEdit.status === 'failed' ? 'AI edit unavailable' : selectedCreatorSkillEdit.status === 'needs_review' ? 'AI edit ready for review' : `AI edit ${selectedCreatorSkillEdit.status.replace('_', ' ')}` }}</span>
-                    <button type="button" class="ml-auto rounded-md border border-line-subtle px-2.5 py-1 text-fg hover:bg-surface-hover" :disabled="isCreatingProject" @click="onEditClip(selectedCreatorSkillEdit.clipId)">Open selected clip in editor</button>
+                    <span v-if="selectedCreatorSkillEdit && !selectedCreatorSkillEdit.edited?.path" class="text-fg-subtle">{{ selectedCreatorSkillEdit.status === 'failed' ? 'AI edit unavailable' : selectedCreatorSkillEdit.status === 'needs_review' ? 'AI edit ready for review' : `AI edit ${selectedCreatorSkillEdit.status.replace('_', ' ')}` }}</span>
+                    <button type="button" class="ml-auto rounded-md border border-line-subtle px-2.5 py-1 text-fg hover:bg-surface-hover" :disabled="isCreatingProject" @click="onEditClip(quickEditBarClipId)">Edit clip</button>
                   </div>
+                  <template v-if="selectedCreatorSkillEdit">
                   <div v-if="selectedCreatorSkillEdit.status === 'failed'" role="alert" class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded bg-red-500/10 px-2 py-1.5 text-red-400">
                     <span>{{ selectedCreatorSkillEdit.reviewItems[0] || 'The AI edit failed. Your raw clip is still available.' }}</span>
                     <button type="button" class="rounded border border-red-400/40 px-2 py-1 font-medium hover:bg-red-500/10" @click="onRetryCreatorSkillEdit">Retry AI edit</button>
@@ -113,6 +115,7 @@
                     </div>
                   </details>
                   </details>
+                  </template>
                 </div>
                 <WorkspacePreviewControls
                   v-if="vodPresetConfig"
@@ -388,13 +391,7 @@
     @cancel="onExistingProjectCancel"
   />
 
-  <!-- Quick edit template picker -->
-  <TemplatePickerDialog
-    :open="isTemplatePickerOpen"
-    :clip-title="templatePickerClip"
-    @choose="chooseTemplate"
-    @cancel="chooseTemplate(null)"
-  />
+  <QuickEditDialog :clip="quickEditClip" @choose="chooseQuickEdit" />
 
   <!-- Quick Publish Wizard -->
   <QuickPublishWizard
@@ -486,8 +483,8 @@
   import { useTranscriptionOnly } from '@/composables/useTranscriptionOnly';
   import { useRouter } from 'vue-router';
   import ExistingProjectDialog from './clip-editor/ExistingProjectDialog.vue';
-  import TemplatePickerDialog from './clip-editor/TemplatePickerDialog.vue';
-  import { useTemplatePicker } from '@/composables/useTemplatePicker';
+  import QuickEditDialog from './clip-editor/QuickEditDialog.vue';
+  import { useQuickEdit } from '@/composables/useQuickEdit';
   import { queueTemplate } from '@/editor/templates/queued-template';
   import QuickPublishWizard from './QuickPublishWizard.vue';
   import SimplifiedPublishDialog from './SimplifiedPublishDialog.vue';
@@ -598,7 +595,7 @@
   const isCreatingProject = ref(false);
 
   // Existing project dialog state (shown when clip has been edited before)
-  const { isTemplatePickerOpen, templatePickerClip, pickTemplate, chooseTemplate } = useTemplatePicker();
+  const { quickEditClip, chooseQuickEdit, startQuickEdit } = useQuickEdit();
   const showExistingProjectDialog = ref(false);
   const existingProjectForClip = ref<VideoEditorProject | null>(null);
   const isFullProjectEditorOpen = ref(false);
@@ -635,9 +632,23 @@
   // Selected clip for subtitle editing (separate from playback)
   const selectedClipId = ref<string | null>(null);
   const selectedCreatorSkillEdit = ref<CreatorSkillClipEdit | null>(null);
+  /** The clip the Quick Edits bar acts on. */
+  const quickEditBarClipId = computed(() => {
+    const clipId = selectedClipId.value;
+    return clipId && timelineClips.value.some((clip) => clip.id === clipId) ? clipId : null;
+  });
 
   watch([() => props.modelValue, selectedClipId], ([open, clipId], _previous, onCleanup) => {
     if (!open || !clipId) return;
+    if (selectedCreatorSkillEdit.value?.clipId !== clipId) {
+      // Never leave another clip's AI edit on screen while this one's loads
+      selectedCreatorSkillEdit.value = null;
+      getCreatorSkillEdit(clipId)
+        .then((edit) => {
+          if (selectedClipId.value === clipId) selectedCreatorSkillEdit.value = edit;
+        })
+        .catch((error) => console.warn('[ProjectWorkspaceDialog] Could not load the AI edit:', error));
+    }
     const timer = window.setInterval(async () => {
       const current = selectedCreatorSkillEdit.value;
       if (current?.clipId !== clipId || ['queued', 'researching', 'editing', 'rendering'].includes(current.status)) {
@@ -660,7 +671,7 @@
 
   async function onSelectCreatorSkillVersion(version: CreatorSkillClipEdit['selectedVersion']) {
     const clipId = selectedClipId.value;
-    if (!clipId) return;
+    if (!clipId || !selectedCreatorSkillEdit.value) return;
     await selectCreatorSkillVersion(clipId, version);
     selectedCreatorSkillEdit.value = await getCreatorSkillEdit(clipId);
     const clip = timelineClips.value.find((item) => item.id === clipId);
@@ -5085,11 +5096,9 @@
     }
   }
 
-  // Pick a template first, then open the clip in the video editor with it applied
   async function onQuickEditClip(clipId: string) {
-    const clip = timelineClips.value.find((c: any) => c.id === clipId);
-    const template = await pickTemplate(clip?.title || 'Untitled Clip');
-    if (template) await onEditClip(clipId, template);
+    const title = getTimelineClipById(clipId)?.title || 'Untitled Clip';
+    await startQuickEdit({ id: clipId, title }, (template) => onEditClip(clipId, template));
   }
 
   // Open the clip in the video editor
@@ -5211,7 +5220,7 @@
 
       console.log('[ProjectWorkspaceDialog] Navigating to editor with projectId:', result.projectId);
 
-      // Navigate to the new OpenCut editor, which applies a Quick edit template once loaded
+      // Navigate to the new OpenCut editor, which applies a Quick Edits template once loaded
       // Don't close the dialog - the route change will handle cleanup
       if (template) queueTemplate(result.projectId, template);
       router.push({ path: '/editor', query: { projectId: result.projectId } });

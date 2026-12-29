@@ -242,8 +242,8 @@
                             Edit clip
                           </DropdownMenuItem>
                           <DropdownMenuItem v-if="allowEditor !== false" @select="onQuickEditClip(clip.id)">
-                            <LayoutTemplate />
-                            Quick edit
+                            <WandSparkles />
+                            Quick Edits
                           </DropdownMenuItem>
                           <DropdownMenuItem v-if="props.showAdjustClipButton" @select="onAdjustClip(clip.id)">
                             <Settings2 />
@@ -439,7 +439,7 @@
     Plus,
     Settings2,
     LayoutDashboard,
-    LayoutTemplate,
+    WandSparkles,
     Rocket,
   } from 'lucide-vue-next';
   import { Badge } from '@/components/ui/badge';
@@ -479,7 +479,7 @@
       Plus,
       Settings2,
       LayoutDashboard,
-      LayoutTemplate,
+      WandSparkles,
       Rocket,
       Badge,
       DropdownMenu,
@@ -520,7 +520,7 @@
         Plus: markRaw(Plus),
         Settings2: markRaw(Settings2),
         LayoutDashboard: markRaw(LayoutDashboard),
-        LayoutTemplate: markRaw(LayoutTemplate),
+        WandSparkles: markRaw(WandSparkles),
         Rocket: markRaw(Rocket),
         Badge: markRaw(Badge),
         DropdownMenu: markRaw(DropdownMenu),
