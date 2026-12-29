@@ -1,0 +1,24 @@
+<!doctype html>
+<html data-composition-variables='[]'>
+<head><meta charset="UTF-8" /></head>
+<body><template>
+<style>
+#root{position:absolute;inset:0;overflow:hidden}
+#stripe-wipe-g{position:absolute;left:0;top:-40px;width:1920px;height:1160px;transform:skewX(-14deg)}
+.stripe-wipe-b{position:absolute;top:0;height:100%;left:-1300px}
+</style>
+<div id="root" data-composition-id="stripe-wipe" data-width="1920" data-height="1080">
+<div id="stripe-wipe-g"></div></div>
+<script>
+{
+const g=document.getElementById("stripe-wipe-g"),tl=gsap.timeline({paused:true});
+const A="var(--kit-accent)",W="var(--kit-text)",K="var(--kit-bg)";
+const chk="repeating-conic-gradient("+W+" 0 25%,"+K+" 0 50%) 0 0/58px 58px";
+// [offset, width, fill, delay], right-most leads
+[[1010,12,W,0],[770,170,A,.01],[640,64,W,.025],[380,190,K,.04],[250,87,chk,.055],[190,14,A,.065],[60,26,W,.08]].forEach(b=>{
+const e=document.createElement("div");e.className="stripe-wipe-b";e.style.marginLeft=b[0]+"px";e.style.width=b[1]+"px";e.style.background=b[2];g.appendChild(e);
+tl.fromTo(e,{x:0},{x:3500,duration:.7,ease:"sine.inOut"},b[3]);
+});
+window.__timelines["stripe-wipe"]=tl;
+}
+</script></template></body></html>

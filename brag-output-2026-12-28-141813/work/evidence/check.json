@@ -1,0 +1,1087 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "info",
+        "message": "This HTML file has 8 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/claude/work/out/composition/compositions/obs.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      }
+    ],
+    "filesScanned": 8
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 12,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 2.222,
+        "selector": "#hook-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 716,
+          "top": 130,
+          "right": 2175.2,
+          "bottom": 950.8,
+          "width": 1459.2,
+          "height": 820.8
+        },
+        "containerSelector": "#hook > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 255.2
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/hook.html",
+        "bbox": {
+          "x": 716,
+          "y": 130,
+          "width": 1459.2,
+          "height": 820.8
+        },
+        "firstSeen": 2.222,
+        "lastSeen": 2.222,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.222
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 2.222,
+        "selector": "#hook-frame",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 716,
+          "top": 130,
+          "right": 2175.2,
+          "bottom": 950.8,
+          "width": 1459.2,
+          "height": 820.8
+        },
+        "containerSelector": "#main",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 255.2
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/hook.html",
+        "bbox": {
+          "x": 716,
+          "y": 130,
+          "width": 1459.2,
+          "height": 820.8
+        },
+        "firstSeen": 2.222,
+        "lastSeen": 2.222,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.222
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 6.667,
+        "selector": "#pick-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -76.8,
+          "top": -36,
+          "right": 1996.8,
+          "bottom": 1130.4,
+          "width": 2073.6,
+          "height": 1166.4
+        },
+        "containerSelector": "#pick > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 76.8,
+          "right": 76.8,
+          "top": 36,
+          "bottom": 50.4
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/pick.html",
+        "bbox": {
+          "x": -76.8,
+          "y": -36,
+          "width": 2073.6,
+          "height": 1166.4
+        },
+        "firstSeen": 6.667,
+        "lastSeen": 6.667,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.667
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 11.111,
+        "selector": "#make-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -527.22,
+          "top": -228.19,
+          "right": 2084.18,
+          "bottom": 1240.72,
+          "width": 2611.39,
+          "height": 1468.91
+        },
+        "containerSelector": "#make > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 527.22,
+          "right": 164.18,
+          "top": 228.19,
+          "bottom": 160.72
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/make.html",
+        "bbox": {
+          "x": -527.22,
+          "y": -228.19,
+          "width": 2611.39,
+          "height": 1468.91
+        },
+        "firstSeen": 11.111,
+        "lastSeen": 11.111,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          11.111
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 15.556,
+        "selector": "#ai-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 0,
+          "top": -810,
+          "right": 3360,
+          "bottom": 1080,
+          "width": 3360,
+          "height": 1890
+        },
+        "containerSelector": "#ai > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 1440,
+          "top": 810
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/ai.html",
+        "bbox": {
+          "x": 0,
+          "y": -810,
+          "width": 3360,
+          "height": 1890
+        },
+        "firstSeen": 15.556,
+        "lastSeen": 15.556,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          15.556
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 20,
+        "selector": "#rec-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -16.38,
+          "top": -103.62,
+          "right": 2478.66,
+          "bottom": 1299.84,
+          "width": 2495.04,
+          "height": 1403.46
+        },
+        "containerSelector": "#record > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 16.38,
+          "right": 558.66,
+          "top": 103.62,
+          "bottom": 219.84
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/record.html",
+        "bbox": {
+          "x": -16.38,
+          "y": -103.62,
+          "width": 2495.04,
+          "height": 1403.46
+        },
+        "firstSeen": 20,
+        "lastSeen": 24.444,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          20,
+          24.444
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 33.333,
+        "selector": "#exp-a > span:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 104,
+          "top": 897,
+          "right": 346.67,
+          "bottom": 996,
+          "width": 242.67,
+          "height": 99
+        },
+        "containerSelector": "#obs-pq5",
+        "text": "Export",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 26.94,
+          "end": 35.3
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/obs.html",
+        "bbox": {
+          "x": 104,
+          "y": 897,
+          "width": 242.67,
+          "height": 99
+        },
+        "firstSeen": 33.333,
+        "lastSeen": 33.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          33.333
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 33.333,
+        "selector": "#exp-a > span:nth-of-type(2)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 366.34,
+          "top": 897,
+          "right": 485.3,
+          "bottom": 996,
+          "width": 118.96,
+          "height": 99
+        },
+        "containerSelector": "#obs-pq5",
+        "text": "the",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 26.94,
+          "end": 35.3
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/obs.html",
+        "bbox": {
+          "x": 366.34,
+          "y": 897,
+          "width": 118.96,
+          "height": 99
+        },
+        "firstSeen": 33.333,
+        "lastSeen": 33.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          33.333
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 33.333,
+        "selector": "#exp-a > span:nth-of-type(3)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 504.97,
+          "top": 897,
+          "right": 729.13,
+          "bottom": 996,
+          "width": 224.16,
+          "height": 99
+        },
+        "containerSelector": "#obs-pq5",
+        "text": "whole",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 26.94,
+          "end": 35.3
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/obs.html",
+        "bbox": {
+          "x": 504.97,
+          "y": 897,
+          "width": 224.16,
+          "height": 99
+        },
+        "firstSeen": 33.333,
+        "lastSeen": 33.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          33.333
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 33.333,
+        "selector": "#exp-a > span:nth-of-type(4)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 748.8,
+          "top": 897,
+          "right": 930.5,
+          "bottom": 996,
+          "width": 181.7,
+          "height": 99
+        },
+        "containerSelector": "#obs-pq5",
+        "text": "pack",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 26.94,
+          "end": 35.3
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/obs.html",
+        "bbox": {
+          "x": 748.8,
+          "y": 897,
+          "width": 181.7,
+          "height": 99
+        },
+        "firstSeen": 33.333,
+        "lastSeen": 33.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          33.333
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 33.333,
+        "selector": "#exp-note",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 108,
+          "top": 992,
+          "right": 440.5,
+          "bottom": 1031,
+          "width": 332.5,
+          "height": 39
+        },
+        "containerSelector": "#obs-pq5",
+        "text": "Export time shortened",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 1,
+        "lifetime": {
+          "start": 26.94,
+          "end": 35.3
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/obs.html",
+        "bbox": {
+          "x": 108,
+          "y": 992,
+          "width": 332.5,
+          "height": 39
+        },
+        "firstSeen": 33.333,
+        "lastSeen": 33.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          33.333
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 33.333,
+        "selector": "#obs-cam",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 0,
+          "top": 0,
+          "right": 2342.4,
+          "bottom": 1317.6,
+          "width": 2342.4,
+          "height": 1317.6
+        },
+        "containerSelector": "#obs-obs",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 422.4,
+          "bottom": 237.6
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/obs.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 2342.4,
+          "height": 1317.6
+        },
+        "firstSeen": 33.333,
+        "lastSeen": 33.333,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          33.333
+        ]
+      }
+    ],
+    "duration": 40,
+    "samples": [
+      2.222,
+      6.667,
+      11.111,
+      15.556,
+      20,
+      24.444,
+      28.889,
+      33.333,
+      37.778,
+      39.967
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 12,
+    "truncated": false,
+    "faceCheck": {
+      "ran": false,
+      "reason": "could not download opencv.js (fetch failed)"
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      2.222,
+      11.111,
+      20,
+      28.889,
+      37.778
+    ],
+    "checked": 29,
+    "passed": 29
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 5,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"9 WebMs + 9 PNGs\" (4 words) is on screen 1.16 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes, or, if it is a caption timed to speech, put data-track-kind=\"captions\" on its clip or host so this check skips it; see references/motion.md.",
+        "text": "9 WebMs + 9 PNGs",
+        "selector": "#zip-count",
+        "dataAttributes": {},
+        "sourceFile": "compositions/obs.html",
+        "bbox": {
+          "x": 470.16,
+          "y": 157,
+          "width": 412.50000000000006,
+          "height": 56
+        },
+        "time": 30.039,
+        "words": 4,
+        "seconds": 1.164,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 29.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 29.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 30,
+            "opacity": 0.36,
+            "heightPx": 56
+          },
+          {
+            "time": 30.125,
+            "opacity": 0.91,
+            "heightPx": 56
+          },
+          {
+            "time": 30.25,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 30.375,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 30.5,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 30.75,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 30.875,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 31,
+            "opacity": 1,
+            "heightPx": 56
+          },
+          {
+            "time": 31.125,
+            "opacity": 0.94,
+            "heightPx": 56
+          },
+          {
+            "time": 31.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.5,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"05-Split view.webm\" (4 words) is on screen 1.03 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes, or, if it is a caption timed to speech, put data-track-kind=\"captions\" on its clip or host so this check skips it; see references/motion.md.",
+        "text": "05-Split view.webm",
+        "selector": "#f1 > p:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/obs.html",
+        "bbox": {
+          "x": 104,
+          "y": 766,
+          "width": 312.06,
+          "height": 41
+        },
+        "time": 30.172,
+        "words": 4,
+        "seconds": 1.031,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 29.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 30,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 30.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 30.25,
+            "opacity": 0.99,
+            "heightPx": 41
+          },
+          {
+            "time": 30.375,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 30.5,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 30.625,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 30.75,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 30.875,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 31,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 31.125,
+            "opacity": 0.94,
+            "heightPx": 41
+          },
+          {
+            "time": 31.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.5,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"05-Split view.png\" (4 words) is on screen 1.00 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes, or, if it is a caption timed to speech, put data-track-kind=\"captions\" on its clip or host so this check skips it; see references/motion.md.",
+        "text": "05-Split view.png",
+        "selector": "#f2 > p:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/obs.html",
+        "bbox": {
+          "x": 686,
+          "y": 766,
+          "width": 276.29999999999995,
+          "height": 41
+        },
+        "time": 30.203,
+        "words": 4,
+        "seconds": 1,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 29.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 30,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 30.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 30.25,
+            "opacity": 0.8,
+            "heightPx": 41
+          },
+          {
+            "time": 30.375,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 30.5,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 30.625,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 30.75,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 30.875,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 31,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 31.125,
+            "opacity": 0.94,
+            "heightPx": 41
+          },
+          {
+            "time": 31.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.5,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"OBS Scene Collection.json\" (4 words) is on screen 0.96 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes, or, if it is a caption timed to speech, put data-track-kind=\"captions\" on its clip or host so this check skips it; see references/motion.md.",
+        "text": "OBS Scene Collection.json",
+        "selector": "#f3 > p:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/obs.html",
+        "bbox": {
+          "x": 1268,
+          "y": 766,
+          "width": 419.23,
+          "height": 41
+        },
+        "time": 30.273,
+        "words": 4,
+        "seconds": 0.961,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 30,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 30.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 30.25,
+            "opacity": 0.4,
+            "heightPx": 41
+          },
+          {
+            "time": 30.375,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 30.5,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 30.625,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 30.75,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 30.875,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 31,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 31.125,
+            "opacity": 0.94,
+            "heightPx": 48
+          },
+          {
+            "time": 31.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 31.5,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Camera and chat: your own sources\" (6 words) is on screen 1.06 s (±0.01 s), under its 1.72 s floor: hold it about 0.5 s + 0.3 s a word (2.30 s here) before it leaves or changes, or, if it is a caption timed to speech, put data-track-kind=\"captions\" on its clip or host so this check skips it; see references/motion.md.",
+        "text": "Camera and chat: your own sources",
+        "selector": "#obs-note",
+        "dataAttributes": {},
+        "sourceFile": "compositions/obs.html",
+        "bbox": {
+          "x": 108,
+          "y": 996,
+          "width": 540.47,
+          "height": 39
+        },
+        "time": 33.641,
+        "words": 6,
+        "seconds": 1.063,
+        "floorSeconds": 1.725,
+        "measured": [
+          {
+            "time": 33.375,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 33.5,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 33.625,
+            "opacity": 0.46,
+            "heightPx": 39
+          },
+          {
+            "time": 33.75,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 33.875,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 34,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 34.125,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 34.25,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 34.375,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 34.5,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 34.625,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 34.75,
+            "opacity": 0.14,
+            "heightPx": 39
+          },
+          {
+            "time": 34.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 35,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 320
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "9f73434e-27f4-4ca0-9a22-c1897fee9f9e",
+    "revision": "af1d1074-cb8a-48f4-9823-2973d612cc63",
+    "report": "/home/claude/work/out/composition/.hyperframes/artifacts/checks/9f73434e-27f4-4ca0-9a22-c1897fee9f9e.json",
+    "attribution": "recorded-revision"
+  },
+  "_meta": {
+    "version": "0.10.80",
+    "latestVersion": "0.10.80",
+    "updateAvailable": false,
+    "checkedAt": "2026-12-28T22:22:21.960Z"
+  }
+}

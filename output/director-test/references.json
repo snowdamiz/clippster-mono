@@ -1,0 +1,278 @@
+[
+  {
+    "file": "brag-output-2026-12-28-141813/brag.mp4",
+    "score": 85,
+    "format": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "duration": 40
+    },
+    "pacing": {
+      "cuts": 22,
+      "cutTimes": [
+        3.067,
+        4.233,
+        5.933,
+        6.233,
+        7.133,
+        7.733,
+        8,
+        10.3,
+        11.133,
+        11.933,
+        12.2,
+        13,
+        14.6,
+        15.967,
+        19,
+        26.933,
+        27.4,
+        28.4,
+        30,
+        31.167,
+        31.767,
+        32.733
+      ],
+      "medianShot": 1,
+      "longestShot": 7.93,
+      "shortestShot": 0.27
+    },
+    "frames": {
+      "moving": 0.63,
+      "meanLuma": 37,
+      "contrast": 35
+    },
+    "audio": {
+      "lufs": -15.4,
+      "range": 2.8,
+      "truePeak": -1
+    },
+    "beatSync": {
+      "bpm": 120.2,
+      "confidence": "low",
+      "onBeat": 0.27,
+      "medianOffsetMs": 117
+    },
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "static",
+        "message": "Nothing moves 36.6–40 s."
+      },
+      {
+        "severity": "warning",
+        "code": "flicker-shots",
+        "message": "3 shots shorter than 0.4 s."
+      },
+      {
+        "severity": "warning",
+        "code": "off-beat",
+        "message": "Only 27% of cuts land on the beat."
+      }
+    ]
+  },
+  {
+    "file": "brag-output-2026-12-28-170040/brag.mp4",
+    "score": 90,
+    "format": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "duration": 42
+    },
+    "pacing": {
+      "cuts": 16,
+      "cutTimes": [
+        0.933,
+        3.067,
+        3.933,
+        5.367,
+        7.067,
+        17.233,
+        18.5,
+        20.367,
+        20.733,
+        29,
+        32.067,
+        33.067,
+        34.4,
+        36.067,
+        37.367,
+        39.1
+      ],
+      "medianShot": 1.67,
+      "longestShot": 10.17,
+      "shortestShot": 0.37
+    },
+    "frames": {
+      "moving": 0.54,
+      "meanLuma": 29,
+      "contrast": 36
+    },
+    "audio": {
+      "lufs": -16.2,
+      "range": 2.4,
+      "truePeak": -1.2
+    },
+    "beatSync": {
+      "bpm": 119.5,
+      "confidence": "low",
+      "onBeat": 0.44,
+      "medianOffsetMs": 100
+    },
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "flicker-shots",
+        "message": "1 shot shorter than 0.4 s."
+      },
+      {
+        "severity": "warning",
+        "code": "off-beat",
+        "message": "Only 44% of cuts land on the beat."
+      }
+    ]
+  },
+  {
+    "file": "brag-output-2026-12-07-image-editor-film/brag.mp4",
+    "score": 100,
+    "format": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "duration": 25
+    },
+    "pacing": {
+      "cuts": 7,
+      "cutTimes": [
+        3.167,
+        5.5,
+        7,
+        10,
+        13,
+        19.5,
+        22
+      ],
+      "medianShot": 3,
+      "longestShot": 6.5,
+      "shortestShot": 1.5
+    },
+    "frames": {
+      "moving": 0.38,
+      "meanLuma": 25,
+      "contrast": 36
+    },
+    "audio": {
+      "lufs": -13.9,
+      "range": 1,
+      "truePeak": -1.1
+    },
+    "beatSync": {
+      "bpm": 120,
+      "confidence": "high",
+      "onBeat": 0.86,
+      "medianOffsetMs": 5
+    },
+    "findings": []
+  },
+  {
+    "file": "brag-output-2026-12-07-transcript-cut/brag.mp4",
+    "score": 85,
+    "format": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "duration": 25
+    },
+    "pacing": {
+      "cuts": 0,
+      "cutTimes": [],
+      "medianShot": 25,
+      "longestShot": 25,
+      "shortestShot": 25
+    },
+    "frames": {
+      "moving": 0.18,
+      "meanLuma": 26,
+      "contrast": 23
+    },
+    "audio": {
+      "lufs": -21.2,
+      "range": 12.4,
+      "truePeak": -1
+    },
+    "beatSync": null,
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "static",
+        "message": "Nothing moves 2.53–5.27 s."
+      },
+      {
+        "severity": "warning",
+        "code": "static",
+        "message": "Nothing moves 15.2–18.3 s."
+      },
+      {
+        "severity": "warning",
+        "code": "loudness",
+        "message": "Integrated loudness -21.2 LUFS (aim for −16 to −12)."
+      }
+    ]
+  },
+  {
+    "file": "brag-output-2026-12-07-liveclip-film/clippster-live-to-scheduled.mp4",
+    "score": 95,
+    "format": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "duration": 35
+    },
+    "pacing": {
+      "cuts": 13,
+      "cutTimes": [
+        4.133,
+        6.767,
+        11.067,
+        14.033,
+        15.633,
+        16.267,
+        19.933,
+        21,
+        21.633,
+        24.1,
+        25.867,
+        29.767,
+        30.733
+      ],
+      "medianShot": 2.55,
+      "longestShot": 4.3,
+      "shortestShot": 0.63
+    },
+    "frames": {
+      "moving": 0.36,
+      "meanLuma": 18,
+      "contrast": 15
+    },
+    "audio": {
+      "lufs": -14.5,
+      "range": 1.9,
+      "truePeak": -1
+    },
+    "beatSync": {
+      "bpm": 120,
+      "confidence": "high",
+      "onBeat": 0.23,
+      "medianOffsetMs": 128
+    },
+    "findings": [
+      {
+        "severity": "warning",
+        "code": "off-beat",
+        "message": "Only 23% of cuts land on the beat."
+      }
+    ]
+  }
+]

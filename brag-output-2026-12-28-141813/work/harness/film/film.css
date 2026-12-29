@@ -1,0 +1,20 @@
+/* Metric-compatible stand-ins for the Windows fonts the renderer names. */
+@font-face{font-family:'Segoe UI';src:url(/film-fonts/selawik-latin-400-normal.woff2);font-weight:100 500}
+@font-face{font-family:'Segoe UI';src:url(/film-fonts/selawik-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:'Segoe UI';src:url(/film-fonts/selawik-latin-700-normal.woff2);font-weight:700 900}
+@font-face{font-family:'Georgia';src:url(/film-fonts/gelasio-latin-400-normal.woff2);font-weight:100 500}
+@font-face{font-family:'Georgia';src:url(/film-fonts/gelasio-latin-700-normal.woff2);font-weight:600 900}
+@font-face{font-family:'Consolas';src:url(/film-fonts/inconsolata-latin-400-normal.woff2);font-weight:100 500}
+@font-face{font-family:'Consolas';src:url(/film-fonts/inconsolata-latin-700-normal.woff2);font-weight:600 900}
+html,body,#app{height:100%}
+body{cursor:none}
+#film-cursor{position:fixed;inset:0 auto auto 0;margin:0;padding:0;border:0;background:none;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:2147483647}
+#film-cursor svg{position:absolute;left:-3px;top:-2px;transform-origin:3px 2px;filter:drop-shadow(0 2px 4px #0009)}
+#film-cursor i{position:absolute;width:46px;height:46px;border-radius:50%;border:2px solid #fff;opacity:0}
+/* Native select popups are drawn by the OS and never reach a page capture; Chromium's in-page picker shows the same options. */
+select.film-open,select.film-open::picker(select){appearance:base-select}
+select.film-open::picker-icon{display:none}
+select.film-open::picker(select){background:#12161e;color:#e8ecf3;border:1px solid #2c3442;border-radius:9px;padding:5px;box-shadow:0 18px 44px #000b;font-size:12.5px;margin-top:5px}
+select.film-open option{padding:6px 10px;border-radius:6px;min-height:0} select.film-open option::checkmark{display:none}
+select.film-open option:checked,select.film-open option.film-hover{background:#38bdf826;color:#7dd3fc}
+select.film-open optgroup{color:#8b95a7;font-size:11px}

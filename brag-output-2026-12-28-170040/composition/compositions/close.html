@@ -1,0 +1,49 @@
+<template>
+  <style>@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-400-normal.woff2') format('woff2');font-weight:400}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-500-normal.woff2') format('woff2');font-weight:500}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-600-normal.woff2') format('woff2');font-weight:600}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-700-normal.woff2') format('woff2');font-weight:700}@font-face{font-family:'Film Timer';src:url('assets/fonts/jetbrains-mono-700.woff2') format('woff2');font-weight:700}
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Film Inter',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.wipe{position:absolute;inset:0;overflow:hidden;background:#0a0c10}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0}
+.cam .ui{position:absolute;left:0;top:0;width:1920px;height:1200px}
+.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.cap{position:absolute;margin:0;font-weight:600;font-size:80px;line-height:1.04;letter-spacing:-.036em}
+.cap span{display:block}
+.sub{position:absolute;margin:0;font-weight:500;font-size:34px;line-height:1.2;color:#c3cad8;letter-spacing:-.01em}
+.pill{position:absolute;padding:12px 22px;border-radius:10px;background:#0a0c10e6;font-weight:600;font-size:32px;line-height:1;color:#fff}
+.demo{position:absolute;right:40px;bottom:22px;padding:9px 16px;border-radius:8px;background:#0a0c10e0;font-weight:500;font-size:28px;line-height:1.1;color:#b7c0cf}
+.am{color:#ffb74d}.cy{color:#6fd3ff}
+.tc{font-family:'Film Timer',monospace;font-weight:700;color:#ffb74d;letter-spacing:-.02em}
+
+#close-bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 108%,#5a34107a,#0a0c1000 70%),#0a0c10}
+#close-lock{position:absolute;left:0;right:0;top:304px;display:flex;justify-content:center;align-items:center;gap:26px}
+#close-lock img:first-child{height:82px}#close-lock img:last-child{height:80px;margin-top:12px;filter:brightness(0) invert(1)}
+#close-name{position:absolute;left:0;right:0;top:436px;margin:0;text-align:center;font-weight:600;font-size:148px;line-height:1.05;letter-spacing:-.045em}
+#close-sub{position:absolute;left:0;right:0;top:688px;margin:0;text-align:center;font-weight:500;font-size:42px;color:#d5dbe6;letter-spacing:-.01em}
+
+  </style>
+  <div id="root" data-composition-id="close" data-width="1920" data-height="1080">
+  <div id="close-wipe" class="wipe">
+    <div id="close-bg"></div>
+    <div id="close-lock"><img src="assets/img/clippster-icon.svg" alt=""><img src="assets/img/clippster-wordmark.svg" alt="Clippster"></div>
+    <h1 id="close-name">AI Video Editor</h1><p id="close-sub">Paid plan and credits required</p>
+  </div>
+  </div>
+  <script src="assets/gsap.min.js"></script>
+  <script>
+  (() => {
+    // Camera: put UI point (u,v), in the app's 1440x900 space, at (ax,ay) on screen at scale s. pose() also keeps the app covering the frame.
+    const k=1920/1440,free=(u,v,s,ax=960,ay=540)=>({x:ax-u*k*s,y:ay-v*k*s,scale:s});
+    const pose=(u,v,s,ax,ay)=>{const p=free(u,v,s,ax,ay);p.x=Math.min(0,Math.max(1920-1920*s,p.x));p.y=Math.min(0,Math.max(1080-1200*s,p.y));return p};
+    const show=(tl,sel,at,d=.24)=>tl.fromTo(sel,{opacity:0,filter:'blur(8px)'},{opacity:1,filter:'blur(0px)',duration:d,stagger:.07,ease:'power2.out'},at);
+    const hide=(tl,sel,at)=>tl.to(sel,{opacity:0,filter:'blur(8px)',duration:.16,ease:'power2.in'},at);
+
+    const tl=gsap.timeline({paused:true}), T=t=>Math.max(0,t-38.8000-.005); // T(film seconds); 5 ms early so a set always lands on its own frame
+    const cam=(p,a,b,e='power2.inOut')=>tl.to('#close-cam',{...p,duration:b-a,ease:e},T(a));
+    tl.fromTo('#close-wipe',{clipPath:'inset(0% 100% 0% 0%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:0.42,ease:'power2.inOut'},0);
+
+    show(tl,'#close-lock',T(39.1));show(tl,'#close-name',T(39.2),.3);show(tl,'#close-sub',T(39.75));
+    tl.fromTo('#close-bg',{opacity:.2},{opacity:1,duration:1.6,ease:'power1.out'},T(39.0));
+    tl.fromTo(['#close-lock','#close-name'],{scale:1},{scale:1.012,duration:2.6,ease:'none'},T(39.4));
+    window.__timelines=window.__timelines||{};window.__timelines["close"]=tl;
+  })();
+  </script>
+</template>

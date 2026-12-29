@@ -1,0 +1,1023 @@
+{
+  "version": 1,
+  "historyId": "f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1",
+  "currentRevision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+  "pendingChanges": false,
+  "files": {
+    "assets/vendor/gsap.min.js": {
+      "hash": "c174bfce53a729418d57a8ad8625e7247c793a22fef8e2851e3cfa3de9cd8280",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\c1\\c174bfce53a729418d57a8ad8625e7247c793a22fef8e2851e3cfa3de9cd8280"
+    },
+    "hyperframes.json": {
+      "hash": "206d25352f77dbf1f6cae513da22867a4413f2ad5dc18c0d4ee49a86422ddb3a",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\20\\206d25352f77dbf1f6cae513da22867a4413f2ad5dc18c0d4ee49a86422ddb3a"
+    },
+    "index.html": {
+      "hash": "f998a85ef3dca9971f3c361419549a793844c9a7e3dac76275c4a8fe995850e8",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\f9\\f998a85ef3dca9971f3c361419549a793844c9a7e3dac76275c4a8fe995850e8"
+    },
+    "assets/media/m1.mp4": {
+      "hash": "54b2d90f36b994faeb305fbddaacb727184c954e44e185dca57e91931558825a",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\54\\54b2d90f36b994faeb305fbddaacb727184c954e44e185dca57e91931558825a"
+    },
+    "assets/fonts/BebasNeue-Regular.ttf": {
+      "hash": "830ea186acffc2316ed1a4e42319246ba3b46b04e33a211079249bf901193f04",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\83\\830ea186acffc2316ed1a4e42319246ba3b46b04e33a211079249bf901193f04"
+    },
+    "assets/fonts/Montserrat-Black.ttf": {
+      "hash": "b48e6741b9889ede4ffe3d8acfda3e6917c62127537b19fe7206cba04e6ebb63",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\b4\\b48e6741b9889ede4ffe3d8acfda3e6917c62127537b19fe7206cba04e6ebb63"
+    },
+    "assets/fonts/Montserrat-BlackItalic.ttf": {
+      "hash": "0630ee6bc069c14d288cdec9e35227e140dd9272dd43db3e54a0e78ea3db3052",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\06\\0630ee6bc069c14d288cdec9e35227e140dd9272dd43db3e54a0e78ea3db3052"
+    },
+    "assets/fonts/Montserrat-Bold.ttf": {
+      "hash": "7fa93d7daa5c2f881a6727229c211782de6b76008fbd6346b3d7664e8fc83f43",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\7f\\7fa93d7daa5c2f881a6727229c211782de6b76008fbd6346b3d7664e8fc83f43"
+    },
+    "assets/fonts/Montserrat-BoldItalic.ttf": {
+      "hash": "001a59b0f2c541080033b83ca6dfacce03095d99caa3594835f51b7c6d9ce758",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\00\\001a59b0f2c541080033b83ca6dfacce03095d99caa3594835f51b7c6d9ce758"
+    },
+    "assets/fonts/Montserrat-ExtraBold.ttf": {
+      "hash": "5cf0a23133ccce35f9e115b8dbbf90434201827bc2465d12f9d91bbf02cf9466",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\5c\\5cf0a23133ccce35f9e115b8dbbf90434201827bc2465d12f9d91bbf02cf9466"
+    },
+    "assets/fonts/Montserrat-ExtraBoldItalic.ttf": {
+      "hash": "45ce93da96fbcff5547cf081bc979cd525c3567bd732f830febde8f29f2bffd2",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\45\\45ce93da96fbcff5547cf081bc979cd525c3567bd732f830febde8f29f2bffd2"
+    },
+    "assets/fonts/Montserrat-ExtraLight.ttf": {
+      "hash": "1ac0e00692548e314210d10619de656225457fd45c79b56d242cdf739cf7278f",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\1a\\1ac0e00692548e314210d10619de656225457fd45c79b56d242cdf739cf7278f"
+    },
+    "assets/fonts/Montserrat-ExtraLightItalic.ttf": {
+      "hash": "87f9b8141e96e06917042c6de5267d7498fb60824704b566d881e29b56de8077",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\87\\87f9b8141e96e06917042c6de5267d7498fb60824704b566d881e29b56de8077"
+    },
+    "assets/fonts/Montserrat-Italic.ttf": {
+      "hash": "7e87c0f96b39fbb919b30aef8991323d0b257649f391e6456bcf03c231448f49",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\7e\\7e87c0f96b39fbb919b30aef8991323d0b257649f391e6456bcf03c231448f49"
+    },
+    "assets/fonts/Montserrat-Light.ttf": {
+      "hash": "963d772c9c44b3c401b257d693ad26006fc7bd54215957d51356b40e36353f84",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\96\\963d772c9c44b3c401b257d693ad26006fc7bd54215957d51356b40e36353f84"
+    },
+    "assets/fonts/Montserrat-LightItalic.ttf": {
+      "hash": "02c8b14a1dc4f0b5920364ea7ccd966476e7450f22fc54e05e370fdfe6609141",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\02\\02c8b14a1dc4f0b5920364ea7ccd966476e7450f22fc54e05e370fdfe6609141"
+    },
+    "assets/fonts/Montserrat-Medium.ttf": {
+      "hash": "cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\cd\\cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2"
+    },
+    "assets/fonts/Montserrat-MediumItalic.ttf": {
+      "hash": "6fff5b96f46799dd903d5cbf99f0901d3077e5b99843e5a92b6a3a324b6dd99f",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\6f\\6fff5b96f46799dd903d5cbf99f0901d3077e5b99843e5a92b6a3a324b6dd99f"
+    },
+    "assets/fonts/Montserrat-Regular.ttf": {
+      "hash": "ef9cf99f0175bef530b88934bd904fcf56f773cec6fd4dfb8ccaf7ce2bbd395e",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\ef\\ef9cf99f0175bef530b88934bd904fcf56f773cec6fd4dfb8ccaf7ce2bbd395e"
+    },
+    "assets/fonts/Montserrat-SemiBold.ttf": {
+      "hash": "9c4db3814875410e7d64fdc8e69676c3b84968bb15bf3ace8b3944c59fbc56b6",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\9c\\9c4db3814875410e7d64fdc8e69676c3b84968bb15bf3ace8b3944c59fbc56b6"
+    },
+    "assets/fonts/Montserrat-SemiBoldItalic.ttf": {
+      "hash": "f858d3964389a4e45eb340d9d35c0f4515ec7ee35d079e3800a5c22d9c697d50",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\f8\\f858d3964389a4e45eb340d9d35c0f4515ec7ee35d079e3800a5c22d9c697d50"
+    },
+    "assets/fonts/Montserrat-Thin.ttf": {
+      "hash": "a8c0271643b3d2237e11e13ee590024d49b35b776014958e60fe6157c3f523fa",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\a8\\a8c0271643b3d2237e11e13ee590024d49b35b776014958e60fe6157c3f523fa"
+    },
+    "assets/fonts/Montserrat-ThinItalic.ttf": {
+      "hash": "575c2de1bc12d3ee93ad01a4fe1acabe2254cdbf6f57f854753ce1788ca1e332",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\57\\575c2de1bc12d3ee93ad01a4fe1acabe2254cdbf6f57f854753ce1788ca1e332"
+    },
+    "assets/fonts/Roboto_Condensed-Black.ttf": {
+      "hash": "cd04dbc794359e71ade6076c14843628f97e03d6e5f2b0dffaae8dccbfe0dede",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\cd\\cd04dbc794359e71ade6076c14843628f97e03d6e5f2b0dffaae8dccbfe0dede"
+    },
+    "assets/fonts/Roboto_Condensed-BlackItalic.ttf": {
+      "hash": "f81c8c439e58e77c3375075280e9a32b8b9d0a86bec8c25fae1299b91bd3448e",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\f8\\f81c8c439e58e77c3375075280e9a32b8b9d0a86bec8c25fae1299b91bd3448e"
+    },
+    "assets/fonts/Roboto_Condensed-Bold.ttf": {
+      "hash": "12cf15436ba8fcd04ea33eeb8a8f9d3ed71d2b820a6ed1a4eec0391ba22bcb3c",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\12\\12cf15436ba8fcd04ea33eeb8a8f9d3ed71d2b820a6ed1a4eec0391ba22bcb3c"
+    },
+    "assets/fonts/Roboto_Condensed-BoldItalic.ttf": {
+      "hash": "5d25c6db6128aa2568d6c78e233f4de42c6dae6eec323eed6cddac87c87f56ee",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\5d\\5d25c6db6128aa2568d6c78e233f4de42c6dae6eec323eed6cddac87c87f56ee"
+    },
+    "assets/fonts/Roboto_Condensed-ExtraBold.ttf": {
+      "hash": "df00895eed1c8557090d159e206b7ec39b5a55e86f6a5347558986ea11fe79fe",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\df\\df00895eed1c8557090d159e206b7ec39b5a55e86f6a5347558986ea11fe79fe"
+    },
+    "assets/fonts/Roboto_Condensed-ExtraBoldItalic.ttf": {
+      "hash": "664703908ec0adbefc88e8e99eaedfd5e86ddf7c0d0ec3725b5483144a73619b",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\66\\664703908ec0adbefc88e8e99eaedfd5e86ddf7c0d0ec3725b5483144a73619b"
+    },
+    "assets/fonts/Roboto_Condensed-ExtraLight.ttf": {
+      "hash": "3b29d3aca72fcc9a32f55d305ca9e38764fd5650f3aad0e1fa5f03408b262b21",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\3b\\3b29d3aca72fcc9a32f55d305ca9e38764fd5650f3aad0e1fa5f03408b262b21"
+    },
+    "assets/fonts/Roboto_Condensed-ExtraLightItalic.ttf": {
+      "hash": "545dd68ecb623b09df2b3fe3a7227923f31b3f06ac492f8cad65963563aebef0",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\54\\545dd68ecb623b09df2b3fe3a7227923f31b3f06ac492f8cad65963563aebef0"
+    },
+    "assets/fonts/Roboto_Condensed-Italic.ttf": {
+      "hash": "9fe1c2390bbce960ebba517eec37659fdd1c7a59dd256da6274b5b4d88509575",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\9f\\9fe1c2390bbce960ebba517eec37659fdd1c7a59dd256da6274b5b4d88509575"
+    },
+    "assets/fonts/Roboto_Condensed-Light.ttf": {
+      "hash": "3f1a3f85852fafc3a198904f6efc1fce5ae1013775ac40da35bd52ec82d38e41",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\3f\\3f1a3f85852fafc3a198904f6efc1fce5ae1013775ac40da35bd52ec82d38e41"
+    },
+    "assets/fonts/Roboto_Condensed-LightItalic.ttf": {
+      "hash": "95dc4340eb0c35afa168bf57a15784ab923012319795cc9fc194e7f0d85cacb3",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\95\\95dc4340eb0c35afa168bf57a15784ab923012319795cc9fc194e7f0d85cacb3"
+    },
+    "assets/fonts/Roboto_Condensed-Medium.ttf": {
+      "hash": "99e31250ef90f7aa3ed92f4d7719938ac243cbd5b2e67aa6e8646800769aed39",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\99\\99e31250ef90f7aa3ed92f4d7719938ac243cbd5b2e67aa6e8646800769aed39"
+    },
+    "assets/fonts/Roboto_Condensed-MediumItalic.ttf": {
+      "hash": "701adaa8c2a8e0993743c43ab757712655c0583bbcb6e7a439ba5279e7c08d81",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\70\\701adaa8c2a8e0993743c43ab757712655c0583bbcb6e7a439ba5279e7c08d81"
+    },
+    "assets/fonts/Roboto_Condensed-Regular.ttf": {
+      "hash": "d8e6f7c5a1356d41dd82b0c00219febd21c791cc5cd1ecf8a0323cbeafe6496c",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\d8\\d8e6f7c5a1356d41dd82b0c00219febd21c791cc5cd1ecf8a0323cbeafe6496c"
+    },
+    "assets/fonts/Roboto_Condensed-SemiBold.ttf": {
+      "hash": "a3e44e52c6b7273ec62c8342b204646c0cdb9b51117745d9fb0bbca163619571",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\a3\\a3e44e52c6b7273ec62c8342b204646c0cdb9b51117745d9fb0bbca163619571"
+    },
+    "assets/fonts/Roboto_Condensed-SemiBoldItalic.ttf": {
+      "hash": "c7dc7e6003a0fc6a727c050b1afda82043206cf4d94104963d99e47cd1a61c33",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\c7\\c7dc7e6003a0fc6a727c050b1afda82043206cf4d94104963d99e47cd1a61c33"
+    },
+    "assets/fonts/Roboto_Condensed-Thin.ttf": {
+      "hash": "8ac880f31e4b0bf6fab2b9bf74d90f129b06b8bd40a214175d19b9d1f2ec6a59",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\8a\\8ac880f31e4b0bf6fab2b9bf74d90f129b06b8bd40a214175d19b9d1f2ec6a59"
+    },
+    "assets/fonts/Roboto_Condensed-ThinItalic.ttf": {
+      "hash": "c6ce5cab994b9cf2b36949d288e1618be951b99282c17ae2948a4812e5ceed38",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\c6\\c6ce5cab994b9cf2b36949d288e1618be951b99282c17ae2948a4812e5ceed38"
+    },
+    "assets/fonts/Roboto_SemiCondensed-Black.ttf": {
+      "hash": "d108eb5133bd90edd338b26493ea1dd7f724e33b3e2114ea5d2fc7108da9493a",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\d1\\d108eb5133bd90edd338b26493ea1dd7f724e33b3e2114ea5d2fc7108da9493a"
+    },
+    "assets/fonts/Roboto_SemiCondensed-BlackItalic.ttf": {
+      "hash": "531aaa47ff2cb438f5fc846c62a8872f6afd12a9f6e0f608407cfc6a3d28ea13",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\53\\531aaa47ff2cb438f5fc846c62a8872f6afd12a9f6e0f608407cfc6a3d28ea13"
+    },
+    "assets/fonts/Roboto_SemiCondensed-Bold.ttf": {
+      "hash": "d95a77a4d72be0805d9c9e8ce42e87fe8bf413a83f8adc208c254f7a2bdd409c",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\d9\\d95a77a4d72be0805d9c9e8ce42e87fe8bf413a83f8adc208c254f7a2bdd409c"
+    },
+    "assets/fonts/Roboto_SemiCondensed-BoldItalic.ttf": {
+      "hash": "f5458a8abbf92fa33aa9fd1152d6be02721fdeb8336ace93d8ece68431085189",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\f5\\f5458a8abbf92fa33aa9fd1152d6be02721fdeb8336ace93d8ece68431085189"
+    },
+    "assets/fonts/Roboto_SemiCondensed-ExtraBold.ttf": {
+      "hash": "ca88620e3e45de4db56cba2f44cd48f4960227451aa31a76f1d23d89ce51512e",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\ca\\ca88620e3e45de4db56cba2f44cd48f4960227451aa31a76f1d23d89ce51512e"
+    },
+    "assets/fonts/Roboto_SemiCondensed-ExtraBoldItalic.ttf": {
+      "hash": "983974db0058760a5b3cdca579e257c9ff50daff2da335f3477dcb159d4d48ca",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\98\\983974db0058760a5b3cdca579e257c9ff50daff2da335f3477dcb159d4d48ca"
+    },
+    "assets/fonts/Roboto_SemiCondensed-ExtraLight.ttf": {
+      "hash": "8c9aaa2737614f22516205319db3f202f1f2837f3020e9a73d33bb34c656ddfe",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\8c\\8c9aaa2737614f22516205319db3f202f1f2837f3020e9a73d33bb34c656ddfe"
+    },
+    "assets/fonts/Roboto_SemiCondensed-ExtraLightItalic.ttf": {
+      "hash": "96680331eb5207b276191efdde7f1c3d33ef43ff90a5745a5bd01a205d348588",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\96\\96680331eb5207b276191efdde7f1c3d33ef43ff90a5745a5bd01a205d348588"
+    },
+    "assets/fonts/Roboto_SemiCondensed-Italic.ttf": {
+      "hash": "a0ef52e30e52e7bb30f8c55a8da717bee4a20eb1e38cac10906df1499dbe73e4",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\a0\\a0ef52e30e52e7bb30f8c55a8da717bee4a20eb1e38cac10906df1499dbe73e4"
+    },
+    "assets/fonts/Roboto_SemiCondensed-Light.ttf": {
+      "hash": "27ee75c1ef1c7746884750ff174eb7029fb2c0fd22b29f8b1c4fce4183515161",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\27\\27ee75c1ef1c7746884750ff174eb7029fb2c0fd22b29f8b1c4fce4183515161"
+    },
+    "assets/fonts/Roboto_SemiCondensed-LightItalic.ttf": {
+      "hash": "5e8e5fccea6dbe315e9bdc0f7bcfe6a0c547c31b3119fe7d8a87a072d9bbe4ad",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\5e\\5e8e5fccea6dbe315e9bdc0f7bcfe6a0c547c31b3119fe7d8a87a072d9bbe4ad"
+    },
+    "assets/fonts/Roboto_SemiCondensed-Medium.ttf": {
+      "hash": "8af0cea735d90c5ebfd941968eafbe62aba299464f4a987d30db8979b9a18f35",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\8a\\8af0cea735d90c5ebfd941968eafbe62aba299464f4a987d30db8979b9a18f35"
+    },
+    "assets/fonts/Roboto_SemiCondensed-MediumItalic.ttf": {
+      "hash": "0ee23f13eaed0e78528bd35541e7a01de39af55fefadfaf849d261edb8f7a437",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\0e\\0ee23f13eaed0e78528bd35541e7a01de39af55fefadfaf849d261edb8f7a437"
+    },
+    "assets/fonts/Roboto_SemiCondensed-Regular.ttf": {
+      "hash": "33eede8cfc71f9b58002b9e4c057f28abb0ea7f64553314733e39c34baeaad85",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\33\\33eede8cfc71f9b58002b9e4c057f28abb0ea7f64553314733e39c34baeaad85"
+    },
+    "assets/fonts/Roboto_SemiCondensed-SemiBold.ttf": {
+      "hash": "013260f6d44ac5a432f2c1687810575506a2957e7d08718529480c03840bf725",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\01\\013260f6d44ac5a432f2c1687810575506a2957e7d08718529480c03840bf725"
+    },
+    "assets/fonts/Roboto_SemiCondensed-SemiBoldItalic.ttf": {
+      "hash": "33671e3531f3a7dd38a9555fdfaa41bb8e55bef97b1bfeb3c4729c8d671e386e",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\33\\33671e3531f3a7dd38a9555fdfaa41bb8e55bef97b1bfeb3c4729c8d671e386e"
+    },
+    "assets/fonts/Roboto_SemiCondensed-Thin.ttf": {
+      "hash": "6b6b1728ee68e587d131d360a719d062c53c52fcd73bb50c416da4874627de06",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\6b\\6b6b1728ee68e587d131d360a719d062c53c52fcd73bb50c416da4874627de06"
+    },
+    "assets/fonts/Roboto_SemiCondensed-ThinItalic.ttf": {
+      "hash": "860cfb9481630b0259aa76fbd7614bd92f505db996bf29967dd9f4ac5251e642",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\86\\860cfb9481630b0259aa76fbd7614bd92f505db996bf29967dd9f4ac5251e642"
+    },
+    "assets/fonts/Roboto-Black.ttf": {
+      "hash": "59cc48c96047bb30b250bb287f06906e468e49f92832bd473447d13a602aee61",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\59\\59cc48c96047bb30b250bb287f06906e468e49f92832bd473447d13a602aee61"
+    },
+    "assets/fonts/Roboto-BlackItalic.ttf": {
+      "hash": "54ec9e403016d8add6f84377952fbbde854ab102b9c2656b8ccc9eef9eee84a3",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\54\\54ec9e403016d8add6f84377952fbbde854ab102b9c2656b8ccc9eef9eee84a3"
+    },
+    "assets/fonts/Roboto-Bold.ttf": {
+      "hash": "27467020febce4c0ac8482ea8e8d6f32bf8c5721fb9c301344d0e3f4d93a0119",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\27\\27467020febce4c0ac8482ea8e8d6f32bf8c5721fb9c301344d0e3f4d93a0119"
+    },
+    "assets/fonts/Roboto-BoldItalic.ttf": {
+      "hash": "8234add45022e40d0ad293c8a2854a8f387e53db5c433698fe6d89c8d1b5362e",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\82\\8234add45022e40d0ad293c8a2854a8f387e53db5c433698fe6d89c8d1b5362e"
+    },
+    "assets/fonts/Roboto-ExtraBold.ttf": {
+      "hash": "f00b24deffcf55e888f9a9428313a761acc2c4d65df47d80a097a85e7a82ed9c",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\f0\\f00b24deffcf55e888f9a9428313a761acc2c4d65df47d80a097a85e7a82ed9c"
+    },
+    "assets/fonts/Roboto-ExtraBoldItalic.ttf": {
+      "hash": "4845408266b07efd4345888c1dba3306b2963db25ca5c8d1edc9e70a63b2ec99",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\48\\4845408266b07efd4345888c1dba3306b2963db25ca5c8d1edc9e70a63b2ec99"
+    },
+    "assets/fonts/Roboto-ExtraLight.ttf": {
+      "hash": "a2d88c093fcfab7dcc906a665e5bcb4c3b13858632fa3fd2c4380dfcf9aff3db",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\a2\\a2d88c093fcfab7dcc906a665e5bcb4c3b13858632fa3fd2c4380dfcf9aff3db"
+    },
+    "assets/fonts/Roboto-ExtraLightItalic.ttf": {
+      "hash": "231a6f292ed37c341720923422d72bd566c1b1517e9885c78ea665ff6bba944c",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\23\\231a6f292ed37c341720923422d72bd566c1b1517e9885c78ea665ff6bba944c"
+    },
+    "assets/fonts/Roboto-Italic.ttf": {
+      "hash": "5a2f18bddbe3ac07f14d38817d1fd22df4e8e3b74f661f7ae7b29cc8140092bc",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\5a\\5a2f18bddbe3ac07f14d38817d1fd22df4e8e3b74f661f7ae7b29cc8140092bc"
+    },
+    "assets/fonts/Roboto-Light.ttf": {
+      "hash": "4b2e824beab63c438c2849bd6e1d4f6708cba5a5c5f3dbe8d5af7e9682ed9373",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\4b\\4b2e824beab63c438c2849bd6e1d4f6708cba5a5c5f3dbe8d5af7e9682ed9373"
+    },
+    "assets/fonts/Roboto-LightItalic.ttf": {
+      "hash": "92ee7da87e6b5f389549914e0eb2cce4ec8f5c090947743957764436043d77d9",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\92\\92ee7da87e6b5f389549914e0eb2cce4ec8f5c090947743957764436043d77d9"
+    },
+    "assets/fonts/Roboto-Medium.ttf": {
+      "hash": "616eee3f9b60ec0196e09700ebca48a375da3323c4d5872e2b982170969ac90e",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\61\\616eee3f9b60ec0196e09700ebca48a375da3323c4d5872e2b982170969ac90e"
+    },
+    "assets/fonts/Roboto-MediumItalic.ttf": {
+      "hash": "db79d54441d407613d583145f0637a5e614fc92d75fa26bda23a4fbf2fd596c8",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\db\\db79d54441d407613d583145f0637a5e614fc92d75fa26bda23a4fbf2fd596c8"
+    },
+    "assets/fonts/Roboto-Regular.ttf": {
+      "hash": "dbd285b518e398832f6f4a736109c355ce25a49546bfce41bab256c9ef7e56eb",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\db\\dbd285b518e398832f6f4a736109c355ce25a49546bfce41bab256c9ef7e56eb"
+    },
+    "assets/fonts/Roboto-SemiBold.ttf": {
+      "hash": "57b40c38d6cc65f07c23ec0319b82904fe65e05dc40b5a13ac60a18fb5943bf1",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\57\\57b40c38d6cc65f07c23ec0319b82904fe65e05dc40b5a13ac60a18fb5943bf1"
+    },
+    "assets/fonts/Roboto-SemiBoldItalic.ttf": {
+      "hash": "64a7d4c4aff3fd6a56e77dbc4c8f2cfecd7ab4091eda6360f1c1a92cd1994b62",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\64\\64a7d4c4aff3fd6a56e77dbc4c8f2cfecd7ab4091eda6360f1c1a92cd1994b62"
+    },
+    "assets/fonts/Roboto-Thin.ttf": {
+      "hash": "0655f84356b7168bb342cf5aadc560524daf8e26091159faf92daeb33fc1bb0d",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\06\\0655f84356b7168bb342cf5aadc560524daf8e26091159faf92daeb33fc1bb0d"
+    },
+    "assets/fonts/Roboto-ThinItalic.ttf": {
+      "hash": "400458c3b9558c9e8453d2728d3f684c053ca9773fba25ea15e3d889290b491c",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\40\\400458c3b9558c9e8453d2728d3f684c053ca9773fba25ea15e3d889290b491c"
+    },
+    "compositions/drift-callout.html": {
+      "hash": "1f735f9842ae783dafb1f9ba4c9a045c1b9c3fdb274720c7421f9c83158b442c",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\1f\\1f735f9842ae783dafb1f9ba4c9a045c1b9c3fdb274720c7421f9c83158b442c"
+    },
+    "compositions/finish-line.html": {
+      "hash": "9a0000d3ad1416a2cca11236532578deec5fc354b28002abc818259d39085e39",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\9a\\9a0000d3ad1416a2cca11236532578deec5fc354b28002abc818259d39085e39"
+    },
+    "compositions/flag-wipe.html": {
+      "hash": "b5fff7d77f36569451baaef68938b73fe2119f2459cae642682aaf126a8d9880",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\b5\\b5fff7d77f36569451baaef68938b73fe2119f2459cae642682aaf126a8d9880"
+    },
+    "compositions/lower-third.html": {
+      "hash": "51929d72328218c6a46f2d9b7633c76d76560ec5900de5668c2b87709e235558",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\51\\51929d72328218c6a46f2d9b7633c76d76560ec5900de5668c2b87709e235558"
+    },
+    "compositions/position-tag.html": {
+      "hash": "4d44651f679442fc5870b7882cacc06ce74f3123fc31d7b28c72371aa1a5d5b3",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\4d\\4d44651f679442fc5870b7882cacc06ce74f3123fc31d7b28c72371aa1a5d5b3"
+    },
+    "compositions/stripe-wipe.html": {
+      "hash": "411548b8f85997d1ce8910283bf2b453549c336ce88fd5fa2e373917010651ce",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\41\\411548b8f85997d1ce8910283bf2b453549c336ce88fd5fa2e373917010651ce"
+    },
+    "compositions/track-brackets.html": {
+      "hash": "8ac70ec84fd2ec5151efa6f293152bdf7eccd9f2dcae2a9a8e078878dba249ff",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\8a\\8ac70ec84fd2ec5151efa6f293152bdf7eccd9f2dcae2a9a8e078878dba249ff"
+    }
+  },
+  "revisions": {
+    "9c28c8fa-39e3-48b3-8a19-b6b03d9b15dc": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1798515085438,
+      "endedAt": 1798515087922,
+      "files": {
+        "assets/fonts/BebasNeue-Regular.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\83\\830ea186acffc2316ed1a4e42319246ba3b46b04e33a211079249bf901193f04"
+        },
+        "assets/fonts/Montserrat-Black.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\b4\\b48e6741b9889ede4ffe3d8acfda3e6917c62127537b19fe7206cba04e6ebb63"
+        },
+        "assets/fonts/Montserrat-BlackItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\06\\0630ee6bc069c14d288cdec9e35227e140dd9272dd43db3e54a0e78ea3db3052"
+        },
+        "assets/fonts/Montserrat-Bold.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\7f\\7fa93d7daa5c2f881a6727229c211782de6b76008fbd6346b3d7664e8fc83f43"
+        },
+        "assets/fonts/Montserrat-BoldItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\00\\001a59b0f2c541080033b83ca6dfacce03095d99caa3594835f51b7c6d9ce758"
+        },
+        "assets/fonts/Montserrat-ExtraBold.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\5c\\5cf0a23133ccce35f9e115b8dbbf90434201827bc2465d12f9d91bbf02cf9466"
+        },
+        "assets/fonts/Montserrat-ExtraBoldItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\45\\45ce93da96fbcff5547cf081bc979cd525c3567bd732f830febde8f29f2bffd2"
+        },
+        "assets/fonts/Montserrat-ExtraLight.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\1a\\1ac0e00692548e314210d10619de656225457fd45c79b56d242cdf739cf7278f"
+        },
+        "assets/fonts/Montserrat-ExtraLightItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\87\\87f9b8141e96e06917042c6de5267d7498fb60824704b566d881e29b56de8077"
+        },
+        "assets/fonts/Montserrat-Italic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\7e\\7e87c0f96b39fbb919b30aef8991323d0b257649f391e6456bcf03c231448f49"
+        },
+        "assets/fonts/Montserrat-Light.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\96\\963d772c9c44b3c401b257d693ad26006fc7bd54215957d51356b40e36353f84"
+        },
+        "assets/fonts/Montserrat-LightItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\02\\02c8b14a1dc4f0b5920364ea7ccd966476e7450f22fc54e05e370fdfe6609141"
+        },
+        "assets/fonts/Montserrat-Medium.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\cd\\cd161cba3a3cdcf68ad721920fcd164c87e7b7cc9e6bad510278c3fa378d91d2"
+        },
+        "assets/fonts/Montserrat-MediumItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\6f\\6fff5b96f46799dd903d5cbf99f0901d3077e5b99843e5a92b6a3a324b6dd99f"
+        },
+        "assets/fonts/Montserrat-Regular.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\ef\\ef9cf99f0175bef530b88934bd904fcf56f773cec6fd4dfb8ccaf7ce2bbd395e"
+        },
+        "assets/fonts/Montserrat-SemiBold.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\9c\\9c4db3814875410e7d64fdc8e69676c3b84968bb15bf3ace8b3944c59fbc56b6"
+        },
+        "assets/fonts/Montserrat-SemiBoldItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\f8\\f858d3964389a4e45eb340d9d35c0f4515ec7ee35d079e3800a5c22d9c697d50"
+        },
+        "assets/fonts/Montserrat-Thin.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\a8\\a8c0271643b3d2237e11e13ee590024d49b35b776014958e60fe6157c3f523fa"
+        },
+        "assets/fonts/Montserrat-ThinItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\57\\575c2de1bc12d3ee93ad01a4fe1acabe2254cdbf6f57f854753ce1788ca1e332"
+        },
+        "assets/fonts/Roboto_Condensed-Black.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\cd\\cd04dbc794359e71ade6076c14843628f97e03d6e5f2b0dffaae8dccbfe0dede"
+        },
+        "assets/fonts/Roboto_Condensed-BlackItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\f8\\f81c8c439e58e77c3375075280e9a32b8b9d0a86bec8c25fae1299b91bd3448e"
+        },
+        "assets/fonts/Roboto_Condensed-Bold.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\12\\12cf15436ba8fcd04ea33eeb8a8f9d3ed71d2b820a6ed1a4eec0391ba22bcb3c"
+        },
+        "assets/fonts/Roboto_Condensed-BoldItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\5d\\5d25c6db6128aa2568d6c78e233f4de42c6dae6eec323eed6cddac87c87f56ee"
+        },
+        "assets/fonts/Roboto_Condensed-ExtraBold.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\df\\df00895eed1c8557090d159e206b7ec39b5a55e86f6a5347558986ea11fe79fe"
+        },
+        "assets/fonts/Roboto_Condensed-ExtraBoldItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\66\\664703908ec0adbefc88e8e99eaedfd5e86ddf7c0d0ec3725b5483144a73619b"
+        },
+        "assets/fonts/Roboto_Condensed-ExtraLight.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\3b\\3b29d3aca72fcc9a32f55d305ca9e38764fd5650f3aad0e1fa5f03408b262b21"
+        },
+        "assets/fonts/Roboto_Condensed-ExtraLightItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\54\\545dd68ecb623b09df2b3fe3a7227923f31b3f06ac492f8cad65963563aebef0"
+        },
+        "assets/fonts/Roboto_Condensed-Italic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\9f\\9fe1c2390bbce960ebba517eec37659fdd1c7a59dd256da6274b5b4d88509575"
+        },
+        "assets/fonts/Roboto_Condensed-Light.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\3f\\3f1a3f85852fafc3a198904f6efc1fce5ae1013775ac40da35bd52ec82d38e41"
+        },
+        "assets/fonts/Roboto_Condensed-LightItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\95\\95dc4340eb0c35afa168bf57a15784ab923012319795cc9fc194e7f0d85cacb3"
+        },
+        "assets/fonts/Roboto_Condensed-Medium.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\99\\99e31250ef90f7aa3ed92f4d7719938ac243cbd5b2e67aa6e8646800769aed39"
+        },
+        "assets/fonts/Roboto_Condensed-MediumItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\70\\701adaa8c2a8e0993743c43ab757712655c0583bbcb6e7a439ba5279e7c08d81"
+        },
+        "assets/fonts/Roboto_Condensed-Regular.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\d8\\d8e6f7c5a1356d41dd82b0c00219febd21c791cc5cd1ecf8a0323cbeafe6496c"
+        },
+        "assets/fonts/Roboto_Condensed-SemiBold.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\a3\\a3e44e52c6b7273ec62c8342b204646c0cdb9b51117745d9fb0bbca163619571"
+        },
+        "assets/fonts/Roboto_Condensed-SemiBoldItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\c7\\c7dc7e6003a0fc6a727c050b1afda82043206cf4d94104963d99e47cd1a61c33"
+        },
+        "assets/fonts/Roboto_Condensed-Thin.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\8a\\8ac880f31e4b0bf6fab2b9bf74d90f129b06b8bd40a214175d19b9d1f2ec6a59"
+        },
+        "assets/fonts/Roboto_Condensed-ThinItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\c6\\c6ce5cab994b9cf2b36949d288e1618be951b99282c17ae2948a4812e5ceed38"
+        },
+        "assets/fonts/Roboto_SemiCondensed-Black.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\d1\\d108eb5133bd90edd338b26493ea1dd7f724e33b3e2114ea5d2fc7108da9493a"
+        },
+        "assets/fonts/Roboto_SemiCondensed-BlackItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\53\\531aaa47ff2cb438f5fc846c62a8872f6afd12a9f6e0f608407cfc6a3d28ea13"
+        },
+        "assets/fonts/Roboto_SemiCondensed-Bold.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\d9\\d95a77a4d72be0805d9c9e8ce42e87fe8bf413a83f8adc208c254f7a2bdd409c"
+        },
+        "assets/fonts/Roboto_SemiCondensed-BoldItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\f5\\f5458a8abbf92fa33aa9fd1152d6be02721fdeb8336ace93d8ece68431085189"
+        },
+        "assets/fonts/Roboto_SemiCondensed-ExtraBold.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\ca\\ca88620e3e45de4db56cba2f44cd48f4960227451aa31a76f1d23d89ce51512e"
+        },
+        "assets/fonts/Roboto_SemiCondensed-ExtraBoldItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\98\\983974db0058760a5b3cdca579e257c9ff50daff2da335f3477dcb159d4d48ca"
+        },
+        "assets/fonts/Roboto_SemiCondensed-ExtraLight.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\8c\\8c9aaa2737614f22516205319db3f202f1f2837f3020e9a73d33bb34c656ddfe"
+        },
+        "assets/fonts/Roboto_SemiCondensed-ExtraLightItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\96\\96680331eb5207b276191efdde7f1c3d33ef43ff90a5745a5bd01a205d348588"
+        },
+        "assets/fonts/Roboto_SemiCondensed-Italic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\a0\\a0ef52e30e52e7bb30f8c55a8da717bee4a20eb1e38cac10906df1499dbe73e4"
+        },
+        "assets/fonts/Roboto_SemiCondensed-Light.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\27\\27ee75c1ef1c7746884750ff174eb7029fb2c0fd22b29f8b1c4fce4183515161"
+        },
+        "assets/fonts/Roboto_SemiCondensed-LightItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\5e\\5e8e5fccea6dbe315e9bdc0f7bcfe6a0c547c31b3119fe7d8a87a072d9bbe4ad"
+        },
+        "assets/fonts/Roboto_SemiCondensed-Medium.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\8a\\8af0cea735d90c5ebfd941968eafbe62aba299464f4a987d30db8979b9a18f35"
+        },
+        "assets/fonts/Roboto_SemiCondensed-MediumItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\0e\\0ee23f13eaed0e78528bd35541e7a01de39af55fefadfaf849d261edb8f7a437"
+        },
+        "assets/fonts/Roboto_SemiCondensed-Regular.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\33\\33eede8cfc71f9b58002b9e4c057f28abb0ea7f64553314733e39c34baeaad85"
+        },
+        "assets/fonts/Roboto_SemiCondensed-SemiBold.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\01\\013260f6d44ac5a432f2c1687810575506a2957e7d08718529480c03840bf725"
+        },
+        "assets/fonts/Roboto_SemiCondensed-SemiBoldItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\33\\33671e3531f3a7dd38a9555fdfaa41bb8e55bef97b1bfeb3c4729c8d671e386e"
+        },
+        "assets/fonts/Roboto_SemiCondensed-Thin.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\6b\\6b6b1728ee68e587d131d360a719d062c53c52fcd73bb50c416da4874627de06"
+        },
+        "assets/fonts/Roboto_SemiCondensed-ThinItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\86\\860cfb9481630b0259aa76fbd7614bd92f505db996bf29967dd9f4ac5251e642"
+        },
+        "assets/fonts/Roboto-Black.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\59\\59cc48c96047bb30b250bb287f06906e468e49f92832bd473447d13a602aee61"
+        },
+        "assets/fonts/Roboto-BlackItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\54\\54ec9e403016d8add6f84377952fbbde854ab102b9c2656b8ccc9eef9eee84a3"
+        },
+        "assets/fonts/Roboto-Bold.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\27\\27467020febce4c0ac8482ea8e8d6f32bf8c5721fb9c301344d0e3f4d93a0119"
+        },
+        "assets/fonts/Roboto-BoldItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\82\\8234add45022e40d0ad293c8a2854a8f387e53db5c433698fe6d89c8d1b5362e"
+        },
+        "assets/fonts/Roboto-ExtraBold.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\f0\\f00b24deffcf55e888f9a9428313a761acc2c4d65df47d80a097a85e7a82ed9c"
+        },
+        "assets/fonts/Roboto-ExtraBoldItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\48\\4845408266b07efd4345888c1dba3306b2963db25ca5c8d1edc9e70a63b2ec99"
+        },
+        "assets/fonts/Roboto-ExtraLight.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\a2\\a2d88c093fcfab7dcc906a665e5bcb4c3b13858632fa3fd2c4380dfcf9aff3db"
+        },
+        "assets/fonts/Roboto-ExtraLightItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\23\\231a6f292ed37c341720923422d72bd566c1b1517e9885c78ea665ff6bba944c"
+        },
+        "assets/fonts/Roboto-Italic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\5a\\5a2f18bddbe3ac07f14d38817d1fd22df4e8e3b74f661f7ae7b29cc8140092bc"
+        },
+        "assets/fonts/Roboto-Light.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\4b\\4b2e824beab63c438c2849bd6e1d4f6708cba5a5c5f3dbe8d5af7e9682ed9373"
+        },
+        "assets/fonts/Roboto-LightItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\92\\92ee7da87e6b5f389549914e0eb2cce4ec8f5c090947743957764436043d77d9"
+        },
+        "assets/fonts/Roboto-Medium.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\61\\616eee3f9b60ec0196e09700ebca48a375da3323c4d5872e2b982170969ac90e"
+        },
+        "assets/fonts/Roboto-MediumItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\db\\db79d54441d407613d583145f0637a5e614fc92d75fa26bda23a4fbf2fd596c8"
+        },
+        "assets/fonts/Roboto-Regular.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\db\\dbd285b518e398832f6f4a736109c355ce25a49546bfce41bab256c9ef7e56eb"
+        },
+        "assets/fonts/Roboto-SemiBold.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\57\\57b40c38d6cc65f07c23ec0319b82904fe65e05dc40b5a13ac60a18fb5943bf1"
+        },
+        "assets/fonts/Roboto-SemiBoldItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\64\\64a7d4c4aff3fd6a56e77dbc4c8f2cfecd7ab4091eda6360f1c1a92cd1994b62"
+        },
+        "assets/fonts/Roboto-Thin.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\06\\0655f84356b7168bb342cf5aadc560524daf8e26091159faf92daeb33fc1bb0d"
+        },
+        "assets/fonts/Roboto-ThinItalic.ttf": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\40\\400458c3b9558c9e8453d2728d3f684c053ca9773fba25ea15e3d889290b491c"
+        },
+        "compositions/drift-callout.html": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\1f\\1f735f9842ae783dafb1f9ba4c9a045c1b9c3fdb274720c7421f9c83158b442c"
+        },
+        "compositions/finish-line.html": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\9a\\9a0000d3ad1416a2cca11236532578deec5fc354b28002abc818259d39085e39"
+        },
+        "compositions/flag-wipe.html": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\c3\\c30d1629cbf258bf087ead541458adfb45a1f2834c11a6505c4d8a34851fd9cd"
+        },
+        "compositions/lower-third.html": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\51\\51929d72328218c6a46f2d9b7633c76d76560ec5900de5668c2b87709e235558"
+        },
+        "compositions/position-tag.html": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\4d\\4d44651f679442fc5870b7882cacc06ce74f3123fc31d7b28c72371aa1a5d5b3"
+        },
+        "compositions/stripe-wipe.html": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\41\\411548b8f85997d1ce8910283bf2b453549c336ce88fd5fa2e373917010651ce"
+        },
+        "compositions/track-brackets.html": {
+          "before": null,
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\a4\\a4196823bd798beaa4f0d009bc11233149d657266f20421a4a5346142360a797"
+        },
+        "index.html": {
+          "before": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\4d\\4d8d681b50ce157eb9bc97de3acbaa361e0724c82ff541d870c55d67990bb582",
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\1d\\1de08e933df4704f709fc33727fb3b9e1aff894a2fcdf323879bed07f2b36e85"
+        }
+      }
+    },
+    "8896298a-e2fb-400e-8dd7-7b1ec52cad4b": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1798515152748,
+      "endedAt": 1798515152789,
+      "files": {
+        "compositions/flag-wipe.html": {
+          "before": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\c3\\c30d1629cbf258bf087ead541458adfb45a1f2834c11a6505c4d8a34851fd9cd",
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\b5\\b5fff7d77f36569451baaef68938b73fe2119f2459cae642682aaf126a8d9880"
+        },
+        "compositions/track-brackets.html": {
+          "before": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\a4\\a4196823bd798beaa4f0d009bc11233149d657266f20421a4a5346142360a797",
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\8a\\8ac70ec84fd2ec5151efa6f293152bdf7eccd9f2dcae2a9a8e078878dba249ff"
+        },
+        "index.html": {
+          "before": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\1d\\1de08e933df4704f709fc33727fb3b9e1aff894a2fcdf323879bed07f2b36e85",
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\f16d6f6a-f265-4c5c-9edc-b0f6a06e99f1\\blobs\\f9\\f998a85ef3dca9971f3c361419549a793844c9a7e3dac76275c4a8fe995850e8"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+      "id": "f60cbec5-5c20-4c08-8cb1-b61790d2176d"
+    },
+    "revisions": {
+      "9c28c8fa-39e3-48b3-8a19-b6b03d9b15dc": [
+        {
+          "id": "b9a653f0-0a31-4ba1-aa59-490d6e6f851d",
+          "scope": "project",
+          "report": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\studio\\.hyperframes\\artifacts\\checks\\b9a653f0-0a31-4ba1-aa59-490d6e6f851d.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 3000,
+              "contrast": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto"
+            }
+          },
+          "createdAt": 1798515098353,
+          "contentHash": "ebdcbc65759a19698546f39b313c66df6dd9f40da8a9f85177e8b0c59d284126",
+          "revision": "9c28c8fa-39e3-48b3-8a19-b6b03d9b15dc",
+          "inputFingerprint": "cc37b9bba40f04c37907082e726b53a599620dc9df64b7e1d89dcc6f9b548a97",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "8896298a-e2fb-400e-8dd7-7b1ec52cad4b": [
+        {
+          "id": "f60cbec5-5c20-4c08-8cb1-b61790d2176d",
+          "scope": "project",
+          "report": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\studio\\.hyperframes\\artifacts\\checks\\f60cbec5-5c20-4c08-8cb1-b61790d2176d.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 3000,
+              "contrast": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto"
+            }
+          },
+          "createdAt": 1798515165825,
+          "contentHash": "ebdcbc65759a19698546f39b313c66df6dd9f40da8a9f85177e8b0c59d284126",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": {
+      "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+      "id": "a8c85c48-8d66-4994-8141-f6237264463e-11"
+    },
+    "revisions": {
+      "9c28c8fa-39e3-48b3-8a19-b6b03d9b15dc": [],
+      "8896298a-e2fb-400e-8dd7-7b1ec52cad4b": [
+        {
+          "scope": "full",
+          "id": "a8c85c48-8d66-4994-8141-f6237264463e-0",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\stills\\frame-00-at-3.95s.png",
+          "time": 3.95,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798515181764,
+          "contentHash": "416f6a989030fa5d3409895f3ca87708e7af5351f88ceb34fcb44406e788b191",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8c85c48-8d66-4994-8141-f6237264463e-1",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\stills\\frame-01-at-8.3s.png",
+          "time": 8.3,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798515181764,
+          "contentHash": "ebe4048ee590719ea1ff1f29badd903716a3e31ec72c6a1f50794a0293cd6ca9",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8c85c48-8d66-4994-8141-f6237264463e-2",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\stills\\frame-02-at-9s.png",
+          "time": 9,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798515181764,
+          "contentHash": "938cfbbd69de577d84682c360682b97842b7074c94258352c2b9adfa3b99eae0",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8c85c48-8d66-4994-8141-f6237264463e-3",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\stills\\frame-03-at-11.4s.png",
+          "time": 11.4,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798515181765,
+          "contentHash": "b1f6fd7f01265d0725d4fd552f43a2141fc4f7525b2ac39d6aee621de32ac463",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8c85c48-8d66-4994-8141-f6237264463e-4",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\stills\\frame-04-at-17.7s.png",
+          "time": 17.7,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798515181765,
+          "contentHash": "027b96eeca47959bf521acf10c913eae77ce7334fdeb5607704c5ed71dbed44c",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8c85c48-8d66-4994-8141-f6237264463e-5",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\stills\\frame-05-at-18.1s.png",
+          "time": 18.1,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798515181765,
+          "contentHash": "6c95d3284c265471e55b3779c71d7f179aeeb3530f327f5abc1e78b963c4dc63",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8c85c48-8d66-4994-8141-f6237264463e-6",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\stills\\frame-06-at-19.4s.png",
+          "time": 19.4,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798515181765,
+          "contentHash": "09de85cd2fd1cd6ab88d73cb11780692c5b2d6d2e81beec5780ed5a38d1d566b",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8c85c48-8d66-4994-8141-f6237264463e-7",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\stills\\frame-07-at-24s.png",
+          "time": 24,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798515181765,
+          "contentHash": "cad54be529f681497572334f2821bb33672b52589825493a7df186ff49a6e714",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8c85c48-8d66-4994-8141-f6237264463e-8",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\stills\\frame-08-at-24.133s.png",
+          "time": 24.133,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798515181765,
+          "contentHash": "5b534baf11abfb92ea0c90d8a8bba7c4d8ee3e82f5ca7ce1952d1ed1706ac062",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8c85c48-8d66-4994-8141-f6237264463e-9",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\stills\\frame-09-at-24.3s.png",
+          "time": 24.3,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798515181765,
+          "contentHash": "54dca3ca48d2882d80bda9d310b132a311830f31657a26d877d7d88931487591",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8c85c48-8d66-4994-8141-f6237264463e-10",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\stills\\frame-10-at-24.8s.png",
+          "time": 24.8,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798515181766,
+          "contentHash": "9fee2acd2a22566fca57ff5042cb0c444826a8a3bad59bba0def7fcf3022fcc6",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8c85c48-8d66-4994-8141-f6237264463e-11",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\clip-30s\\stills\\frame-11-at-29.96s.png",
+          "time": 29.96,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798515181766,
+          "contentHash": "9cfd31c8354d31e56c01fc311973b1cdff68d0e6d0baf4df31820944d4b6ce44",
+          "revision": "8896298a-e2fb-400e-8dd7-7b1ec52cad4b",
+          "inputFingerprint": "b08a4f1b280f82cd409cee2563150ae13f0cfd51c53af56b4ceed282cba4e2cd",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": []
+  }
+}

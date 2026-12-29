@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "historyId": "5bd363b3-dcf5-4de7-8f53-9c73c266ee9e",
+  "currentRevision": "efb88d01-6b83-4363-b1c9-f5ae34291d76",
+  "pendingChanges": false,
+  "files": {
+    "assets/vendor/gsap.min.js": {
+      "hash": "c174bfce53a729418d57a8ad8625e7247c793a22fef8e2851e3cfa3de9cd8280",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\c1\\c174bfce53a729418d57a8ad8625e7247c793a22fef8e2851e3cfa3de9cd8280"
+    },
+    "assets/voice/058a3140a9c1d1931c6c4ddab45d8eb1e0cb631f6a9a72e10bf8c48e2699616d.wav": {
+      "hash": "08bfe71e08b362e557baade0aa00b1c931e6153bd27d41b0c6b89dcdc96e65bd",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\08\\08bfe71e08b362e557baade0aa00b1c931e6153bd27d41b0c6b89dcdc96e65bd"
+    },
+    "assets/voice/1d60cbfd93717f2205e69e24ecbd59a74f2e8e02400e1c1e6c23d6ea2631b129.wav": {
+      "hash": "52b8f0fb3fe16d33d07d05ef1dd24ce497f7e11fe1e1e3c9c56984dcb1b6af99",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\52\\52b8f0fb3fe16d33d07d05ef1dd24ce497f7e11fe1e1e3c9c56984dcb1b6af99"
+    },
+    "assets/voice/67fa2cc38058281c254eaf894606f4cc7f9430d6ded2c5785b076cf27f2b6d36.wav": {
+      "hash": "f5a924597332ca813880e747f1ba4741ad89fbf65cf0aa8c4f7d01831fe9d663",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\f5\\f5a924597332ca813880e747f1ba4741ad89fbf65cf0aa8c4f7d01831fe9d663"
+    },
+    "assets/voice/79de4af5569e198b61263392429201b53c68bd52fb84dfffde3d374f025d6a31.wav": {
+      "hash": "8231bb4ee89ff3f5b36b8a52c43ed37cad4814d08bf68d2f928ba8ac42c6f232",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\82\\8231bb4ee89ff3f5b36b8a52c43ed37cad4814d08bf68d2f928ba8ac42c6f232"
+    },
+    "compositions/export.html": {
+      "hash": "14cded262ea1f5d2e90b79ba08701ab622842e535df212316a16a8790baea6ec",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\14\\14cded262ea1f5d2e90b79ba08701ab622842e535df212316a16a8790baea6ec"
+    },
+    "compositions/idea.html": {
+      "hash": "9c6b2e26fd8e50d668d1a99db4933f0009b09ea99b10f4ebe06a4c2ee0f80cec",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\9c\\9c6b2e26fd8e50d668d1a99db4933f0009b09ea99b10f4ebe06a4c2ee0f80cec"
+    },
+    "compositions/timeline.html": {
+      "hash": "04ddc616fcd0614eb6bca2cdc3c4b0da4e569b877f3e573a1d42df5d02b6de06",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\04\\04ddc616fcd0614eb6bca2cdc3c4b0da4e569b877f3e573a1d42df5d02b6de06"
+    },
+    "compositions/voice.html": {
+      "hash": "bb7741418f009c314526263383d3d6e3e83fcfb0dc09adb54bcd28de3319dd98",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\bb\\bb7741418f009c314526263383d3d6e3e83fcfb0dc09adb54bcd28de3319dd98"
+    },
+    "hyperframes.json": {
+      "hash": "206d25352f77dbf1f6cae513da22867a4413f2ad5dc18c0d4ee49a86422ddb3a",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\20\\206d25352f77dbf1f6cae513da22867a4413f2ad5dc18c0d4ee49a86422ddb3a"
+    },
+    "index.html": {
+      "hash": "596c1d291746363bb37e9d309b2d826375c89e654fabf9f9c354749f0a34db87",
+      "content": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\59\\596c1d291746363bb37e9d309b2d826375c89e654fabf9f9c354749f0a34db87"
+    }
+  },
+  "revisions": {
+    "c29aef12-b3c7-4338-ae4d-0b4193510e61": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1798513785654,
+      "endedAt": 1798513785764,
+      "files": {
+        "compositions/export.html": {
+          "before": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\ec\\ec10f777dee59514350c085d2f5b3a9eb16fbeccbb75dfda3c3fcb9fb61b8d8f",
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\14\\14cded262ea1f5d2e90b79ba08701ab622842e535df212316a16a8790baea6ec"
+        },
+        "compositions/timeline.html": {
+          "before": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\3b\\3b9c6cedf4df6ca46b036405f28dd4ed59ac90aa0cac78655fda1f004ba436c2",
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\04\\04ddc616fcd0614eb6bca2cdc3c4b0da4e569b877f3e573a1d42df5d02b6de06"
+        }
+      }
+    },
+    "efb88d01-6b83-4363-b1c9-f5ae34291d76": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1798513840092,
+      "endedAt": 1798513840094,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\8b\\8b61b90dc76ad849c3f46d166471ee17ec2c71ed10c20f8f89576b2e910eb1a1",
+          "after": "C:\\Users\\brand\\.cache\\hyperframes\\history\\5bd363b3-dcf5-4de7-8f53-9c73c266ee9e\\blobs\\59\\596c1d291746363bb37e9d309b2d826375c89e654fabf9f9c354749f0a34db87"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "efb88d01-6b83-4363-b1c9-f5ae34291d76",
+      "id": "466ecb72-d46f-45c4-ab33-d4065b92d4cf"
+    },
+    "revisions": {
+      "c29aef12-b3c7-4338-ae4d-0b4193510e61": [
+        {
+          "id": "9e64e27c-427b-4708-b11a-cf3748b2e960",
+          "scope": "project",
+          "report": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\director-test\\studio\\.hyperframes\\artifacts\\checks\\9e64e27c-427b-4708-b11a-cf3748b2e960.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 3000,
+              "contrast": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto"
+            }
+          },
+          "createdAt": 1798513797621,
+          "contentHash": "e967a2e3c68aeba19c5c76871fe29c559b2d76a7a7f7fc9175aaeac414b08ecc",
+          "revision": "c29aef12-b3c7-4338-ae4d-0b4193510e61",
+          "inputFingerprint": "09d7f35533dc85c8d4773e9ba6ea9f04d4d6e8cca342451e968a6f133d280685",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "efb88d01-6b83-4363-b1c9-f5ae34291d76": [
+        {
+          "id": "466ecb72-d46f-45c4-ab33-d4065b92d4cf",
+          "scope": "project",
+          "report": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\director-test\\studio\\.hyperframes\\artifacts\\checks\\466ecb72-d46f-45c4-ab33-d4065b92d4cf.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 3000,
+              "contrast": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto"
+            }
+          },
+          "createdAt": 1798513851952,
+          "contentHash": "e967a2e3c68aeba19c5c76871fe29c559b2d76a7a7f7fc9175aaeac414b08ecc",
+          "revision": "efb88d01-6b83-4363-b1c9-f5ae34291d76",
+          "inputFingerprint": "3fbaaf19509b5c8654abd28a7d29b17356eada2367c9fb2ba46e85ae96aef5b6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "48f45a93-38d6-4b8b-bad2-0656b7f749bc",
+        "scope": "project",
+        "report": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\director-test\\studio\\.hyperframes\\artifacts\\checks\\48f45a93-38d6-4b8b-bad2-0656b7f749bc.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 3000,
+            "contrast": true,
+            "strict": false,
+            "snapshots": false,
+            "browserGpuMode": "auto"
+          }
+        },
+        "createdAt": 1798513683277,
+        "contentHash": "e967a2e3c68aeba19c5c76871fe29c559b2d76a7a7f7fc9175aaeac414b08ecc",
+        "revision": null,
+        "inputFingerprint": "7365f477ef88d6559e5e8c81360a66572aefd01c7e88792e876a3116dcc561f3",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": "efb88d01-6b83-4363-b1c9-f5ae34291d76",
+      "id": "77c896d3-1658-444d-9acb-7cd84d6ed3cc-3"
+    },
+    "revisions": {
+      "c29aef12-b3c7-4338-ae4d-0b4193510e61": [],
+      "efb88d01-6b83-4363-b1c9-f5ae34291d76": [
+        {
+          "scope": "full",
+          "id": "77c896d3-1658-444d-9acb-7cd84d6ed3cc-0",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\director-test\\stills\\frame-00-at-16.5s.png",
+          "time": 16.5,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798513877182,
+          "contentHash": "bf4f0e6d108ed700fae622db55bbd1cd0927a168a4c6f3e0723c2fa22a41290e",
+          "revision": "efb88d01-6b83-4363-b1c9-f5ae34291d76",
+          "inputFingerprint": "3fbaaf19509b5c8654abd28a7d29b17356eada2367c9fb2ba46e85ae96aef5b6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "77c896d3-1658-444d-9acb-7cd84d6ed3cc-1",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\director-test\\stills\\frame-01-at-17.7s.png",
+          "time": 17.7,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798513877182,
+          "contentHash": "3221a0f7119581f1cc49d224f21e0db3057bd26bb9a94fb159c0c95d73ad4a5b",
+          "revision": "efb88d01-6b83-4363-b1c9-f5ae34291d76",
+          "inputFingerprint": "3fbaaf19509b5c8654abd28a7d29b17356eada2367c9fb2ba46e85ae96aef5b6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "77c896d3-1658-444d-9acb-7cd84d6ed3cc-2",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\director-test\\stills\\frame-02-at-18s.png",
+          "time": 18,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798513877183,
+          "contentHash": "dc4de4faf5815d1be3a2bc59cc2b979fae68ea6b7a68a85ce516750f350a35dd",
+          "revision": "efb88d01-6b83-4363-b1c9-f5ae34291d76",
+          "inputFingerprint": "3fbaaf19509b5c8654abd28a7d29b17356eada2367c9fb2ba46e85ae96aef5b6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "77c896d3-1658-444d-9acb-7cd84d6ed3cc-3",
+          "image": "c:\\Users\\brand\\Documents\\Dev\\clippster-mono\\output\\director-test\\stills\\frame-03-at-19.9s.png",
+          "time": 19.9,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1798513877183,
+          "contentHash": "f5aae2621e5f04ee56039352dfe9058d2c77a1e952999aced2bc564d033150c4",
+          "revision": "efb88d01-6b83-4363-b1c9-f5ae34291d76",
+          "inputFingerprint": "3fbaaf19509b5c8654abd28a7d29b17356eada2367c9fb2ba46e85ae96aef5b6",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": []
+  }
+}

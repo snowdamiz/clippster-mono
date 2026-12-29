@@ -1,0 +1,53 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"text","type":"string","label":"Words on screen","default":"PERFECT DRIFT"},{"id":"count","type":"string","label":"Counter","default":"x4"}]'>
+<head><meta charset="UTF-8" /></head>
+<body><template>
+<style>
+#root{position:absolute;inset:0}
+#drift-callout-g{position:absolute;left:112px;top:560px;transform:skewX(-14deg);font-family:var(--kit-display),sans-serif;font-weight:900;color:var(--kit-text);white-space:nowrap}
+#drift-callout-r1{display:flex;gap:10px}
+#drift-callout-bar{width:14px;background:var(--kit-accent)}
+#drift-callout-main{background:var(--kit-bg);padding:13px 26px 13px 22px;overflow:hidden}
+#drift-callout-text{font-size:62px;line-height:1}
+#drift-callout-num{margin-top:10px;display:inline-flex;align-items:flex-end;background:var(--kit-bg);padding:12px 26px 12px 22px;overflow:hidden}
+#drift-callout-pre{font-size:110px;line-height:130px;color:var(--kit-accent)}
+#drift-callout-win{height:190px;overflow:hidden}
+#drift-callout-reel div{font-size:220px;line-height:190px;height:190px}
+#drift-callout-svg{position:absolute;left:356px;top:672px;width:260px;height:230px;overflow:visible}
+</style>
+<div id="root" data-composition-id="drift-callout" data-width="1920" data-height="1080">
+<div id="drift-callout-g">
+<div id="drift-callout-r1"><div id="drift-callout-bar"></div><div id="drift-callout-main"><div id="drift-callout-text"></div></div></div>
+<div id="drift-callout-num"><div id="drift-callout-pre"></div><div id="drift-callout-win"><div id="drift-callout-reel"></div></div></div>
+</div>
+<svg id="drift-callout-svg" viewBox="0 0 260 230" fill="none">
+<path id="drift-callout-path" d="M4 206 C70 208 108 186 122 140 S160 40 240 28" stroke="var(--kit-accent)" stroke-width="7"/>
+<path id="drift-callout-tip" d="M222 6 L246 27 L228 52" stroke="var(--kit-text)" stroke-width="7"/>
+</svg></div>
+<script>
+{
+const v=window.__hyperframes.getVariables(),q=n=>document.getElementById("drift-callout-"+n);
+q("text").textContent=v.text;
+const m=String(v.count).match(/^(.*?)(\d)$/)||[0,"x","4"],n=+m[2];
+q("pre").textContent=m[1];
+for(let i=0;i<=n;i++){const d=document.createElement("div");d.textContent=i;q("reel").appendChild(d)}
+const tl=gsap.timeline({paused:true}),H="inset(0% 100% 0% 0%)",S="inset(0% 0% 0% 0%)",X="inset(0% 0% 0% 100%)";
+const show=(k,t,d)=>tl.fromTo(q(k),{clipPath:H},{clipPath:S,duration:d,ease:"expo.out"},t);
+const hide=(k,t,d)=>tl.fromTo(q(k),{clipPath:S},{clipPath:X,duration:d,ease:"power3.inOut",immediateRender:false},t);
+tl.fromTo(q("bar"),{scaleY:0,transformOrigin:"50% 100%"},{scaleY:1,duration:.25,ease:"power3.out"},0);
+show("main",.03,.45);tl.fromTo(q("text"),{x:-110},{x:0,duration:.5,ease:"expo.out"},.05);
+show("num",.14,.4);
+tl.fromTo(q("reel"),{y:0},{y:-190*n,duration:.72,ease:"power3.inOut"},.2);
+tl.fromTo(q("pre"),{x:-26},{x:0,duration:.5,ease:"back.out(1.6)"},.5);
+const p=q("path"),L=p.getTotalLength();
+p.style.strokeDasharray=L+" "+(L+20);
+tl.fromTo(p,{strokeDashoffset:L+4},{strokeDashoffset:0,duration:.8,ease:"power2.inOut"},.12);
+tl.fromTo(q("tip"),{opacity:0,x:-22,y:6},{opacity:1,x:0,y:0,duration:.3,ease:"power3.out"},.8);
+tl.fromTo(q("tip"),{x:0,y:0},{x:14,y:-3,duration:1.5,ease:"sine.inOut",immediateRender:false},1.1);
+tl.fromTo(q("tip"),{opacity:1},{opacity:0,duration:.2,immediateRender:false},2.82);
+tl.fromTo(p,{strokeDashoffset:0},{strokeDashoffset:-L-4,duration:.45,ease:"power2.inOut",immediateRender:false},2.55);
+hide("num",2.5,.45);hide("main",2.58,.45);
+tl.fromTo(q("bar"),{scaleY:1},{scaleY:0,transformOrigin:"50% 0%",duration:.3,ease:"power3.in",immediateRender:false},2.6);
+window.__timelines["drift-callout"]=tl;
+}
+</script></template></body></html>

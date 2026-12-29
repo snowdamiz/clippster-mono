@@ -1,0 +1,52 @@
+<template>
+  <style>@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-400-normal.woff2') format('woff2');font-weight:400}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-500-normal.woff2') format('woff2');font-weight:500}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-600-normal.woff2') format('woff2');font-weight:600}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-700-normal.woff2') format('woff2');font-weight:700}@font-face{font-family:'Film Timer';src:url('assets/fonts/jetbrains-mono-700.woff2') format('woff2');font-weight:700}
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Film Inter',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.wipe{position:absolute;inset:0;overflow:hidden;background:#0a0c10}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0}
+.cam .ui{position:absolute;left:0;top:0;width:1920px;height:1200px}
+.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.cap{position:absolute;margin:0;font-weight:600;font-size:80px;line-height:1.04;letter-spacing:-.036em}
+.cap span{display:block}
+.sub{position:absolute;margin:0;font-weight:500;font-size:34px;line-height:1.2;color:#c3cad8;letter-spacing:-.01em}
+.pill{position:absolute;padding:12px 22px;border-radius:10px;background:#0a0c10e6;font-weight:600;font-size:32px;line-height:1;color:#fff}
+.demo{position:absolute;right:40px;bottom:22px;padding:9px 16px;border-radius:8px;background:#0a0c10e0;font-weight:500;font-size:28px;line-height:1.1;color:#b7c0cf}
+.am{color:#ffb74d}.cy{color:#6fd3ff}
+.tc{font-family:'Film Timer',monospace;font-weight:700;color:#ffb74d;letter-spacing:-.02em}
+
+#revise-at{opacity:0}
+#rev-line{position:absolute;left:49.3px;top:214.7px;width:213.3px;height:4px;background:#ffb74d;transform-origin:0 50%}
+
+  </style>
+  <div id="root" data-composition-id="revise" data-width="1920" data-height="1080">
+  <div id="revise-wipe" class="wipe">
+    <div id="revise-cam" class="cam"><video id="revise-ui" class="clip ui" src="assets/video/ui-e.mp4" data-start="0.0000" data-duration="5.5000" data-media-start="0.0000" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video><div id="rev-line"></div></div>
+    <video id="revise-before" class="clip full" src="assets/video/before.mp4" data-start="5.3500" data-duration="0.6500" data-media-start="0.0000" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video><video id="revise-after" class="clip full" src="assets/video/after.mp4" data-start="6.0000" data-duration="1.0000" data-media-start="0.0000" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video>
+    <p id="revise-bt" class="pill" style="left:64px;bottom:60px">Before</p><p id="revise-at" class="pill" style="left:64px;bottom:60px"><span class="am">After</span></p>
+    <p id="revise-ct" class="pill" style="right:64px;bottom:60px"><span class="am">First cut</span></p><p id="revise-demo" class="demo">Demo project. AI replies are simulated.</p>
+  </div>
+  </div>
+  <script src="assets/gsap.min.js"></script>
+  <script>
+  (() => {
+    // Camera: put UI point (u,v), in the app's 1440x900 space, at (ax,ay) on screen at scale s. pose() also keeps the app covering the frame.
+    const k=1920/1440,free=(u,v,s,ax=960,ay=540)=>({x:ax-u*k*s,y:ay-v*k*s,scale:s});
+    const pose=(u,v,s,ax,ay)=>{const p=free(u,v,s,ax,ay);p.x=Math.min(0,Math.max(1920-1920*s,p.x));p.y=Math.min(0,Math.max(1080-1200*s,p.y));return p};
+    const show=(tl,sel,at,d=.24)=>tl.fromTo(sel,{opacity:0,filter:'blur(8px)'},{opacity:1,filter:'blur(0px)',duration:d,stagger:.07,ease:'power2.out'},at);
+    const hide=(tl,sel,at)=>tl.to(sel,{opacity:0,filter:'blur(8px)',duration:.16,ease:'power2.in'},at);
+
+    const tl=gsap.timeline({paused:true}), T=t=>Math.max(0,t-22.0000-.005); // T(film seconds); 5 ms early so a set always lands on its own frame
+    const cam=(p,a,b,e='power2.inOut')=>tl.to('#revise-cam',{...p,duration:b-a,ease:e},T(a));
+    
+
+    tl.set('#revise-cam',free(780,370,1440/840,960,540),0);
+    cam(pose(740,400,1.14,960,540),22.02,22.6,'power3.inOut');
+    cam(free(0,135,1.7,20,8),23.3,23.88);
+    tl.fromTo('#rev-line',{scaleX:0},{scaleX:1,duration:.4,ease:'power2.inOut'},T(25.12));
+    cam(pose(620,330,1.28,960,520),25.62,26.04);
+    cam(free(780,370,1440/840,960,540),26.98,27.36,'power3.inOut');
+    tl.fromTo('#revise-demo',{opacity:0},{opacity:1,duration:.3},T(22.5));tl.to('#revise-demo',{opacity:0,duration:.15},T(27.0));
+    tl.to('#revise-ct',{opacity:0,duration:.2},T(22.34));tl.fromTo('#revise-bt',{opacity:0},{opacity:1,duration:.1},T(27.35));tl.set('#revise-bt',{opacity:0},T(28.0));tl.set('#revise-at',{opacity:1},T(28.0));
+    window.__timelines=window.__timelines||{};window.__timelines["revise"]=tl;
+  })();
+  </script>
+</template>

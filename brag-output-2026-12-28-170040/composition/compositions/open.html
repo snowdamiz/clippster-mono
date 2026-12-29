@@ -1,0 +1,51 @@
+<template>
+  <style>@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-400-normal.woff2') format('woff2');font-weight:400}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-500-normal.woff2') format('woff2');font-weight:500}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-600-normal.woff2') format('woff2');font-weight:600}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-700-normal.woff2') format('woff2');font-weight:700}@font-face{font-family:'Film Timer';src:url('assets/fonts/jetbrains-mono-700.woff2') format('woff2');font-weight:700}
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Film Inter',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.wipe{position:absolute;inset:0;overflow:hidden;background:#0a0c10}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0}
+.cam .ui{position:absolute;left:0;top:0;width:1920px;height:1200px}
+.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.cap{position:absolute;margin:0;font-weight:600;font-size:80px;line-height:1.04;letter-spacing:-.036em}
+.cap span{display:block}
+.sub{position:absolute;margin:0;font-weight:500;font-size:34px;line-height:1.2;color:#c3cad8;letter-spacing:-.01em}
+.pill{position:absolute;padding:12px 22px;border-radius:10px;background:#0a0c10e6;font-weight:600;font-size:32px;line-height:1;color:#fff}
+.demo{position:absolute;right:40px;bottom:22px;padding:9px 16px;border-radius:8px;background:#0a0c10e0;font-weight:500;font-size:28px;line-height:1.1;color:#b7c0cf}
+.am{color:#ffb74d}.cy{color:#6fd3ff}
+.tc{font-family:'Film Timer',monospace;font-weight:700;color:#ffb74d;letter-spacing:-.02em}
+
+#open-win{position:absolute;inset:0;overflow:hidden;border-radius:12px}
+#open-edge{position:absolute;inset:0;border-radius:12px;border:2px solid #2b3340;opacity:0}
+#open-lock{position:absolute;left:96px;top:300px;display:flex;align-items:center;gap:18px}
+#open-lock img:first-child{height:54px}#open-lock img:last-child{height:52px;margin-top:8px;filter:brightness(0) invert(1)}
+
+  </style>
+  <div id="root" data-composition-id="open" data-width="1920" data-height="1080">
+  <div id="open-wipe" class="wipe">
+    <div id="open-cam" class="cam"><div id="open-win"><video id="open-ui" class="clip ui" src="assets/video/ui-a.mp4" data-start="0.0000" data-duration="3.2400" data-media-start="0.0000" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video><video id="open-clip" class="clip " src="assets/video/recap-open.mp4" data-start="0.0000" data-duration="3.2400" data-media-start="0.0000" data-track-index="1" data-hf-media-start-basis="local" muted playsinline style="left:480.00px;top:178.33px;width:1120.00px;height:630.00px;position:absolute"></video></div><div id="open-edge"></div></div>
+    <div id="open-lock"><img src="assets/img/clippster-icon.svg" alt=""><img src="assets/img/clippster-wordmark.svg" alt="Clippster"></div>
+    <p id="open-name" class="cap" style="left:90px;top:480px;font-size:128px"><span>AI Video</span><span>Editor</span></p>
+  </div>
+  </div>
+  <script src="assets/gsap.min.js"></script>
+  <script>
+  (() => {
+    // Camera: put UI point (u,v), in the app's 1440x900 space, at (ax,ay) on screen at scale s. pose() also keeps the app covering the frame.
+    const k=1920/1440,free=(u,v,s,ax=960,ay=540)=>({x:ax-u*k*s,y:ay-v*k*s,scale:s});
+    const pose=(u,v,s,ax,ay)=>{const p=free(u,v,s,ax,ay);p.x=Math.min(0,Math.max(1920-1920*s,p.x));p.y=Math.min(0,Math.max(1080-1200*s,p.y));return p};
+    const show=(tl,sel,at,d=.24)=>tl.fromTo(sel,{opacity:0,filter:'blur(8px)'},{opacity:1,filter:'blur(0px)',duration:d,stagger:.07,ease:'power2.out'},at);
+    const hide=(tl,sel,at)=>tl.to(sel,{opacity:0,filter:'blur(8px)',duration:.16,ease:'power2.in'},at);
+
+    const tl=gsap.timeline({paused:true}), T=t=>Math.max(0,t-0.0000-.005); // T(film seconds); 5 ms early so a set always lands on its own frame
+    const cam=(p,a,b,e='power2.inOut')=>tl.to('#open-cam',{...p,duration:b-a,ease:e},T(a));
+    
+
+    const f0=free(780,370,1440/840,960,540);
+    tl.fromTo('#open-cam',{...f0},{...free(780,370,1440/840*1.035,960,540),duration:1.2,ease:'none'},0);
+    cam(free(0,0,.78,650,72),1.2,2.05,'power3.inOut');
+    tl.to('#open-edge',{opacity:1,duration:.3},1.6);
+    show(tl,'#open-lock',1.72);show(tl,'#open-name span',1.8);
+    hide(tl,['#open-lock','#open-name'],2.86);
+    window.__timelines=window.__timelines||{};window.__timelines["open"]=tl;
+  })();
+  </script>
+</template>

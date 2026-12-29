@@ -1,0 +1,50 @@
+<template>
+  <style>@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-400-normal.woff2') format('woff2');font-weight:400}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-500-normal.woff2') format('woff2');font-weight:500}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-600-normal.woff2') format('woff2');font-weight:600}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-700-normal.woff2') format('woff2');font-weight:700}@font-face{font-family:'Film Timer';src:url('assets/fonts/jetbrains-mono-700.woff2') format('woff2');font-weight:700}
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Film Inter',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.wipe{position:absolute;inset:0;overflow:hidden;background:#0a0c10}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0}
+.cam .ui{position:absolute;left:0;top:0;width:1920px;height:1200px}
+.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.cap{position:absolute;margin:0;font-weight:600;font-size:80px;line-height:1.04;letter-spacing:-.036em}
+.cap span{display:block}
+.sub{position:absolute;margin:0;font-weight:500;font-size:34px;line-height:1.2;color:#c3cad8;letter-spacing:-.01em}
+.pill{position:absolute;padding:12px 22px;border-radius:10px;background:#0a0c10e6;font-weight:600;font-size:32px;line-height:1;color:#fff}
+.demo{position:absolute;right:40px;bottom:22px;padding:9px 16px;border-radius:8px;background:#0a0c10e0;font-weight:500;font-size:28px;line-height:1.1;color:#b7c0cf}
+.am{color:#ffb74d}.cy{color:#6fd3ff}
+.tc{font-family:'Film Timer',monospace;font-weight:700;color:#ffb74d;letter-spacing:-.02em}
+
+#trim-scrim{position:absolute;left:0;top:0;width:1920px;height:400px;background:linear-gradient(#0a0c10 0%,#0a0c10fa 62%,#0a0c1000 100%)}
+#trim-mark{position:absolute;left:1203.6px;top:885.3px;width:3px;height:314.7px;background:#ffb74d}
+#trim-mark b{position:absolute;left:0;top:-34px;padding:6px 9px;border-radius:6px 6px 6px 0;background:#ffb74d;color:#1b1206;font-size:21px;line-height:1;white-space:nowrap}
+
+  </style>
+  <div id="root" data-composition-id="trim" data-width="1920" data-height="1080">
+  <div id="trim-wipe" class="wipe">
+    <div id="trim-cam" class="cam"><video id="trim-ui" class="clip ui" src="assets/video/ui-g.mp4" data-start="0.0000" data-duration="3.0700" data-media-start="0.0000" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video><div id="trim-mark"><b class="tc">0:17.6</b></div></div>
+    <div id="trim-scrim"></div><p id="trim-a" class="cap" style="left:96px;top:72px;font-size:84px"><span>Trim it yourself</span></p><p id="trim-b" class="sub" style="left:100px;top:172px;font-size:36px">Manual trims use no AI credits.</p>
+    <video id="trim-replay" class="clip full" src="assets/video/replay.mp4" data-start="3.0500" data-duration="2.1900" data-media-start="0.0000" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video>
+  </div>
+  </div>
+  <script src="assets/gsap.min.js"></script>
+  <script>
+  (() => {
+    // Camera: put UI point (u,v), in the app's 1440x900 space, at (ax,ay) on screen at scale s. pose() also keeps the app covering the frame.
+    const k=1920/1440,free=(u,v,s,ax=960,ay=540)=>({x:ax-u*k*s,y:ay-v*k*s,scale:s});
+    const pose=(u,v,s,ax,ay)=>{const p=free(u,v,s,ax,ay);p.x=Math.min(0,Math.max(1920-1920*s,p.x));p.y=Math.min(0,Math.max(1080-1200*s,p.y));return p};
+    const show=(tl,sel,at,d=.24)=>tl.fromTo(sel,{opacity:0,filter:'blur(8px)'},{opacity:1,filter:'blur(0px)',duration:d,stagger:.07,ease:'power2.out'},at);
+    const hide=(tl,sel,at)=>tl.to(sel,{opacity:0,filter:'blur(8px)',duration:.16,ease:'power2.in'},at);
+
+    const tl=gsap.timeline({paused:true}), T=t=>Math.max(0,t-29.0000-.005); // T(film seconds); 5 ms early so a set always lands on its own frame
+    const cam=(p,a,b,e='power2.inOut')=>tl.to('#trim-cam',{...p,duration:b-a,ease:e},T(a));
+    
+
+    tl.fromTo('#trim-cam',{...pose(860,560,1.16),filter:'blur(9px)'},{...pose(860,640,1.2),filter:'blur(0px)',duration:.4,ease:'power3.out'},0);
+    cam(pose(930,790,1.95,960,700),29.45,30.1);
+    cam(pose(890,790,1.95,960,700),30.3,31.66,'power1.inOut');
+    tl.fromTo('#trim-mark',{opacity:0,scaleY:0,transformOrigin:'0 100%'},{opacity:1,scaleY:1,duration:.3,ease:'power2.out'},T(29.95));
+    tl.to('#trim-mark',{opacity:0,duration:.07},T(31.68));
+    tl.fromTo('#trim-scrim',{opacity:0},{opacity:1,duration:.3},T(29.1));show(tl,'#trim-a span',T(29.2));show(tl,'#trim-b',T(29.35));
+    window.__timelines=window.__timelines||{};window.__timelines["trim"]=tl;
+  })();
+  </script>
+</template>

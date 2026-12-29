@@ -1,0 +1,46 @@
+<template>
+  <style>@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-400-normal.woff2') format('woff2');font-weight:400}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-500-normal.woff2') format('woff2');font-weight:500}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-600-normal.woff2') format('woff2');font-weight:600}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-700-normal.woff2') format('woff2');font-weight:700}
+#root{position:absolute;inset:0;overflow:hidden;background:#0a0c10;font-family:'Film Inter',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.cam video,.cam .plate{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:fill}
+.scrim{position:absolute;left:0;right:0;bottom:0;height:400px;background:linear-gradient(to top,#07090d 0%,#07090df5 34%,#07090dbb 62%,#07090d00 100%)}
+.cap{position:absolute;left:104px;bottom:92px;margin:0;font-weight:600;font-size:82px;line-height:1;letter-spacing:-.036em;white-space:nowrap}
+.cap span{display:inline-block;margin-right:.24em}
+.sub{position:absolute;left:108px;bottom:48px;margin:0;font-weight:500;font-size:32px;line-height:1;color:#c3cad8;letter-spacing:-.01em}
+.br{color:#6fd3ff}.mint{color:#5ff0b4}
+
+  </style>
+  <div id="root" data-composition-id="pick" data-width="1920" data-height="1080">
+    <div id="pick-cam" class="cam"><video id="pick-ui" class="clip" src="assets/video/s2.mp4" data-start="0.1" data-duration="5" data-media-start="0" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video></div>
+    <div id="pick-scrim" class="scrim"></div>
+    <p id="pick-a" class="cap "><span>Start</span><span>from</span><span>scratch,</span></p><p id="pick-b" class="cap "><span>describe</span><span>it</span><span>to</span><span class="br">AI,</span></p><p id="pick-c" class="cap "><span>or</span><span>choose</span><span>from</span><span class="br">25</span><span>design</span><span>kits</span></p><p id="pick-d" class="cap "><span class="br">5</span><span>of</span><span>them</span><span>animated</span></p>
+  </div>
+  <script src="assets/gsap.min.js"></script>
+  <script>
+  (() => {
+    // Camera: put UI point (u,v), in the app's 1440x810 space, at (ax,ay) on screen at scale s.
+    const pose=(u,v,s,ax=960,ay=540)=>{const k=1920/1440;let x=ax-u*k*s,y=ay-v*k*s;if(s>=1){x=Math.min(0,Math.max(1920-1920*s,x));y=Math.min(0,Math.max(1080-1080*s,y));}return{x,y,scale:s}};
+    const free=(u,v,s,ax,ay)=>{const k=1920/1440;return{x:ax-u*k*s,y:ay-v*k*s,scale:s}};
+    // Titles: words resolve in place, then hold still. Exits are shorter than entrances.
+    const words=(tl,sel,at,step=.07)=>tl.fromTo(sel+' span',{opacity:0,filter:'blur(9px)'},{opacity:1,filter:'blur(0px)',duration:.2,stagger:step,ease:'power2.out'},at);
+    const out=(tl,sel,at)=>tl.to(sel,{opacity:0,filter:'blur(8px)',duration:.16,ease:'power2.in'},at);
+
+    const tl=gsap.timeline({paused:true});
+
+    const c=(p,at,d,e='power2.inOut')=>tl.to('#pick-cam',{...p,duration:d,ease:e},at);
+    tl.fromTo('#pick-cam',{...pose(900,300,1.12),x:760,filter:'blur(16px)'},{...pose(900,250,1.12),filter:'blur(0px)',duration:.42,ease:'expo.out'},0);
+    c(pose(735,400,1.62),.52,.5);
+    c(pose(720,360,1.36,960,470),1.28,.42);
+    c(pose(720,400,1.08),2.5,.45);
+    c(pose(560,410,1.16),3.75,.45);
+    c(pose(289,440,2.05,960,560),4.32,.6,'power2.inOut');
+    tl.fromTo('#pick-scrim',{opacity:0},{opacity:1,duration:.3},1.3);
+    words(tl,'#pick-a',1.36);out(tl,'#pick-a',2.02);
+    words(tl,'#pick-b',2.14);out(tl,'#pick-b',2.76);
+    words(tl,'#pick-c',2.9,.06);out(tl,'#pick-c',4.06);
+    words(tl,'#pick-d',4.18,.05);
+    tl.to('#pick-cam',{filter:'blur(10px)',duration:.12},4.98);
+    window.__timelines=window.__timelines||{};window.__timelines["pick"]=tl;
+  })();
+  </script>
+</template>

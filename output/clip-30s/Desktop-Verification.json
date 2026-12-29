@@ -1,0 +1,102 @@
+{
+  "original": {
+    "file": "Before-30s.mp4",
+    "duration": 30,
+    "video": {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "24/1",
+      "time_base": "1/12288",
+      "start_time": "0.000000",
+      "duration_ts": 368640,
+      "duration": "30.000000",
+      "nb_frames": "720"
+    },
+    "audio": {
+      "codec_name": "aac",
+      "codec_type": "audio",
+      "sample_rate": "44100",
+      "channels": 1,
+      "r_frame_rate": "0/0",
+      "time_base": "1/44100",
+      "start_time": "0.000000",
+      "duration_ts": 1323000,
+      "duration": "30.000000",
+      "nb_frames": "1293"
+    },
+    "aacSHA256": "118e3969068fb8b79b715c87269f8d8512b2aa1abc461b6aadb60ff64219ffa3",
+    "pcmSHA256": "956418aa288453e62ff7909311b0ab7749d738949163a2688fb562f8c817f3b3",
+    "packetTimingSHA256": "ac945a714a3fcea62eeefa2d159b1c5d261d0e4266266a21137584e0a1494bea",
+    "fileSHA256": "54b2d90f36b994faeb305fbddaacb727184c954e44e185dca57e91931558825a"
+  },
+  "outputs": [
+    {
+      "file": "night-run-desktop-qa.mp4",
+      "duration": 30,
+      "video": {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1920,
+        "height": 1080,
+        "r_frame_rate": "30/1",
+        "time_base": "1/15360",
+        "start_time": "0.000000",
+        "duration_ts": 460800,
+        "duration": "30.000000",
+        "nb_frames": "900"
+      },
+      "audio": {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 1,
+        "r_frame_rate": "0/0",
+        "time_base": "1/44100",
+        "start_time": "0.000000",
+        "duration_ts": 1323000,
+        "duration": "30.000000",
+        "nb_frames": "1293"
+      },
+      "aacSHA256": "118e3969068fb8b79b715c87269f8d8512b2aa1abc461b6aadb60ff64219ffa3",
+      "pcmSHA256": "956418aa288453e62ff7909311b0ab7749d738949163a2688fb562f8c817f3b3",
+      "packetTimingSHA256": "ac945a714a3fcea62eeefa2d159b1c5d261d0e4266266a21137584e0a1494bea",
+      "fileSHA256": "910c14b3c52a70c6c8191a372ddbc6534c7baf80b05aafe115e6041eb75b30a8",
+      "copy": "Fixed-Desktop-Export.mp4"
+    },
+    {
+      "file": "night-run-desktop-qa_9x16.mp4",
+      "duration": 30,
+      "video": {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "r_frame_rate": "30/1",
+        "time_base": "1/15360",
+        "start_time": "0.000000",
+        "duration_ts": 460800,
+        "duration": "30.000000",
+        "nb_frames": "900"
+      },
+      "audio": {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "sample_rate": "44100",
+        "channels": 1,
+        "r_frame_rate": "0/0",
+        "time_base": "1/44100",
+        "start_time": "0.000000",
+        "duration_ts": 1323000,
+        "duration": "30.000000",
+        "nb_frames": "1293"
+      },
+      "aacSHA256": "118e3969068fb8b79b715c87269f8d8512b2aa1abc461b6aadb60ff64219ffa3",
+      "pcmSHA256": "956418aa288453e62ff7909311b0ab7749d738949163a2688fb562f8c817f3b3",
+      "packetTimingSHA256": "ac945a714a3fcea62eeefa2d159b1c5d261d0e4266266a21137584e0a1494bea",
+      "fileSHA256": "8b8413f9191b6c0f5c35ea2097149f975b05d2c0bf4246e78174887e6f01781a",
+      "copy": "Desktop-Variant-1080x1920.mp4"
+    }
+  ]
+}

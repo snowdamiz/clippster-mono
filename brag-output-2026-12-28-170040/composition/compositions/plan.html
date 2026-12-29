@@ -1,0 +1,82 @@
+<template>
+  <style>@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-400-normal.woff2') format('woff2');font-weight:400}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-500-normal.woff2') format('woff2');font-weight:500}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-600-normal.woff2') format('woff2');font-weight:600}@font-face{font-family:'Film Inter';src:url('assets/fonts/inter-latin-700-normal.woff2') format('woff2');font-weight:700}@font-face{font-family:'Film Timer';src:url('assets/fonts/jetbrains-mono-700.woff2') format('woff2');font-weight:700}
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Film Inter',sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.wipe{position:absolute;inset:0;overflow:hidden;background:#0a0c10}
+.cam{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0}
+.cam .ui{position:absolute;left:0;top:0;width:1920px;height:1200px}
+.full{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.cap{position:absolute;margin:0;font-weight:600;font-size:80px;line-height:1.04;letter-spacing:-.036em}
+.cap span{display:block}
+.sub{position:absolute;margin:0;font-weight:500;font-size:34px;line-height:1.2;color:#c3cad8;letter-spacing:-.01em}
+.pill{position:absolute;padding:12px 22px;border-radius:10px;background:#0a0c10e6;font-weight:600;font-size:32px;line-height:1;color:#fff}
+.demo{position:absolute;right:40px;bottom:22px;padding:9px 16px;border-radius:8px;background:#0a0c10e0;font-weight:500;font-size:28px;line-height:1.1;color:#b7c0cf}
+.am{color:#ffb74d}.cy{color:#6fd3ff}
+.tc{font-family:'Film Timer',monospace;font-weight:700;color:#ffb74d;letter-spacing:-.02em}
+
+#plan-right{position:absolute;left:890px;top:0;width:1030px;height:1080px;background:#0a0c10}
+.p-tile{position:absolute;left:0;top:0;width:844px;height:475px;transform-origin:0 0;border-radius:14px;overflow:hidden}
+.p-tile img{width:100%;height:100%;display:block}
+#p-gate{z-index:5}#p-near{z-index:4}
+.p-tc{position:absolute;z-index:8;opacity:0}#p-tc0{padding:6px 14px;background:#0a0c10d9;border-radius:9px}
+.p-tc span{display:block}.p-tc .b{position:absolute;left:0;top:0;opacity:0}#p-tc0 .b{left:14px;top:6px}
+#p-play{position:absolute;left:980px;top:626px;width:844px;height:4px;background:#ffb74d;transform-origin:0 50%}
+
+  </style>
+  <div id="root" data-composition-id="plan" data-width="1920" data-height="1080">
+  <div id="plan-wipe" class="wipe">
+    <div id="plan-cam" class="cam"><img class="ui" src="assets/img/plate-c.jpg" alt=""><video id="plan-ui" class="clip ui" src="assets/video/ui-c.mp4" data-start="0.2000" data-duration="8.0000" data-media-start="0.0000" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video></div>
+    <div id="plan-right">
+    </div>
+    <div id="plan-strip"><div class="p-tile" id="p-near"><img src="assets/img/t-near.jpg" alt=""></div><div class="p-tile" id="p-start"><img src="assets/img/t-start.jpg" alt=""></div><div class="p-tile" id="p-sprint"><img src="assets/img/t-sprint.jpg" alt=""></div><div class="p-tile" id="p-gate"><img src="assets/img/t-gate.jpg" alt=""></div><div class="p-tile" id="p-end"><img src="assets/img/t-end.jpg" alt=""></div><div class="tc p-tc" id="p-tc0" style="left:1004px;top:499px;font-size:56px"><span class="a">0:00.0</span><span class="b">0:00.0</span></div><div class="tc p-tc" id="p-tc1" style="left:980px;top:780px;font-size:34px"><span class="a">0:08.0</span><span class="b">0:05.0</span></div><div class="tc p-tc" id="p-tc2" style="left:1195px;top:780px;font-size:34px"><span class="a">0:15.0</span><span class="b">0:12.0</span></div><div class="tc p-tc" id="p-tc3" style="left:1409px;top:780px;font-size:34px"><span class="a">0:21.0</span><span class="b">0:20.0</span></div><div class="tc p-tc" id="p-tc4" style="left:1624px;top:780px;font-size:34px"><span class="a">0:26.0</span><span class="b">0:26.0</span></div><div id="p-play"></div></div>
+    <p id="plan-a" class="cap" style="left:978px;top:190px;font-size:60px"><span>Your raw clips</span></p><p id="plan-b" class="cap" style="left:978px;top:872px;font-size:64px"><span>Talk through the plan</span></p><p id="plan-c" class="cap" style="left:978px;top:872px;font-size:64px"><span>Change the opening</span></p><p id="plan-d" class="cap" style="left:978px;top:858px;font-size:64px"><span>Planning is free</span></p>
+    <p id="plan-e" class="sub" style="left:981px;top:932px;font-size:38px">Credit balance required</p>
+    <p id="plan-demo" class="demo">Demo project. AI replies are simulated.</p>
+  </div>
+  </div>
+  <script src="assets/gsap.min.js"></script>
+  <script>
+  (() => {
+    // Camera: put UI point (u,v), in the app's 1440x900 space, at (ax,ay) on screen at scale s. pose() also keeps the app covering the frame.
+    const k=1920/1440,free=(u,v,s,ax=960,ay=540)=>({x:ax-u*k*s,y:ay-v*k*s,scale:s});
+    const pose=(u,v,s,ax,ay)=>{const p=free(u,v,s,ax,ay);p.x=Math.min(0,Math.max(1920-1920*s,p.x));p.y=Math.min(0,Math.max(1080-1200*s,p.y));return p};
+    const show=(tl,sel,at,d=.24)=>tl.fromTo(sel,{opacity:0,filter:'blur(8px)'},{opacity:1,filter:'blur(0px)',duration:d,stagger:.07,ease:'power2.out'},at);
+    const hide=(tl,sel,at)=>tl.to(sel,{opacity:0,filter:'blur(8px)',duration:.16,ease:'power2.in'},at);
+
+    const tl=gsap.timeline({paused:true}), T=t=>Math.max(0,t-8.8000-.005); // T(film seconds); 5 ms early so a set always lands on its own frame
+    const cam=(p,a,b,e='power2.inOut')=>tl.to('#plan-cam',{...p,duration:b-a,ease:e},T(a));
+    tl.fromTo('#plan-wipe',{clipPath:'inset(0% 100% 0% 0%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:0.42,ease:'power2.inOut'},0);
+
+    tl.set('#plan-cam',free(0,143,1.72,60,14),0);
+    tl.set('#p-near',{x:1268,y:300,scale:0.3175,opacity:0},0);
+    tl.set('#p-start',{x:980,y:300,scale:0.3175,opacity:0},0);
+    tl.set('#p-sprint',{x:1556,y:300,scale:0.3175,opacity:0},0);
+    tl.set('#p-gate',{x:1556,y:300,scale:0.3175,opacity:0},0);
+    tl.set('#p-end',{x:1556,y:300,scale:0.3175,opacity:0},0);
+    tl.to('#p-start',{opacity:1,duration:.2},T(9.30));
+    tl.to('#p-near',{opacity:1,duration:.2},T(9.40));
+    tl.to('#p-gate',{opacity:1,duration:.2},T(9.50));
+    tl.to('#p-near',{x:980.0,y:112.0,scale:1.0000,duration:.5,ease:'power3.inOut'},T(10.84));
+    tl.to('#p-start',{x:980.0,y:650.0,scale:0.2370,duration:.5,ease:'power3.inOut'},T(10.84));
+    tl.set('#p-sprint',{opacity:1},T(10.84));
+    tl.to('#p-sprint',{x:1194.7,y:650.0,scale:0.2370,duration:.5,ease:'power3.inOut'},T(10.84));
+    tl.to('#p-gate',{x:1409.3,y:650.0,scale:0.2370,duration:.5,ease:'power3.inOut'},T(10.84));
+    tl.fromTo('#p-end',{x:1624.0,y:690.0,scale:0.2370,opacity:0},{y:650.0,opacity:1,duration:.3,ease:'power3.out',immediateRender:false},T(11.1));
+    tl.to('#p-gate',{x:980.0,y:112.0,scale:1.0000,duration:.62,ease:'power3.inOut'},T(13.32));
+    tl.to('#p-near',{x:1194.7,y:650.0,scale:0.2370,duration:.62,ease:'power3.inOut'},T(13.32));
+    tl.to('#p-sprint',{x:1409.3,y:650.0,scale:0.2370,duration:.62,ease:'power3.inOut'},T(13.32));
+
+    show(tl,'#plan-a span',T(9.25));hide(tl,'#plan-a',T(10.8));
+    tl.fromTo('#p-play',{scaleX:0},{scaleX:1,duration:.55,ease:'power2.inOut'},T(11.0));
+    tl.to('.p-tc',{opacity:1,duration:.2,stagger:.09},T(11.05));
+    // the plan updates: every start time after the opening rolls to its new value
+    [1,2,3].forEach((i)=>{tl.to('#p-tc'+i+' .a',{y:-22,opacity:0,duration:.18,ease:'power2.in'},T(13.42+i*.07));tl.fromTo('#p-tc'+i+' .b',{y:22,opacity:0},{y:0,opacity:1,duration:.22,ease:'power2.out'},T(13.58+i*.07));});
+    show(tl,'#plan-b span',T(9.5));hide(tl,'#plan-b',T(11.95));show(tl,'#plan-c span',T(12.15));hide(tl,'#plan-c',T(13.95));
+    show(tl,'#plan-d span',T(14.15));show(tl,'#plan-e',T(14.3));
+    tl.fromTo('#plan-demo',{opacity:0},{opacity:1,duration:.3},T(9.3));
+    // over to the build button
+    tl.to(['#plan-right','#plan-strip','#plan-d','#plan-e'],{x:1000,opacity:0,duration:.5,ease:'power2.in'},T(15.72));
+    cam(free(180,470,2.6,960,470),15.78,16.42);
+    window.__timelines=window.__timelines||{};window.__timelines["plan"]=tl;
+  })();
+  </script>
+</template>
