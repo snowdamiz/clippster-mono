@@ -154,6 +154,8 @@ defmodule ClippsterServer.Credits do
   """
   def confirm_transaction(tx_signature) do
     Repo.transaction(fn ->
+      ClippsterServer.CryptoSettlement.claim!(tx_signature)
+
       transaction =
         CreditTransaction
         |> where([t], t.tx_signature == ^tx_signature)
@@ -275,6 +277,10 @@ defmodule ClippsterServer.Credits do
   Deducts hours from user balance (for video processing)
   """
   def deduct_credits(user_id, hours) do
+    with {:ok, _} <- ClippsterServer.CreditAmount.positive(hours), do: debit_user(user_id, hours)
+  end
+
+  defp debit_user(user_id, hours) do
     Repo.transaction(fn ->
       user_credit = lock_user_credits(user_id)
 
@@ -336,8 +342,8 @@ defmodule ClippsterServer.Credits do
     else
       # Try to deduct from member's org allocation
       case Organizations.deduct_member_credits(organization_id, user_id, hours) do
-        {:ok, _allocation} ->
-          {:ok, %{source: :organization, org_id: organization_id}}
+        {:ok, source} ->
+          {:ok, %{source: :organization, funding: source, org_id: organization_id}}
 
         {:error, :insufficient_credits} ->
           # Get remaining allocation for error message
@@ -485,6 +491,33 @@ defmodule ClippsterServer.Credits do
   Creates a new processing job record when credits are deducted.
   Returns {:ok, job} with the job_id that can be used for cancellation.
   """
+  def charge_job(user_id, hours, opts, debit) do
+    Repo.transaction(fn ->
+      case debit.() do
+        {:ok, amount, source} ->
+          opts = Keyword.put(opts, :pool_funded, source == :pool)
+
+          opts =
+            if source in [:pool, :organization],
+              do: opts,
+              else: Keyword.delete(opts, :organization_id)
+
+          case create_processing_job(user_id, amount, hours, opts) do
+            {:ok, job} -> %{credits: amount, job_id: job.id, credit_source: source}
+            {:error, reason} -> Repo.rollback({:error, :deduction_failed, reason})
+          end
+
+        error ->
+          Repo.rollback(error)
+      end
+    end)
+    |> case do
+      {:error, reason} when is_tuple(reason) -> reason
+      {:error, reason} -> {:error, :deduction_failed, reason}
+      result -> result
+    end
+  end
+
   def create_processing_job(user_id, credits_deducted, duration_hours, opts \\ []) do
     attrs = %{
       user_id: user_id,
@@ -494,6 +527,7 @@ defmodule ClippsterServer.Credits do
       project_id: Keyword.get(opts, :project_id),
       video_url: Keyword.get(opts, :video_url),
       job_type: Keyword.get(opts, :job_type, "clip_detection"),
+      pool_funded: Keyword.get(opts, :pool_funded, false),
       organization_id: Keyword.get(opts, :organization_id)
     }
 
@@ -551,6 +585,7 @@ defmodule ClippsterServer.Credits do
   """
   def cancel_processing_job(job_id, user_id, reason \\ "User cancelled") do
     Repo.transaction(fn ->
+      Repo.one(from j in ProcessingJob, where: j.id == ^job_id, lock: "FOR UPDATE")
       # Get and validate the job
       job =
         case get_processing_job(job_id, user_id) do
@@ -578,8 +613,7 @@ defmodule ClippsterServer.Credits do
         |> ProcessingJob.cancel_changeset(refund_amount, reason)
         |> Repo.update()
 
-      # Add credits back to user's balance
-      {:ok, _updated_credit} = add_credits(user_id, Decimal.to_float(refund_amount))
+      refund!(job)
 
       IO.puts(
         "[Credits] Refunded #{Decimal.to_string(refund_amount)} credits to user #{user_id} for cancelled job #{job_id}"
@@ -640,33 +674,40 @@ defmodule ClippsterServer.Credits do
   Marks a processing job as completed.
   """
   def complete_processing_job(job_id, result_data \\ nil) do
-    case Repo.get(ProcessingJob, job_id) do
-      nil ->
-        {:error, :not_found}
+    Repo.transaction(fn ->
+      job =
+        Repo.one(from j in ProcessingJob, where: j.id == ^job_id, lock: "FOR UPDATE") ||
+          Repo.rollback(:not_found)
 
-      job ->
-        job
-        |> ProcessingJob.complete_changeset(result_data)
-        |> Repo.update()
-    end
+      unless job.status == "processing", do: Repo.rollback(:job_not_cancellable)
+      job |> ProcessingJob.complete_changeset(result_data) |> Repo.update!()
+    end)
   end
 
   @doc """
   Marks a processing job as failed.
-  Note: Failed jobs do NOT automatically refund credits.
-  Admin intervention may be needed for failed job refunds.
   """
   def fail_processing_job(job_id, error_info \\ nil) do
-    case Repo.get(ProcessingJob, job_id) do
-      nil ->
-        {:error, :not_found}
+    Repo.transaction(fn ->
+      job =
+        Repo.one(from j in ProcessingJob, where: j.id == ^job_id, lock: "FOR UPDATE") ||
+          Repo.rollback(:not_found)
 
-      job ->
-        job
-        |> ProcessingJob.fail_changeset(error_info)
-        |> Repo.update()
-    end
+      unless ProcessingJob.can_cancel?(job), do: Repo.rollback(:job_not_cancellable)
+      refund!(job)
+
+      job
+      |> ProcessingJob.fail_changeset(error_info)
+      |> Ecto.Changeset.change(credits_refunded: job.credits_deducted)
+      |> Repo.update!()
+    end)
   end
+
+  defp refund!(%{organization_id: nil} = job) do
+    {:ok, _} = add_credits(job.user_id, Decimal.to_float(job.credits_deducted))
+  end
+
+  defp refund!(job), do: ClippsterServer.Organizations.refund_member!(job)
 
   @doc """
   Lists all processing jobs for a user.

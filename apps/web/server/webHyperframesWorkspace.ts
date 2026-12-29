@@ -47,7 +47,7 @@ export class WebHyperframesWorkspace implements VideoWorkspace {
 
   render(outputPath: string, options: RequestOptions & { fps?: number; crf?: number; files?: Record<string, string> } = {}) {
     const { fps, crf, files, ...request } = options
-    return this.bridge.request<{ outputPath: string; bytes: number; duration: number | null; warnings: string[] }>(
+    return this.bridge.request<{ outputPath: string; bytes: number; duration: number | null; warnings: string[]; audioCopied: boolean }>(
       'render', { projectDir: this.projectDir, outputPath, fps, crf, files }, request,
     )
   }

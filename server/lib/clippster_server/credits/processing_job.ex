@@ -21,6 +21,7 @@ defmodule ClippsterServer.Credits.ProcessingJob do
     field :project_id, :string
     field :job_type, :string, default: "clip_detection"
     field :organization_id, :id
+    field :pool_funded, :boolean, default: false
     field :cancelled_at, :utc_datetime
     field :refund_reason, :string
 
@@ -40,7 +41,8 @@ defmodule ClippsterServer.Credits.ProcessingJob do
       :video_url,
       :project_id,
       :job_type,
-      :organization_id
+      :organization_id,
+      :pool_funded
     ])
     |> validate_required([:user_id, :video_duration_hours, :credits_deducted, :status])
     |> validate_inclusion(:status, ["processing", "completed", "failed", "cancelled"])

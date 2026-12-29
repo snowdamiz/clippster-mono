@@ -121,6 +121,8 @@
           <option v-for="profile in creatorProfiles" :key="profile.id" :value="profile.id">{{ profile.name }}</option>
         </select>
       </Field>
+      <ProductionSettings v-model="production" :reference="start==='media' && !!example" :playbook="true" />
+      <label v-if="creatorProfileId" class="flex items-center gap-2 text-sm text-fg"><input v-model="remember" type="checkbox" />Remember style and voice for this creator on this device</label>
       <Field label="Do you want motion graphics?" for="ai-video-motion">
         <select
           id="ai-video-motion"
@@ -140,7 +142,7 @@
         </span>
       </label>
       <label class="flex items-center gap-2 text-sm text-fg">
-        <input v-model="usePlaybook" type="checkbox" class="accent-brand" />
+        <input v-model="usePlaybook" :disabled="production.style==='creator'" type="checkbox" class="accent-brand" />
         Use the Creator Edit Playbook for this project
       </label>
       <Button
@@ -250,6 +252,8 @@
   import type { LibrarySource } from '../library';
   import type { StartingSources } from '../startingSources';
   import { apiErrorMessage, listCreatorProfiles, saveCreatorVideoPlaybook, type VideoCreatorProfile } from '../api';
+  import ProductionSettings from './ProductionSettings.vue';
+  import { defaults, type Production } from '../director/production';
   import type { MotionGraphicsLevel } from '../types';
   import LibraryPicker from './LibraryPicker.vue';
 
@@ -264,6 +268,7 @@
         name: string;
         creatorProfileId: number | null;
         playbookEnabled: boolean;
+        production: Production;
         motionGraphics: MotionGraphicsLevel;
         composeMusic: boolean;
       } & StartingSources,
@@ -278,6 +283,24 @@
   const creatorProfileId = ref<number | null>(null);
   const creatorProfiles = ref<VideoCreatorProfile[]>([]);
   const usePlaybook = ref(false);
+  const production = ref({...defaults});
+  const remember = ref(false);
+  const settingsKey = () => 'ai-video:production:'+creatorProfileId.value;
+  watch(creatorProfileId,id=>{
+    const saved = id && localStorage.getItem(settingsKey());
+    remember.value=!!saved;
+    try{
+      production.value={...defaults,...(saved ? JSON.parse(saved) : {})};
+    }catch{
+      production.value={...defaults};
+      remember.value=false;
+    }
+    if(start.value==='media' && example.value)production.value.style='reference';
+  });
+  watch(()=>production.value.style,style=>{
+    if(style==='creator')usePlaybook.value=true;
+    if(['motion','launch','type'].includes(style)) motionGraphics.value='full';
+  });
   const motionGraphics = ref<MotionGraphicsLevel>('light');
   const composeMusic = ref(false);
   const editingPreferences = ref(false);
@@ -311,6 +334,10 @@
     if (exampleFile.value) return { kind: 'upload', value: exampleFile.value };
     return isExampleLink(exampleUrl.value) ? { kind: 'url', value: exampleUrl.value.trim() } : null;
   });
+  watch(()=>start.value==='media' && !!example.value,active=>{
+    if(active)production.value.style='reference';
+    else if(production.value.style==='reference')production.value.style='auto';
+  });
   const canCreate = computed(
     () => start.value === 'blank' || (!exampleError.value && (files.value.length > 0 || !!example.value))
   );
@@ -326,6 +353,8 @@
       name.value = '';
       creatorProfileId.value = null;
       usePlaybook.value = false;
+      production.value={...defaults};
+      remember.value=false;
       motionGraphics.value = 'light';
       composeMusic.value = false;
       audience.value = '';
@@ -408,7 +437,12 @@
       saving.value = false;
     }
     const media = start.value === 'media';
+    if(creatorProfileId.value){
+      if(remember.value)localStorage.setItem(settingsKey(),JSON.stringify({...production.value,style:production.value.style==='reference'?'auto':production.value.style}));
+      else localStorage.removeItem(settingsKey());
+    }
     emit('confirm', {
+      production: {...production.value,style:start.value==='media' && example.value?'reference':production.value.style},
       name: name.value.trim(),
       creatorProfileId: creatorProfileId.value,
       playbookEnabled: usePlaybook.value,

@@ -107,6 +107,29 @@ export function kitScript(style: EditStyle | undefined): string {
     /** A slow push for the whole scene so no stretch looks frozen. */
     drift: (tl, targets, duration, { scale = 1.06, at = 0 } = {}) =>
       tl.fromTo(all(targets), { scale: 1 }, { scale, duration, ease: "none" }, at),
+    /** Draw SVG paths at their true lengths. */
+    trace: (tl, targets, at, { duration=0.7, stagger=0.06 }={}) => {
+      all(targets).forEach((el,i)=>{
+        const length=el.getTotalLength();
+        tl.set(el,{strokeDasharray:length,strokeDashoffset:length},0);
+        tl.to(el,{strokeDashoffset:0,duration,ease:ease.inOut},at+i*stagger);
+      });
+      return tl;
+    },
+    /** Camera move on a group, focused on a normalized point inside it. */
+    focus: (tl, target, at, { x=0.5,y=0.5,scale=1.18,duration=0.65 }={}) =>
+      tl.to(target,{transformOrigin:"50% 50%",scale,
+        xPercent:Math.max((1-scale)*50,Math.min((scale-1)*50,(0.5-x)*scale*100)),
+        yPercent:Math.max((1-scale)*50,Math.min((scale-1)*50,(0.5-y)*scale*100)),duration,ease:ease.inOut},at),
+    /** Parallax layers ordered from far to near. */
+    depth: (tl,targets,at,{x=32,y=12,duration=1}={})=>{
+      const layers=all(targets);
+      layers.forEach((layer,i)=>{
+        const factor=(i+1)/layers.length;
+        tl.fromTo(layer,{x:factor*x,y:factor*y},{x:0,y:0,duration,ease:ease.out},at);
+      });
+      return tl;
+    },
     /** Leave: fade and lift out. */
     exit: (tl, targets, at, { y = -24, duration = 0.3 } = {}) =>
       tl.to(all(targets), { opacity: 0, y, duration, ease: ease.in }, at),

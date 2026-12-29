@@ -20,7 +20,37 @@ export function useStudioCanvasRecorder() {
   const elapsedSeconds = ref(0);
 
   let mediaRecorder: MediaRecorder | null = null;
-  let chunks: Blob[] = [];
+  const drafts = () => navigator.storage.getDirectory().then(root =>
+    root.getDirectoryHandle('studio-recordings', { create: true }));
+  let pending = Promise.resolve();
+  let draftName = '';
+
+  async function saveDraft(name: string): Promise<StudioRecordingResult> {
+    const directory = await drafts();
+    const draft = await directory.getDirectoryHandle(name);
+    const parts: File[] = [];
+    for await (const [key, handle] of draft.entries()) {
+      if (handle.kind === 'file' && key.endsWith('.part')) {
+        const file = await (handle as FileSystemFileHandle).getFile();
+        if (file.size) parts.push(file);
+      }
+    }
+    if (!parts.length) throw new Error('Recording has no saved frames');
+    const file = new Blob(parts.sort((a, b) => a.name.localeCompare(b.name)));
+    const bytes = Array.from(new Uint8Array(await file.arrayBuffer()));
+    const result = await invoke<StudioRecordingResult>('studio_save_recording', { bytes });
+    await directory.removeEntry(name, { recursive: true });
+    return result;
+  }
+
+  async function recover(): Promise<StudioRecordingResult | null> {
+    const directory = await drafts();
+    for await (const [name, handle] of directory.entries()) {
+      if (handle.kind === 'directory' && name.endsWith('.webm') &&
+          window.confirm('Recover your unfinished Studio recording?')) return saveDraft(name);
+    }
+    return null;
+  }
   let timerInterval: ReturnType<typeof setInterval> | null = null;
   let audioContext: AudioContext | null = null;
   let micGainNode: GainNode | null = null;
@@ -133,10 +163,19 @@ export function useStudioCanvasRecorder() {
     const combined = new MediaStream(tracks);
     const mimeType = pickMimeType();
     mediaRecorder = new MediaRecorder(combined, { mimeType });
-    chunks = [];
-
-    mediaRecorder.ondataavailable = (event) => {
-      if (event.data.size > 0) chunks.push(event.data);
+    draftName = crypto.randomUUID() + '.webm';
+    const folder = await (await drafts()).getDirectoryHandle(draftName, { create: true });
+    let index = 0;
+    pending = Promise.resolve();
+    mediaRecorder.ondataavailable = ({ data }) => {
+      if (!data.size) return;
+      pending = pending.then(async () => {
+        const file = await folder.getFileHandle(String(index++).padStart(10, '0') + '.part', { create: true });
+        const writer = await file.createWritable();
+        await writer.write(data);
+        await writer.close();
+      });
+      void pending.catch(error => console.error('Recording write failed', error));
     };
 
     mediaRecorder.start(1000);
@@ -164,12 +203,8 @@ export function useStudioCanvasRecorder() {
 
     cleanupAudio();
 
-    const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
-    chunks = [];
-
-    const bytes = Array.from(new Uint8Array(await blob.arrayBuffer()));
-    const result = await invoke<StudioRecordingResult>('studio_save_recording', { bytes });
-    return result;
+    await pending;
+    return saveDraft(draftName);
   }
 
   function dispose() {
@@ -178,7 +213,6 @@ export function useStudioCanvasRecorder() {
       mediaRecorder.stop();
     }
     mediaRecorder = null;
-    chunks = [];
     isRecording.value = false;
     cleanupAudio();
   }
@@ -189,6 +223,7 @@ export function useStudioCanvasRecorder() {
     start,
     stop,
     dispose,
+    recover,
     setMicVolume,
     setShareAudioVolume,
   };

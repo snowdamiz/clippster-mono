@@ -169,6 +169,14 @@ defmodule ClippsterServerWeb.OrganizationController do
             conn
             |> put_status(403)
             |> json(%{success: false, error: "Only the owner can delete the organization"})
+
+          {:error, _} ->
+            conn
+            |> put_status(502)
+            |> json(%{
+              success: false,
+              error: "Could not confirm billing cancellation. Organization retained."
+            })
         end
     end
   end
@@ -902,6 +910,9 @@ defmodule ClippsterServerWeb.OrganizationController do
         conn
         |> put_status(400)
         |> json(%{success: false, error: "User is not a member of this organization"})
+
+      {:error, :invalid_amount} ->
+        conn |> put_status(422) |> json(%{success: false, error: "Credits must be positive"})
 
       {:error, :insufficient_org_credits} ->
         conn

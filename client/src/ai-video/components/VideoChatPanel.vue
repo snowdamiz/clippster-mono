@@ -4,6 +4,7 @@
    * missing and keeps a plan); while a build runs it narrates; afterwards each message is a paid change.
    */
   import { computed, nextTick, ref, watch } from 'vue';
+  import StoryboardReview from './StoryboardReview.vue';
   import { Sparkles } from 'lucide-vue-next';
   import ChatChip from '@/components/create/chat/ChatChip.vue';
   import ChatComposer from '@/components/create/chat/ChatComposer.vue';
@@ -159,7 +160,7 @@
     const credits = policy.value?.credits;
     if (!credits) return '';
     return document.value
-      ? `Changes use ${credits.revise} credits each`
+      ? `AI changes use ${credits.revise} credits each · Manual edits are free`
       : `Planning is free · building uses ${goCost.value ?? credits.generate} credits`;
   });
 
@@ -213,12 +214,11 @@
     </div>
 
     <div class="flex shrink-0 flex-col gap-2 border-t border-line-subtle p-3">
-      <Button v-if="!document" variant="primary" block :disabled="!canBuild" @click="project.build()">
-        <Sparkles />
-        {{ plan ? 'Build this video' : 'Just build it' }}
-        <template v-if="goCost !== null">· {{ goCost }} credits</template>
+      <StoryboardReview v-if="(plan || document?.storyboard) && (document || !planDraft.trim())" />
+      <Button v-else-if="!document" variant="primary" block :disabled="!canBuild" @click="project.sendPlan(planDraft.trim() || 'Create a storyboard from my project and sources for review.')">
+        <Sparkles /> {{ plan ? 'Update storyboard' : 'Plan my video' }}
       </Button>
-      <details v-else class="text-xs text-fg-subtle">
+      <details v-if="document" class="text-xs text-fg-subtle">
         <summary class="cursor-pointer">Suggested changes</summary>
         <div class="mt-2 flex flex-wrap gap-1.5">
           <ChatChip

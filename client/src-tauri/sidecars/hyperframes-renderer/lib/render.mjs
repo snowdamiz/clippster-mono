@@ -2,7 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRenderJob, executeRenderJob } from '@hyperframes/producer';
 import { withRenderSnapshot } from './render-snapshot.mjs';
-import { measureAudio } from './eval.mjs';
+import { evaluateVideo,measureAudio } from './eval.mjs';
+import { restoreSourceAudio } from './source-audio.mjs';
 import { runFfmpeg } from './video-frames.mjs';
 
 const quiet = { info() {}, debug() {}, warn: (m) => console.error(m), error: (m) => console.error(m) };
@@ -21,33 +22,73 @@ async function uniquePath(requested) {
 }
 
 /** Render the workspace's index.html to an MP4, reporting progress as 0..1. */
-export async function render({ projectDir, outputPath: requested, fps = 30, crf = 20, files }, { signal, onProgress }) {
-  await fs.mkdir(path.dirname(requested), { recursive: true });
-  const outputPath = await uniquePath(requested);
-  const job = createRenderJob({ fps, quality: 'high', format: 'mp4', crf, logger: quiet });
-  let last = -1;
-  await withRenderSnapshot(projectDir, files, snapshot => executeRenderJob(
-    job,
-    snapshot,
-    outputPath,
-    (current, message) => {
-      const progress = Math.max(0, Math.min(1, current.progress / 100));
-      if (progress - last >= 0.01 || current.status !== 'rendering') {
-        last = progress;
-        onProgress(progress, current.status, message);
+export async function render({ projectDir, outputPath: requested, fps = 30, crf = 20, files, review, sourceAudio }, { signal, onProgress }) {
+  const dir = path.dirname(requested);
+  await fs.mkdir(dir, { recursive: true });
+  const staging = await fs.mkdtemp(path.join(dir, '.clippster-export-'));
+  try {
+    const master = path.join(staging, 'master.mp4');
+    const video = sourceAudio ? path.join(staging, 'picture.mp4') : master;
+    const job = createRenderJob({ fps, quality: 'high', format: 'mp4', crf, logger: quiet });
+    let last = -1;
+    const audioCopied = await withRenderSnapshot(projectDir, files, async snapshot => {
+      await executeRenderJob(job, snapshot, video, (current, message) => {
+        const progress = Math.max(0, Math.min(1, current.progress / 100));
+        if (progress - last >= 0.01 || current.status !== 'rendering') {
+          last = progress;
+          onProgress(progress * 0.9, current.status, message);
+        }
+      }, signal);
+      if (job.status !== 'complete') throw new Error(job.error || `Render ${job.status}`);
+      if (!sourceAudio) return false;
+      onProgress(0.91, 'review', 'Checking the original soundtrack');
+      return restoreSourceAudio(snapshot, sourceAudio, video, master, {
+        duration: review?.duration ?? job.duration, fps, signal,
+      });
+    });
+
+    const warnings = job.warnings.map(w => w.message ?? String(w));
+    let loudness = null;
+    if (sourceAudio) {
+      if (!audioCopied) warnings.push('Converted the source audio to AAC for MP4 compatibility without adjusting volume.');
+    } else {
+      loudness = await normalizeLoudness(master, { signal }).catch(error => {
+        if (signal?.aborted) throw error;
+        warnings.push(`Loudness check skipped: ${error.message}`);
+        return null;
+      });
+      if (loudness?.changed) warnings.push(loudness.note);
+    }
+    if (review) {
+      onProgress(0.93, 'review', 'Decoding master and checking frames and audio');
+      const report = await reviewExport(master, { ...review, fps }, { signal });
+      for (const finding of report.findings) {
+        if (sourceAudio && finding.code === 'loudness') continue;
+        warnings.push(finding.message);
       }
-    },
-    signal
-  ));
-  if (job.status !== 'complete') throw new Error(job.error || `Render ${job.status}`);
-  const warnings = job.warnings.map((w) => w.message ?? String(w));
-  const loudness = await normalizeLoudness(outputPath, { signal }).catch((error) => {
-    warnings.push(`Loudness check skipped: ${error.message}`);
-    return null;
-  });
-  if (loudness?.changed) warnings.push(loudness.note);
-  const { size } = await fs.stat(outputPath);
-  return { outputPath, bytes: size, duration: job.duration ?? null, warnings, loudness };
+    }
+    signal?.throwIfAborted();
+    const { size } = await fs.stat(master);
+    const outputPath = await uniquePath(requested);
+    await fs.rename(master, outputPath);
+    return { outputPath, bytes: size, duration: job.duration ?? null, warnings, loudness, audioCopied };
+  } finally {
+    await fs.rm(staging, { recursive: true, force: true });
+  }
+}
+
+export async function reviewExport(file,target,{signal}={}){
+  const decode=await runFfmpeg(['-v','error','-xerror','-i',file,'-map','0:v:0','-map','0:a?','-f','null','-'],{signal});
+  if(decode.code!==0)throw Error('The export failed to decode. '+decode.stderr.slice(-180));
+  const report=await evaluateVideo({path:file,target},{signal});
+  const {width,height,fps,duration}=report.format;
+  if(width!==target.width||height!==target.height||Math.abs(fps-target.fps)>0.1||Math.abs(duration-target.duration)>Math.max(0.15,2/fps))
+    throw Error('The encoded dimensions, frame rate or duration differ from the edit.');
+  if(target.voice && (report.audio?.lufs==null||report.audio.lufs < -60))
+    throw Error('Voiceover was requested but the exported mix is silent.');
+  const problem=report.findings.find(f=>f.severity==='error' && ['blank','washout'].includes(f.code));
+  if(problem)throw Error('Review the scene and export again. '+problem.message);
+  return report;
 }
 
 export const TARGET_LUFS = -14;

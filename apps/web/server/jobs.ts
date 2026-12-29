@@ -18,7 +18,7 @@ import { waveformData } from './waveform'
 import { processCreatorSkillClip } from './creatorSkillProcess'
 import { CreatorSkillApi } from './creatorSkillApi'
 export class Jobs {
-  private running: { job: StoredJob; abort: AbortController; promise: Promise<void> } | null = null
+  private running = new Map<string, { job: StoredJob; abort: AbortController; promise: Promise<void> }>()
   private stopped = false
   private cancellations = new Set<string>()
   private preparationAbort = new AbortController()
@@ -96,9 +96,9 @@ export class Jobs {
   ) {
     this.assertIdle(projectId, session.owner)
     requireValue(
-      this.store.activeJobs().filter((job) => job.owner === session.owner && (kind === 'import' ? job.kind === 'import' : job.kind !== 'import')).length < (kind === 'import' ? 20 : 2),
+      this.store.activeJobs().filter((job) => job.owner === session.owner && (kind === 'import' ? job.kind === 'import' : job.kind !== 'import')).length < (kind === 'import' ? 5 : 2),
       429,
-      kind === 'import' ? 'You can queue twenty downloads at a time.' : 'You can queue two AI or build jobs at a time.'
+      kind === 'import' ? 'You can queue five downloads at a time.' : 'You can queue two AI or build jobs at a time.'
     )
     requireValue(
       this.store.activeJobs().length < 20,
@@ -131,9 +131,10 @@ export class Jobs {
       const cancellation = await this.auth.upstream(this.auth.token(session)).requestWithStatus<{ success: boolean }>('/jobs/cancel-by-project', { method: 'POST', body: { project_id: job.projectId } })
       requireValue(cancellation.data.success || cancellation.status === 404, 502, 'The AI service could not confirm cancellation. Please retry.')
     }
-    if (this.running?.job.id === id) {
-      this.running.abort.abort()
-      await this.running.promise
+    const active = this.running.get(id)
+    if (active) {
+      active.abort.abort()
+      await active.promise
     } else {
       this.cancellations.add(job.projectId)
       try {
@@ -148,15 +149,17 @@ export class Jobs {
     }
   }
   private pump() {
-    if (this.stopped || this.running) return
-    const job = this.store.activeJobs().find((job) => job.status === 'queued')
-    if (!job) return
-    const abort = new AbortController()
-    const promise = this.execute(job, abort.signal).finally(() => {
-      this.running = null
-      this.pump()
-    })
-    this.running = { job, abort, promise }
+    while (!this.stopped && this.running.size < 3) {
+      const busy = new Set([...this.running.values()].map(active => active.job.owner))
+      const job = this.store.activeJobs().find(job => job.status === 'queued' && !busy.has(job.owner))
+      if (!job) return
+      const abort = new AbortController()
+      const promise = this.execute(job, abort.signal).finally(() => {
+        this.running.delete(job.id)
+        this.pump()
+      })
+      this.running.set(job.id, { job, abort, promise })
+    }
   }
   private async execute(job: StoredJob, signal: AbortSignal) {
     const directory = projectDirectory(this.config, job.projectId)
@@ -324,10 +327,9 @@ export class Jobs {
   async stop() {
     this.stopped = true
     this.preparationAbort.abort()
-    if (this.running) {
-      this.running.abort.abort()
-      await this.running.promise
-    }
+    const active = [...this.running.values()]
+    for (const task of active) task.abort.abort()
+    await Promise.allSettled(active.map(task => task.promise))
     // Import returns before peaks are cached. Wait so shutdown cannot delete files still being written.
     await Promise.allSettled(this.preparations)
   }

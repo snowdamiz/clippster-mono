@@ -14,6 +14,27 @@ defmodule ClippsterServerWeb.OrganizationCreatorProfileController do
   # Creator Profile CRUD
   # ============================================================================
 
+  plug :check_assignment
+
+  defp check_assignment(%{path_params: path} = conn, _)
+       when is_map_key(path, "id") or is_map_key(path, "profile_id") do
+    id = path["profile_id"] || path["id"]
+
+    allowed =
+      Organizations.get_allowed_creators_for_user(
+        conn.assigns.current_user.id,
+        path["organization_id"]
+      )
+
+    if allowed == :all or Enum.any?(allowed, &(to_string(&1) == id)) do
+      conn
+    else
+      conn |> put_status(403) |> json(%{success: false, error: "Creator not assigned"}) |> halt()
+    end
+  end
+
+  defp check_assignment(conn, _), do: conn
+
   @doc """
   List all creator profiles for an organization.
   GET /organizations/:organization_id/creator-profiles
@@ -29,6 +50,12 @@ defmodule ClippsterServerWeb.OrganizationCreatorProfileController do
 
           _ ->
             Organizations.list_creator_profiles(org_id)
+        end
+
+      profiles =
+        case Organizations.get_allowed_creators_for_user(user.id, org_id) do
+          :all -> profiles
+          ids -> Enum.filter(profiles, &(&1.id in ids))
         end
 
       json(conn, %{

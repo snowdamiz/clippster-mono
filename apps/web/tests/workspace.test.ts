@@ -28,6 +28,22 @@ afterAll(async () => {
   await fixture.dispose()
 })
 describe('private browser workspace with real FFmpeg', () => {
+  it('accepts concurrent uploads for different projects and owners', async () => {
+    const file = join(fixture.config.dataDir, 'parallel.mp4')
+    execFileSync(fixture.config.ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=160x90:rate=24:duration=1', '-c:v', 'libx264', '-y', file])
+    const body = await readFile(file)
+    const owner = await fixture.login('parallel@example.com')
+    const sessions = [owner, owner, await fixture.login('parallel2@example.com')]
+    const projects = await Promise.all(sessions.map(async (session, i) =>
+      (await (await request('/projects', 'POST', { name: 'Parallel ' + i }, session)).json()).project.id))
+    await Promise.all(projects.map(async (id, i) => {
+      const upload = await fetch(fixture.url + '/api/web/projects/' + id + '/source', {
+        method: 'PUT', headers: { Cookie: sessions[i], Origin: fixture.config.origin, 'Content-Type': 'application/octet-stream' }, body
+      })
+      expect(upload.status).toBe(202)
+      expect((await waitForJob(fixture.url, sessions[i], id)).project.status).toBe('ready')
+    }))
+  })
   it('prepares full-range H.264 without re-encoding and finishes as a playable library source', async () => {
     const input = join(fixture.config.dataDir, 'full-range.mp4')
     execFileSync(fixture.config.ffmpeg, ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=24:duration=2', '-c:v', 'libx264', '-color_range', 'pc', '-pix_fmt', 'yuvj420p', '-y', input])

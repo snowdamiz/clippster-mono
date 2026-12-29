@@ -15,6 +15,7 @@ const { detectFaces, cutoutPortrait } = await import('./lib/face-score.mjs');
 const { classifyAudioEvents } = await import('./lib/audio-score.mjs');
 const { capturePageScreenshot } = await import('./lib/page-capture.mjs');
 const { scanFrames } = await import('./lib/frame-scan.mjs');
+const { narrate, ensureNarration } = await import('./lib/narration.mjs');
 const { composeMusic } = await import('./lib/music.mjs');
 const { screenActivity } = await import('./lib/screen-activity.mjs');
 const { evaluateVideo } = await import('./lib/eval.mjs');
@@ -38,6 +39,8 @@ const handlers = {
   timeline: (p, ctx) => cli.timeline(p, ctx),
   snapshot: (p, ctx) => cli.snapshot(p, ctx),
   scanFrames: (p, ctx) => scanFrames(p, ctx),
+  narrate,
+  ensureNarration,
   composeMusic: (p) => composeMusic(p),
   screenActivity: (p, ctx) => screenActivity(p, ctx),
   evaluateVideo: (p, ctx) => evaluateVideo(p, ctx),

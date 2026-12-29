@@ -124,7 +124,8 @@
   import { SearchField } from '@/components/ui/search-field';
   import ConfirmationModal from '@/components/ConfirmationModal.vue';
   import ProjectWorkspaceDialog from '@/components/ProjectWorkspaceDialog.vue';
-  import { deleteProject, getAllProjects } from '@/services/database';
+  import { deleteProjectWithFiles } from '@/services/projectDeletion';
+  import { getAllProjects } from '@/services/database';
   import { getRawVideosByProjectId } from '@/services/database/raw-videos';
   import { createVideoEditorProjectFromRawVideo } from '@/services/video-editor-project-creator';
   import { useFormatters } from '@/composables/useFormatters';
@@ -288,13 +289,13 @@
     try {
       if (bulkDeleteMode.value && selectedProjects.value.size > 0) {
         for (const id of selectedProjects.value) {
-          await deleteProject(id);
+          await deleteProjectWithFiles(id);
           thumbnailCache.value.delete(id);
           projectDurations.value.delete(id);
         }
         selectedProjects.value = new Set();
       } else if (projectToDelete.value) {
-        await deleteProject(projectToDelete.value.id);
+        await deleteProjectWithFiles(projectToDelete.value.id);
         thumbnailCache.value.delete(projectToDelete.value.id);
         projectDurations.value.delete(projectToDelete.value.id);
       }

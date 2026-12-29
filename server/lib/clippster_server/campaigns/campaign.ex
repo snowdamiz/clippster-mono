@@ -112,7 +112,8 @@ defmodule ClippsterServer.Campaigns.Campaign do
       :campaign_goal,
       :content_style_tags
     ])
-    |> validate_required([:organization_id, :title])
+    |> validate_owner()
+    |> validate_required([:title])
     |> validate_length(:title, min: 3, max: 200)
     |> validate_length(:description, max: 5000)
     |> validate_inclusion(:join_type, @join_types)
@@ -196,6 +197,12 @@ defmodule ClippsterServer.Campaigns.Campaign do
     campaign
     |> cast(attrs, [:spent])
     |> validate_number(:spent, greater_than_or_equal_to: 0)
+  end
+
+  defp validate_owner(changeset) do
+    if get_field(changeset, :is_platform_campaign),
+      do: changeset,
+      else: validate_required(changeset, [:organization_id])
   end
 
   defp validate_platforms(changeset) do

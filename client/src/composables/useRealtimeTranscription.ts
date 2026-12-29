@@ -109,66 +109,6 @@ type RealtimeSegmentPayload = {
   streamTime?: number;
 };
 
-/**
- * Charge the user's credits for audio actually sent to Whisper.
- *
- * Billing is `audioSeconds / 60` credits per batch — i.e. a 30s batch costs
- * 0.5 credits, two 30s batches cost 1.0 credits. This is the ONLY credit
- * deduction in the realtime detection pipeline. When this stops being called
- * (stream offline / user stops detection / recorder exit), credit consumption
- * stops automatically — there is no wall-clock interval that keeps charging
- * for "time elapsed" regardless of whether work was performed.
- *
- * On 402 (insufficient credits) we dispatch `realtime-out-of-credits`, which
- * `useRealtimeClipDetection` listens for and uses to halt the session.
- */
-async function chargeForAudioSent(audioSeconds: number) {
-  if (audioSeconds <= 0) return;
-  const amount = audioSeconds / 60;
-
-  try {
-    const token = localStorage.getItem('auth_token') || '';
-    const response = await fetch(`${API_BASE}/credits/deduct`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      credentials: 'include',
-      body: JSON.stringify({
-        amount,
-        reason: `Real-time clip detection (${audioSeconds.toFixed(1)}s audio)`,
-      }),
-    });
-
-    if (response.ok) {
-      console.log(
-        `[RealtimeTranscription] Deducted ${amount.toFixed(3)} credits for ${audioSeconds.toFixed(1)}s of audio`
-      );
-      window.dispatchEvent(
-        new CustomEvent('realtime-credits-charged', {
-          detail: { amount, audioSeconds },
-        })
-      );
-      return;
-    }
-
-    const error = await response.json().catch(() => ({}));
-    console.error('[RealtimeTranscription] Credit deduction failed:', error);
-
-    if (response.status === 402 || error?.error === 'Insufficient credits') {
-      console.warn('[RealtimeTranscription] Out of credits, signaling detection to halt');
-      window.dispatchEvent(
-        new CustomEvent('realtime-out-of-credits', {
-          detail: { reason: 'out_of_credits' },
-        })
-      );
-    }
-  } catch (error) {
-    console.error('[RealtimeTranscription] Credit charge request failed:', error);
-  }
-}
-
 export function useRealtimeTranscription() {
   const isActive = computed(() => state.value.isActive);
   const transcriptBuffer = computed(() => state.value.buffer);
@@ -231,6 +171,7 @@ export function useRealtimeTranscription() {
       const formData = new FormData();
       formData.append('audio', audioBlob, 'audio.mp3');
       formData.append('project_id', 'realtime-transcription');
+      formData.append('duration', String(batchSeconds));
 
       console.log('[RealtimeTranscription] Sending batched audio to Whisper API...');
       const token = localStorage.getItem('auth_token') || '';
@@ -245,6 +186,7 @@ export function useRealtimeTranscription() {
 
       console.log('[RealtimeTranscription] Whisper response status:', response.status);
       if (!response.ok) {
+        if (response.status === 402) window.dispatchEvent(new CustomEvent('realtime-out-of-credits'));
         const errorText = await response.text();
         console.error('[RealtimeTranscription] Transcription error:', errorText);
         throw new Error(`Transcription failed: ${response.statusText} - ${errorText}`);
@@ -295,11 +237,7 @@ export function useRealtimeTranscription() {
         );
       }
 
-      // Charge credits ONLY for audio Whisper actually accepted. If the request
-      // failed (caught below) or the response was empty, we don't bill the user
-      // — and because billing is tied to this code path, halting transcription
-      // (stop, offline, recorder exit) automatically halts billing.
-      await chargeForAudioSent(batchSeconds);
+      window.dispatchEvent(new CustomEvent('realtime-credits-charged', { detail: { amount: transcriptData.credits_deducted, audioSeconds: batchSeconds } }));
       window.dispatchEvent(
         new CustomEvent('realtime-transcript-batch-ready', {
           detail: {

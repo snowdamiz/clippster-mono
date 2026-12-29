@@ -9,7 +9,7 @@ import { applyChromakey } from "../effects/canvas-chromakey";
 import type { ChromakeySettings } from "../../types/chromakey";
 import type { ElementAnimation } from "../../types/animations";
 import { computeAnimationTransforms, applyAnimationToContext } from "../effects/canvas-animations";
-import { hasMasks, setupMaskClip } from "./mask-compositor";
+import { compositeLayer, hasMasks, setupMaskClip } from "./mask-compositor";
 import type { ManualSourceFramingPayload } from "@/types";
 import { drawCanvas169SourceFraming } from "../canvas-169-framing-draw";
 import {
@@ -81,6 +81,7 @@ export interface ImageNodeParams {
 	colorWheels?: ColorWheels;
 	blendMode?: BlendMode;
 	masks?: MaskShape[];
+	lutPath?: string;
 	canvasSourceFraming?: ManualSourceFramingPayload | null;
 	mediaFit?: MediaFitMode;
 }
@@ -185,6 +186,11 @@ export class ImageNode extends BaseNode<ImageNodeParams> {
 
 	async render({ renderer, time }: { renderer: CanvasRenderer; time: number }) {
 		await super.render({ renderer, time });
+    if (!this.isInRange(time, renderer) && !this.isInExportTailHold(time, renderer)) return;
+    return compositeLayer(renderer, this.params.masks, this.params.lutPath, layer => this.drawLayer(layer, time));
+  }
+
+  private async drawLayer(renderer: CanvasRenderer, time: number) {
 
 		const exportTailHold = this.isInExportTailHold(time, renderer);
 		if (!this.isInRange(time, renderer) && !exportTailHold) {

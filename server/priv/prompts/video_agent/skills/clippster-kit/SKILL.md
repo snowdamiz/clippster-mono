@@ -48,3 +48,8 @@ Read one with `read_skill("clippster-kit/scenes/<name>")`, then write it to `com
 - `kit-chip` (graphics overlay): Step chip ("1 · Describe") in a top corner for product walkthroughs. Variables: text, step, position (top-left, top-right).
 
 Container units (`cqw`, `cqh`, `cqmin`) size everything from the frame, so the same file works for 16:9, 9:16, 1:1 and 4:5. Keep that when you adapt them. One visual system per video: reuse these with different variables rather than writing a new look for each scene.
+
+### Camera and path cues
+- Use kit.trace(tl, paths, at, {duration, stagger}) for SVG stroke reveals, including a measured connector between a detail and label.
+- kit.focus(tl, group, at, {x, y, scale, duration}) pushes into a normalized point of a full-frame isolated group and clamps translation to the frame. Return to scale 1 before leaving. Avoid a second transform on this group.
+- kit.depth(tl, layers, at, {x, y, duration}) settles independent planes ordered far to near. Overscan the background by the travel distance. Keep text on a stable separate plane.

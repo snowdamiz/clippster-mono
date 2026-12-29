@@ -15,7 +15,7 @@ import {
   getOrCreateProjectVodPresetConfig,
   getClipById,
   getRawVideoByProjectId,
-  setProjectVodPresetConfig,
+  setClipFraming,
   updateRawVideoFilePath
 } from '@/services/database'
 import { ensurePlayableVideo } from '@/services/ensurePlayableVideo'
@@ -23,6 +23,7 @@ import { tokens } from '@/theme/tokens'
 
 function FramingWorkspace({
   projectId,
+  clipId,
   videoPath,
   initialConfig,
   clipStart,
@@ -30,6 +31,7 @@ function FramingWorkspace({
   onSaved
 }: {
   projectId: string
+  clipId: string
   videoPath: string
   initialConfig: ActiveVodPresetConfig
   clipStart: number
@@ -74,7 +76,7 @@ function FramingWorkspace({
   }, [clipEnd, clipStart, noteSeek, player, videoTime])
 
   const handleSave = async (next: ActiveVodPresetConfig) => {
-    await setProjectVodPresetConfig(projectId, next)
+    await setClipFraming(projectId, clipId, next)
     setConfig(next)
     const { queueProjectSync } = await import('@/services/cloudSync')
     void queueProjectSync(projectId)
@@ -141,7 +143,7 @@ export default function FramingScreen() {
     setError(null)
     try {
       const [vodConfig, rawVideo, clip] = await Promise.all([
-        getOrCreateProjectVodPresetConfig(projectId),
+        getOrCreateProjectVodPresetConfig(projectId, '9:16', clipId),
         getRawVideoByProjectId(projectId),
         getClipById(clipId)
       ])
@@ -196,7 +198,7 @@ export default function FramingScreen() {
           <View className="flex-1 items-center justify-center px-6">
             <Text className="text-center text-muted">{error}</Text>
           </View>
-        ) : loading || !config || !projectId || !clipRange ? (
+        ) : loading || !config || !projectId || !clipId || !clipRange ? (
           <View className="flex-1 items-center justify-center">
             <ActivityIndicator color={tokens.colors.accent} />
           </View>
@@ -207,6 +209,7 @@ export default function FramingScreen() {
         ) : (
           <FramingWorkspace
             projectId={projectId}
+            clipId={clipId}
             videoPath={videoPath}
             initialConfig={config}
             clipStart={clipRange.start}

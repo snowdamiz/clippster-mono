@@ -492,10 +492,10 @@ export async function deleteClip(clipId: string): Promise<void> {
     [clipId],
   );
   for (const build of builds) {
-    await deleteLocalMediaFile(build.file_path);
+    if (build.file_path !== clip?.file_path) await deleteLocalMediaFile(build.file_path);
     await deleteLocalMediaFile(build.thumbnail_path);
   }
-  await deleteLocalMediaFile(clip?.file_path);
+  // file_path is borrowed from the source video for both manual and detected clips.
   await deleteLocalMediaFile(clip?.built_thumbnail_path);
 
   const versions = await db.getAllAsync<{ id: string }>(

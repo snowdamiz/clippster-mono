@@ -11,7 +11,7 @@ import type { ChromakeySettings } from "../../types/chromakey";
 import type { ElementAnimation } from "../../types/animations";
 import type { ManualSourceFramingPayload } from "@/types";
 import { computeAnimationTransforms, applyAnimationToContext } from "../effects/canvas-animations";
-import { hasMasks, setupMaskClip } from "./mask-compositor";
+import { compositeLayer, hasMasks, setupMaskClip } from "./mask-compositor";
 import { drawCanvas169SourceFraming } from "../canvas-169-framing-draw";
 import { getElementSourceOutPoint } from "../../lib/timeline/trim-source-utils";
 import { getExportBoundarySlackSec } from "../../lib/export-boundary";
@@ -113,6 +113,7 @@ export interface VideoNodeParams {
 	colorWheels?: ColorWheels;
 	blendMode?: BlendMode;
 	masks?: MaskShape[];
+	lutPath?: string;
 	/** Main-track Use 16:9 framing when canvas aspect is not 16:9. */
 	canvasSourceFraming?: ManualSourceFramingPayload | null;
 	mediaFit?: MediaFitMode;
@@ -381,6 +382,11 @@ export class VideoNode extends BaseNode<VideoNodeParams> {
 
 	async render({ renderer, time }: { renderer: CanvasRenderer; time: number }) {
 		await super.render({ renderer, time });
+    if (!this.isInRange(time, renderer) && !this.isInExportTailHold(time, renderer)) return;
+    return compositeLayer(renderer, this.params.masks, this.params.lutPath, layer => this.drawLayer(layer, time));
+  }
+
+  private async drawLayer(renderer: CanvasRenderer, time: number) {
 
 		if (!this.isInRange(time, renderer)) {
 			return;

@@ -1,3 +1,4 @@
+import {voiceIssues,type Storyboard} from '../director/production';
 import { compileDocument, placeShots, type CompileContext } from '../compiler/compile';
 import { COMPOSITION_PATH, documentDuration, validateDocument } from '../director/validate';
 import { creatorLayoutIssues } from '../director/creatorLayout';
@@ -24,6 +25,8 @@ const MAX_FINDINGS = 40;
 const MAX_FILE_CHARS = 200_000;
 
 export interface AgentToolDeps {
+  storyboard?:Storyboard;
+  requireReview?:boolean;
   workspace: Pick<
     VideoWorkspace,
     'writeFile' | 'readFile' | 'deleteFile' | 'listFiles' | 'check' | 'snapshot' | 'scanFrames'
@@ -70,6 +73,16 @@ export class AgentTools {
   playbookPackage: CreatorSkillPackage | null = null;
   /** Shot timing the last composed sound effects were placed against; null when none depend on it. */
   private soundsTiming: string | null = null;
+  private readonly generating:boolean;
+  private changed=false;
+  private viewed=false;
+  get needsReview(){return !!this.deps.requireReview && this.changed && (!this.progress.lastCheckOk || !this.viewed);}
+  private invalidate(){
+    this.changed=true;
+    this.viewed=false;
+    this.progress.lastCheckOk=null;
+    this.progress.stillsViewed=0;
+  }
   readonly progress: AgentProgress = {
     edited: false,
     built: false,
@@ -86,6 +99,7 @@ export class AgentTools {
     private readonly deps: AgentToolDeps,
     initialDocument: EditDocument | null
   ) {
+    this.generating=initialDocument===null;
     this.document = initialDocument;
   }
 
@@ -105,6 +119,10 @@ export class AgentTools {
           content: `Error: ${error instanceof Error ? error.message : String(error)}`,
         });
       }
+    }
+    if(this.deps.requireReview && this.changed && results.length){
+      const last=results[results.length-1];
+      last.content+='\n[Production review '+(this.needsReview?'pending':'passed')+']';
     }
     return results;
   }
@@ -242,6 +260,12 @@ export class AgentTools {
       files: await this.compositionFiles(),
       requireFiles: false,
     });
+    if(this.deps.storyboard){
+      document.storyboard=this.deps.storyboard;
+      errors.push(...voiceIssues(document));
+      if(this.generating && Math.abs(documentDuration(document)-this.deps.storyboard.seconds)>0.12)
+        errors.push('Match the approved storyboard duration of '+this.deps.storyboard.seconds+' seconds.');
+    }
     if (this.deps.creatorLayoutSourceId) errors.push(...creatorLayoutIssues(document, this.deps.creatorLayoutSourceId));
     if (this.deps.creatorLayoutSourceId && this.deps.speechSegments?.[this.deps.creatorLayoutSourceId]?.length && !hasCreatorSkillAiCaptions(document)) {
       errors.push('Create the AI-designed speech caption track on the captions lane using the supplied word timing. The app does not add captions for you.');
@@ -253,6 +277,7 @@ export class AgentTools {
       'index.html',
       compileDocument(document, this.deps.compileContext)
     );
+    this.invalidate();
     this.document = document;
     const text = document.overlays.filter((overlay) => overlay.lane === 'text').length;
     const scenes = document.shots.filter((shot) => shot.scene).length;
@@ -281,6 +306,7 @@ export class AgentTools {
     if (content.length > MAX_FILE_CHARS)
       return `The file is too large (limit ${MAX_FILE_CHARS} characters).`;
     await this.deps.workspace.writeFile(path, content);
+    this.invalidate();
     this.progress.built = true;
     return `Saved ${path}.`;
   }
@@ -302,12 +328,15 @@ export class AgentTools {
     ].map((block) => block.id);
     if (users.length) return `Not deleted: ${path} is still used by ${users.join(', ')}.`;
     await this.deps.workspace.deleteFile(path);
+    this.invalidate();
     return `Deleted ${path}.`;
   }
 
   private async check(): Promise<string> {
     if (!this.document) return 'Submit the edit with set_edit first.';
     this.progress.checking = true;
+    this.progress.lastCheckOk=null;
+    this.viewed=false;
     const report = await this.deps.workspace.check({ signal: this.deps.signal });
     const findings = collectFindings(report).filter((finding) => !isExpectedFinding(finding, this.document));
     const frames = report.browserSkipped ? [] : await this.scanFrames();
@@ -315,13 +344,13 @@ export class AgentTools {
       frames.push('[warning] sounds-stale: shots changed since compose_music placed the sound effects, so clicks and typing no longer line up. Call compose_music again with the same score.');
     const frameErrors = frames.filter((line) => line.startsWith('[error]')).length;
     const errors = findings.filter((finding) => finding.severity === 'error').length + frameErrors;
-    const ok = report.ok && frameErrors === 0;
+    const ok = report.ok && !report.browserSkipped && errors===0;
     this.progress.problemsFound += errors;
     this.progress.lastCheckOk = ok;
     const skipped = report.browserSkipped
       ? 'Runtime, layout, contrast and frame checks did not run because of the lint errors above. Fix them and call check again.'
       : null;
-    if (!findings.length && !frames.length)
+    if (ok && !findings.length && !frames.length)
       return 'All checks passed: lint, runtime, layout, contrast and frames (no washed-out, blank or frozen scene stretches).';
     const shown = findings.slice(0, MAX_FINDINGS);
     const isError = (line: string) => line.startsWith('[error]');
@@ -348,7 +377,7 @@ export class AgentTools {
       return frameScanFindings(document, samples);
     } catch (error) {
       if (this.deps.signal?.aborted) throw error;
-      return [];
+      return [this.deps.requireReview?'[error] Unable to sample the rendered frames. Run check again.':'[warning] Frame scan unavailable.'];
     }
   }
 
@@ -402,6 +431,7 @@ export class AgentTools {
           data: await this.deps.encodeImage(keyframe),
         });
     }
+    if(this.progress.lastCheckOk && images.some(image=>image.label.startsWith('Yours')))this.viewed=true;
     this.progress.stillsViewed += images.filter((image) => image.label.startsWith('Yours')).length;
 
     const notes = [

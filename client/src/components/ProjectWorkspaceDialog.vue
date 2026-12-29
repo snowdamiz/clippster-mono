@@ -529,7 +529,7 @@
   } from '@/services/database/auto-clips';
 
   const authStore = useAuthStore();
-  const { error: showError } = useToast();
+  const { error: showError, success: showSuccess } = useToast();
   const { hasAnyActiveDetection, startDetection, updateProgress, completeDetection, getDetectionState } =
     useClipDetectionTracking();
   const { setClipGenerationInProgress } = useWindowClose();
@@ -2104,7 +2104,6 @@
       }
 
       if (transcribedCount > 0 || alreadyTranscribedCount > 0) {
-        const { success: showSuccess } = useToast();
         if (isSubtitleBatch) {
           const readyCount = transcribedCount + alreadyTranscribedCount;
           showSuccess('Transcription Complete', `${readyCount} clip${readyCount !== 1 ? 's' : ''} transcribed.`);
@@ -2152,7 +2151,6 @@
         description: `Created from transcript selection: "${transcriptText.substring(0, 200)}"`,
       });
 
-      const { success: showSuccess } = useToast();
       showSuccess('Clip Created', `Clip "${clipName}" created from transcript selection.`);
 
       // Refresh clips in the MediaPanel
@@ -2167,21 +2165,22 @@
     }
   }
 
-  function onDeleteTimeRange(startTime: number, endTime: number) {
-    console.log('[ProjectWorkspaceDialog] Delete time range:', startTime, '-', endTime);
-    // In the workspace dialog context, transcript delete removes the time range from clips
-    // by adjusting clip boundaries. This is a non-destructive operation on the source video.
-    const { success: showSuccess } = useToast();
-    showSuccess(
-      'Time Range Marked',
-      `Marked ${(endTime - startTime).toFixed(1)}s for removal. Clips will be adjusted.`
-    );
+  async function onDeleteTimeRange(startTime: number, endTime: number) {
+    const id = selectedClipId.value || currentlyPlayingClipId.value;
+    if (!id) return showError('Select a clip', 'Choose the clip to edit.');
+    try {
+      const { removeClipRange } = await import('@/services/database/clip-versions');
+      await removeClipRange(id, startTime, endTime);
+      onRefreshClipsData();
+      showSuccess('Selection removed', 'Saved a new clip version.');
+    } catch (error) {
+      showError('Could not remove selection', String(error));
+    }
   }
 
   function onSplitAtTime(time: number) {
     console.log('[ProjectWorkspaceDialog] Split at time:', time);
     // In the workspace dialog context, splitting creates a new clip boundary at the given time
-    const { success: showSuccess } = useToast();
     const mins = Math.floor(time / 60);
     const secs = Math.floor(time % 60);
     showSuccess('Split Point', `Split point set at ${mins}:${secs.toString().padStart(2, '0')}.`);
@@ -2197,7 +2196,6 @@
     transcribeStage.value = 'cancelled';
     transcribeMessage.value = 'Transcription cancelled';
     pendingSubtitleTranscriptionClipIds.value = [];
-    const { success: showSuccess } = useToast();
     showSuccess('Transcription Cancelled', 'Transcription was cancelled.');
   }
 
@@ -2747,7 +2745,6 @@
         await updateMultipleClipsSubtitleSettings(clipIds, true, presetId);
       }
 
-      const { success: showSuccess } = useToast();
       const clipCount = clipIds.length;
       showSuccess(
         'Subtitles Configured',
@@ -5310,7 +5307,21 @@
           return;
         }
       }
-      const filePath = skillEdit.selectedVersion === 'edited' ? skillEdit.edited?.path : skillEdit.rawSource.path;
+      let filePath = skillEdit.edited?.path;
+      if (skillEdit.selectedVersion === 'raw') {
+        try {
+          filePath = await invoke<string>('get_editor_clip_extract_path', {
+            projectId: `creator-skill-${skillEdit.detectionSessionId}`, clipId: skillEdit.clipId,
+          });
+          if (!skillEdit.rawClipMd5 || filePath === skillEdit.rawSource.path ||
+              await invoke<string>('hash_creator_skill_file', { filePath }) !== skillEdit.rawClipMd5) {
+            throw new Error('Raw clip could not be verified');
+          }
+        } catch {
+          showError('Raw clip unavailable', 'Rebuild the clip before publishing.');
+          return;
+        }
+      }
       if (!filePath) {
         showError('Clip version unavailable', `The selected ${skillEdit.selectedVersion === 'edited' ? 'Edited' : 'Raw'} file is not ready. Choose another version or retry the edit.`);
         return;

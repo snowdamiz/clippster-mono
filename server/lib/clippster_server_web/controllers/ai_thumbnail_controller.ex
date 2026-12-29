@@ -26,7 +26,6 @@ defmodule ClippsterServerWeb.AIThumbnailController do
   @edit_credit_cost 2
   @optimize_credit_cost 8
 
-
   # ---------------------------------------------------------------------------
   # List / CRUD
   # ---------------------------------------------------------------------------
@@ -92,14 +91,7 @@ defmodule ClippsterServerWeb.AIThumbnailController do
         conn |> put_status(:not_found) |> json(%{error: "Session not found"})
 
       session ->
-        case recover_stuck_generation(session, user.id, generation_credit_cost(session)) do
-          {:ok, recovered} ->
-            session = ThumbnailSessions.get_session_with_messages(recovered.id)
-            json(conn, serialize_session(session))
-
-          {:error, reason} ->
-            conn |> put_status(:unprocessable_entity) |> json(%{error: inspect(reason)})
-        end
+        json(conn, serialize_session(ThumbnailSessions.get_session_with_messages(session.id)))
     end
   end
 
@@ -233,8 +225,6 @@ defmodule ClippsterServerWeb.AIThumbnailController do
     api_key = get_api_key()
 
     with session when not is_nil(session) <- get_thumbnail_session(id, user.id),
-         {:ok, session} <-
-           recover_stuck_generation(session, user.id, generation_credit_cost(session)),
          :ok <- validate_discovery_status(session),
          {:ok, _user_msg} <- ThumbnailSessions.create_message(session.id, "user", message),
          {:ok, result} <- ThumbnailComposer.chat(session, message, api_key) do
@@ -272,7 +262,6 @@ defmodule ClippsterServerWeb.AIThumbnailController do
         "editable"
 
     with session when not is_nil(session) <- requested_session,
-         {:ok, session} <- recover_stuck_generation(session, user.id, credit_cost),
          :ok <- validate_can_generate(session),
          {:ok, session} <- claim_and_charge(session, user.id, credit_cost, mode) do
       try do
@@ -568,12 +557,6 @@ defmodule ClippsterServerWeb.AIThumbnailController do
     cost = variant_count * @variant_credit_cost
 
     with session when not is_nil(session) <- get_thumbnail_session(id, user.id),
-         {:ok, session} <-
-           recover_stuck_generation(
-             session,
-             user.id,
-             max(cost, generation_credit_cost(session))
-           ),
          :ok <- validate_has_video_context(session),
          :ok <- check_credits(user.id, cost) do
       if cost > 0, do: {:ok, _} = Credits.deduct_credits(user.id, cost)
@@ -671,7 +654,10 @@ defmodule ClippsterServerWeb.AIThumbnailController do
           rescue
             error ->
               if credit_cost > 0, do: Credits.add_credits(user.id, credit_cost)
-              conn |> put_status(:unprocessable_entity) |> json(%{error: Exception.message(error)})
+
+              conn
+              |> put_status(:unprocessable_entity)
+              |> json(%{error: Exception.message(error)})
           end
 
         {:error, :insufficient_credits, remaining} ->
@@ -935,41 +921,6 @@ defmodule ClippsterServerWeb.AIThumbnailController do
 
     if frames_ok and transcript_ok, do: :ok, else: {:error, :missing_video_context}
   end
-
-  defp recover_stuck_generation(%{status: "generating"} = session, user_id, credit_cost) do
-    if stuck_failed_generation?(session) do
-      _ = Credits.add_credits(user_id, credit_cost)
-
-      case ThumbnailSessions.update_session_status(session, "discovery") do
-        {:ok, recovered} -> {:ok, recovered}
-        {:error, reason} -> {:error, reason}
-      end
-    else
-      {:ok, session}
-    end
-  end
-
-  defp recover_stuck_generation(session, _user_id, _credit_cost), do: {:ok, session}
-
-  defp stuck_failed_generation?(session) do
-    blank_url?(session.thumbnail_url) and blank_candidates?(session.candidates) and
-      blank_url?(session.plate_url)
-  end
-
-  defp blank_url?(url) when url in [nil, ""], do: true
-  defp blank_url?(_), do: false
-
-  defp blank_candidates?(candidates) when candidates in [nil, []], do: true
-
-  defp blank_candidates?(candidates) when is_list(candidates) do
-    Enum.all?(candidates, fn
-      %{"url" => url} -> blank_url?(url)
-      %{url: url} -> blank_url?(url)
-      _ -> true
-    end)
-  end
-
-  defp blank_candidates?(_), do: true
 
   defp generation_credit_cost(session) do
     transcript_backed =

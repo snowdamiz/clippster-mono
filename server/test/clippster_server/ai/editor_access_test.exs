@@ -11,7 +11,7 @@ defmodule ClippsterServer.AI.EditorAccessTest do
       }
 
       assert EditorAccess.can_access_video_editor?(user)
-      assert EditorAccess.can_access_creator_tools?(user) == (tier == "creator")
+      assert EditorAccess.can_access_creator_tools?(user) == tier in ["creator", "pro"]
       refute EditorAccess.can_access_video_editor?(%{user | subscription_status: "expired"})
 
       refute EditorAccess.can_access_video_editor?(%{

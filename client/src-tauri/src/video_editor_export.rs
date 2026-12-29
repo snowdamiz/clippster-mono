@@ -3563,7 +3563,7 @@ pub async fn export_video_editor_project(
 
             // Audio effects (EQ, compressor, reverb, noise reduction, filters, etc.)
             if let Some(ref effects) = audio.audio_effects {
-                for fx in effects {
+                for (effect_index, fx) in effects.iter().enumerate() {
                     let get_f64 = |key: &str, default: f64| -> f64 {
                         fx.params
                             .get(key)
@@ -3693,13 +3693,24 @@ pub async fn export_video_editor_project(
                             let gain = 1.0 + drive / 100.0 * 10.0;
                             extras.push_str(&format!(",volume={}:precision=fixed", gain));
                         }
-                        "reverb" | "delay" | "pitchShift" => {
-                            // These require complex filter graphs or external tools
-                            // Silently skip for now — they work in preview via Web Audio
-                            println!(
-                                "[Rust] Audio effect '{}' not yet supported in export, skipping",
-                                fx.effect_type
-                            );
+                        "reverb" | "delay" => {
+                            let wet = get_f64("mix", 50.0).clamp(0.0, 100.0) / 100.0;
+                            if wet > 0.0 {
+                                let (ms, decay) = if fx.effect_type == "delay" {
+                                    (get_f64("time", 300.0).max(1.0), get_f64("feedback", 35.0) / 100.0)
+                                } else {
+                                    (get_f64("preDelay", 0.0) + 29.0, 0.85 - get_f64("damping", 50.0) * 0.004)
+                                };
+                                let count = if fx.effect_type == "delay" { 6 } else { (get_f64("decay", 1.5) * 1000.0 / ms).clamp(2.0, 64.0) as usize };
+                                let times = (1..=count).map(|i| (ms * i as f64).to_string()).collect::<Vec<_>>().join("|");
+                                let gains = (0..count).map(|i| (wet * decay.powi(i as i32)).max(0.00001).to_string()).collect::<Vec<_>>().join("|");
+                                extras.push_str(&format!(",aecho={}:0.9:{}:{}", 1.0 - wet, times, gains));
+                            }
+                        }
+                        "pitchShift" => {
+                            extras.push_str(&pitch_shift_filter(
+                                get_f64("semitones", 0.0), get_f64("mix", 100.0), i, effect_index,
+                            ));
                         }
                         _ => {
                             println!(
@@ -4682,4 +4693,26 @@ mod keyframe_tests {
         // After last keyframe (t > 7.5) falls through to base value 1
         assert!(expr.ends_with("1") || expr.contains(",1)"), "expected post-last base in: {}", expr);
     }
+}
+
+fn pitch_shift_filter(semitones: f64, mix: f64, track: usize, effect: usize) -> String {
+    let wet = mix.clamp(0.0, 100.0) / 100.0;
+    if wet == 0.0 || semitones == 0.0 {
+        return String::new();
+    }
+    let ratio = 2.0_f64.powf(semitones.clamp(-12.0, 12.0) / 12.0);
+    let shift = format!("aresample=48000,asetrate={},aresample=48000,atempo={}", (48000.0 * ratio).round(), 1.0 / ratio);
+    if wet == 1.0 {
+        return format!(",{shift}");
+    }
+    let id = format!("pitch_{track}_{effect}");
+    format!(",asplit=2[{id}dry][{id}in];[{id}in]{shift}[{id}wet];[{id}dry][{id}wet]amix=inputs=2:duration=first:normalize=0:weights='{} {}'", 1.0 - wet, wet)
+}
+
+#[test]
+fn pitch_shift_respects_mix() {
+    assert!(pitch_shift_filter(12.0, 0.0, 0, 0).is_empty());
+    assert!(pitch_shift_filter(0.0, 100.0, 0, 0).is_empty());
+    assert!(pitch_shift_filter(12.0, 100.0, 0, 0).contains("asetrate=96000"));
+    assert!(pitch_shift_filter(12.0, 25.0, 0, 1).contains("weights='0.75 0.25'"));
 }

@@ -156,7 +156,7 @@
   import { canAccessCreatorTools } from '@/utils/aiVideoAccess';
   import StudioOverlay from '@/overlay/StudioOverlay.vue';
   import type { StudioOverlaySource } from '@/types/studio';
-  import { useRouter } from 'vue-router';
+  import { onBeforeRouteLeave, useRouter } from 'vue-router';
   import { open as openFileDialog } from '@tauri-apps/plugin-dialog';
   import { Circle, Disc, Maximize2, Minimize2, Square } from 'lucide-vue-next';
   import SessionHeader from '@/components/create/SessionHeader.vue';
@@ -723,6 +723,7 @@
   }
 
   async function handleBack() {
+    if (isRecordingActive.value) return handleStop();
     await exitSession();
 
     try {
@@ -808,7 +809,29 @@
     isFullscreen.value = document.fullscreenElement === previewRef.value?.getFullscreenElement();
   }
 
+  function warnOnClose(event: BeforeUnloadEvent) {
+    if (isRecordingActive.value) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  }
+  onBeforeRouteLeave(async () => {
+    if (!isRecordingActive.value) return true;
+    await handleStop();
+    return false;
+  });
+
   onMounted(async () => {
+    window.addEventListener('beforeunload', warnOnClose);
+    try {
+      const recovered = await canvasRecorder.recover();
+      if (recovered) {
+        pendingResult.value = recovered;
+        pendingFilePath.value = recovered.filePath;
+        saveTitle.value = 'Recovered recording';
+        showSaveDialog.value = true;
+      }
+    } catch (error) { showError('Recording recovery failed', String(error)); }
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     studioLayout.setLayout(
       ensureLayoutForMode(
@@ -822,6 +845,7 @@
   });
 
   onUnmounted(() => {
+    window.removeEventListener('beforeunload', warnOnClose);
     document.removeEventListener('fullscreenchange', handleFullscreenChange);
     canvasRecorder.dispose();
     stopScreenShare(false);

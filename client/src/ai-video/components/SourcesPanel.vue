@@ -31,6 +31,8 @@
   import type { LibrarySource } from '../library';
   import { useProject } from '../projectContext';
   import LibraryPicker from './LibraryPicker.vue';
+  import ProductionSettings from './ProductionSettings.vue';
+  import {defaults} from '../director/production';
   import MediaThumb from './MediaThumb.vue';
 
   const FOOTAGE_SOURCES: LibrarySource[] = ['built-clips', 'projects', 'image-library'];
@@ -54,6 +56,19 @@
     ...project
   } = useProject();
 
+  const settings=ref({...defaults});
+  const savingDirection=ref(false), directionNote=ref('');
+  watch([()=>session.value?.production,hasExample],([value,reference])=>{
+    settings.value={...defaults,...value,style:reference?'reference':value?.style==='reference'?'auto':value?.style??'auto'};
+  },{immediate:true});
+  async function saveDirection(){
+    savingDirection.value=true;
+    try{
+      await project.saveProduction(settings.value);
+      directionNote.value='Saved. Ask for a new plan in chat to update the storyboard.';
+    }catch(e){directionNote.value=e instanceof Error?e.message:String(e);}
+    finally{savingDirection.value=false;}
+  }
   const exampleSection = ref<HTMLElement | null>(null);
   const dragging = ref(false);
   const thumbnails = ref<Record<string, string | null>>({});
@@ -368,6 +383,11 @@
     </section>
 
     <section class="flex flex-col gap-2">
+      <fieldset v-if="!session?.document" class="flex flex-col gap-2" :disabled="locked || savingDirection">
+        <ProductionSettings v-model="settings" :reference="hasExample" :playbook="!!session?.playbook_enabled" @input="directionNote=''" />
+        <Button variant="secondary" size="sm" @click="saveDirection">Save direction</Button>
+        <p v-if="directionNote" role="status" class="text-xs text-fg-muted">{{directionNote}}</p>
+      </fieldset>
       <SectionHeader title="Motion graphics" variant="eyebrow" class="min-h-5" />
       <SegmentedControl
         :model-value="motionGraphics"

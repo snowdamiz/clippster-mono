@@ -54,6 +54,9 @@ defmodule ClippsterServer.AI.VideoPlanner do
                 "description" =>
                   "Facts and must-haves the user gave: names, dates, offers, the call to action."
               },
+              "direction" => %{"type" => "string", "description" => "Audience, visual treatment, palette, type, motif, opening hook and closing action."},
+              "goal" => %{"type" => "string", "enum" => ["reach","trust","sponsor","product"]},
+              "review" => %{"type" => "string", "description" => "Unresolved claims, source dates, privacy crops, speech and sponsor disclosure requirements."},
               "beats" => %{
                 "type" => "array",
                 "maxItems" => @max_beats,
@@ -66,6 +69,9 @@ defmodule ClippsterServer.AI.VideoPlanner do
                       "type" => "string",
                       "description" => "What the viewer sees and how it moves."
                     },
+                    "narration" => %{"type"=>"string","description"=>"Only words to be synthesized for this beat, separate from on-screen words."},
+                    "motion" => %{"type"=>"string","description"=>"Framing, transition, easing and settled hold."},
+                    "sound" => %{"type"=>"string","description"=>"Dialogue, silence, music or sound cue."},
                     "words" => %{
                       "type" => "string",
                       "description" => "The words on screen, if any."
@@ -253,6 +259,8 @@ defmodule ClippsterServer.AI.VideoPlanner do
     errors =
       [
         text(plan["title"], 80) == nil && "Give the plan a title.",
+        get_in(session.production || %{},["voice"]) not in [nil,"off","upload"] &&
+          Enum.all?(beats,fn {beat,_}-> is_nil(beat["narration"]) end) && "Write the requested voiceover in the narration field of each spoken beat.",
         raw_beats == [] && "Add at least one beat.",
         length(raw_beats) > @max_beats && "Use at most #{@max_beats} beats.",
         total > max && "The beats add up to #{total} s; the video can be at most #{max} s.",
@@ -268,6 +276,9 @@ defmodule ClippsterServer.AI.VideoPlanner do
          "title" => text(plan["title"], 80),
          "aspect" => if(session.reference_blueprint, do: nil, else: aspect),
          "tone" => text(plan["tone"], 80),
+         "direction" => text(plan["direction"], 1600),
+         "review" => text(plan["review"], 800),
+         "goal" => if(plan["goal"] in ~w(reach trust sponsor product), do: plan["goal"]),
          "notes" => text(plan["notes"], 1_000),
          "seconds" => total,
          "beats" => Enum.map(beats, &elem(&1, 0))
@@ -288,8 +299,9 @@ defmodule ClippsterServer.AI.VideoPlanner do
       [
         not (is_number(seconds) and seconds >= 0.5 and seconds <= 300) &&
           "Beat #{n}: seconds must be 0.5 to 300.",
+        is_binary(beat["narration"]) && String.length(beat["narration"]) > 500 && "Beat #{n}: shorten narration to 500 characters.",
         beat["kind"] not in ~w(scene footage) && "Beat #{n}: kind must be scene or footage.",
-        text(beat["what"], 300) == nil && "Beat #{n}: say what the viewer sees.",
+        text(beat["what"], 1200) == nil && "Beat #{n}: say what the viewer sees.",
         (beat["kind"] == "footage" and footage == []) &&
           "Beat #{n}: footage needs the id of one of the user's videos or photos."
       ]
@@ -299,8 +311,11 @@ defmodule ClippsterServer.AI.VideoPlanner do
       compact(%{
         "seconds" => if(is_number(seconds), do: Float.round(seconds * 1.0, 1)),
         "kind" => beat["kind"],
-        "what" => text(beat["what"], 300),
-        "words" => text(beat["words"], 200),
+        "what" => text(beat["what"], 1200),
+        "motion" => text(beat["motion"], 600),
+        "sound" => text(beat["sound"], 600),
+        "narration" => text(beat["narration"], 500),
+        "words" => text(beat["words"], 500),
         "media" => if(footage == [], do: nil, else: Enum.uniq(footage))
       })
 

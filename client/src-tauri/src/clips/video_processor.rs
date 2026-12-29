@@ -3030,6 +3030,11 @@ fn count_multi_region_source_video_consumers(
 
     count
 }
+pub enum MultiRegionAudio<'a> {
+    Master,
+    Segment(Option<&'a AudioSettings>),
+}
+
 /// Builds a multi-region clip with user-defined crop regions composited together.
 ///
 /// This is used for manual POI (Point of Interest) framing where the user defines
@@ -3049,7 +3054,7 @@ pub async fn build_multi_region_clip(
     target_aspect_ratio: &str,
     quality: &str,
     frame_rate: u32,
-    audio_settings: Option<&AudioSettings>,
+    audio: MultiRegionAudio<'_>,
     video_filter_segments: Option<&Vec<VideoFilterSegment>>,
     effects_filter_chain: Option<&str>,
 ) -> Result<(), String> {
@@ -3660,12 +3665,10 @@ pub async fn build_multi_region_clip(
     // Multi-region exports add external media/mask inputs after the main VOD.
     // Keep seeking as an input option on the VOD and cap duration as an output
     // option later; otherwise `-ss/-t` after input 0 binds to input 1.
-    args.extend(vec![
-        "-ss".to_string(),
-        format!("{:.3}", start_time),
-        "-i".to_string(),
-        video_path.to_string(),
-    ]);
+    if start_time > 0.0 {
+        args.extend(["-ss".to_string(), format!("{:.3}", start_time)]);
+    }
+    args.extend(["-i".to_string(), video_path.to_string()]);
 
     for ext in &external_media_paths {
         let p = ext.replace('\\', "/");
@@ -3738,28 +3741,29 @@ pub async fn build_multi_region_clip(
     args.push(encoder.quality_param.clone());
     args.push(encoder.quality_value.clone());
 
-    let mut audio_filters = vec![
-        format!("atrim=duration={:.3}", duration),
-        "asetpts=PTS-STARTPTS".to_string(),
-        "aresample=async=1:first_pts=0".to_string(),
-    ];
-    if let Some(af) = build_audio_filter(audio_settings) {
-        audio_filters.push(af);
+    if let MultiRegionAudio::Segment(audio_settings) = audio {
+        let mut audio_filters = vec![
+            format!("atrim=duration={:.3}", duration),
+            "asetpts=PTS-STARTPTS".to_string(),
+            "aresample=async=1:first_pts=0".to_string(),
+        ];
+        if let Some(af) = build_audio_filter(audio_settings) {
+            audio_filters.push(af);
+        }
+        args.push("-af".to_string());
+        args.push(audio_filters.join(","));
+        args.push("-c:a".to_string());
+        args.push("aac".to_string());
+        args.push("-b:a".to_string());
+        args.push("192k".to_string());
+        args.extend(["-shortest".into(), "-avoid_negative_ts".into(), "make_zero".into()]);
+    } else {
+        // A reframed master already has its final mix. Keep AAC priming and edit-list timing.
+        args.extend(["-c:a".into(), "copy".into()]);
     }
-    args.push("-af".to_string());
-    args.push(audio_filters.join(","));
-    args.push("-c:a".to_string());
-    args.push("aac".to_string());
-    args.push("-b:a".to_string());
-    args.push("192k".to_string());
 
     args.push("-t".to_string());
     args.push(format!("{:.3}", duration));
-    args.push("-shortest".to_string());
-
-    // Output - add avoid_negative_ts to prevent black frames at start
-    args.push("-avoid_negative_ts".to_string());
-    args.push("make_zero".to_string());
     args.push("-y".to_string());
     args.push(output_path.to_string_lossy().to_string());
 
@@ -4007,7 +4011,7 @@ pub async fn build_clip_with_framing_strategy(
                 target_aspect_ratio,
                 quality,
                 frame_rate,
-                audio_settings,
+                MultiRegionAudio::Segment(audio_settings),
                 video_filter_segments,
                 effects_filter_chain,
             )
@@ -4019,199 +4023,7 @@ pub async fn build_clip_with_framing_strategy(
                 let _ = std::fs::remove_file(temp);
             }
 
-            // Handle intro/outro concatenation for MultiRegion mode
-            if intro_path.is_some() || outro_path.is_some() {
-                println!("[Rust] MultiRegion mode: intro/outro detected, preparing concatenation");
-                
-                let paths = crate::storage::init_storage_dirs()
-                    .map_err(|e| format!("Failed to get storage paths: {}", e))?;
-                let temp_dir = paths.temp.join(format!("multi_region_concat_{}", uuid::Uuid::new_v4()));
-                std::fs::create_dir_all(&temp_dir)
-                    .map_err(|e| format!("Failed to create temp directory: {}", e))?;
-
-                // Parse target aspect ratio for intro/outro preparation
-                let aspect_ratio = parse_aspect_ratio_string(target_aspect_ratio).unwrap_or(
-                    super::types::AspectRatio {
-                        width: 9.0,
-                        height: 16.0,
-                    },
-                );
-
-                // Calculate output dimensions for intro/outro (not crop dimensions)
-                // Use standard width of 1080px and calculate height based on aspect ratio
-                let output_w = 1080u32;
-                let output_h = (output_w as f32 * aspect_ratio.height / aspect_ratio.width) as u32;
-                
-                println!("[Rust] MultiRegion: Output dimensions for intro/outro: {}x{}", output_w, output_h);
-
-                // Prepare intro/outro to match aspect ratio
-                let mut intro_file: Option<std::path::PathBuf> = None;
-                let mut outro_file: Option<std::path::PathBuf> = None;
-
-                if let Some(intro) = intro_path {
-                    println!("[Rust] MultiRegion: Processing intro video...");
-                    intro_file = Some(
-                        prepare_intro_outro_for_concat(
-                            app,
-                            intro,
-                            &temp_dir,
-                            "intro",
-                            &aspect_ratio,
-                            quality,
-                            frame_rate,
-                            output_w,
-                            output_h,
-                            intro_outro_cache.clone(),
-                        )
-                        .await?,
-                    );
-                }
-
-                if let Some(outro) = outro_path {
-                    println!("[Rust] MultiRegion: Processing outro video...");
-                    outro_file = Some(
-                        prepare_intro_outro_for_concat(
-                            app,
-                            outro,
-                            &temp_dir,
-                            "outro",
-                            &aspect_ratio,
-                            quality,
-                            frame_rate,
-                            output_w,
-                            output_h,
-                            intro_outro_cache.clone(),
-                        )
-                        .await?,
-                    );
-                }
-
-                // Move the main clip to temp and concatenate
-                let main_clip_temp = temp_dir.join("main_clip.mp4");
-                std::fs::copy(output_path, &main_clip_temp)
-                    .map_err(|e| format!("Failed to copy main clip: {}", e))?;
-
-                // Intro/outro from prepare_intro_outro_for_concat always include AAC audio.
-                // Multi-region main may be video-only (-map 0:a? when source has no audio).
-                // FFmpeg concat + stream copy requires compatible streams across all parts.
-                let mut main_for_concat = main_clip_temp.clone();
-                let main_has_audio = match probe_file_has_audio_stream(app, &main_for_concat).await {
-                    Ok(v) => v,
-                    Err(e) => {
-                        println!(
-                            "[Rust] MultiRegion: ffprobe could not detect audio ({}); assuming main has audio",
-                            e
-                        );
-                        true
-                    }
-                };
-                if !main_has_audio {
-                    println!(
-                        "[Rust] MultiRegion: main clip has no audio stream; muxing silent AAC for concat compatibility"
-                    );
-                    let main_with_audio = temp_dir.join("main_clip_with_silent_aac.mp4");
-                    mux_silent_stereo_aac_under_video(app, &main_for_concat, &main_with_audio)
-                        .await?;
-                    main_for_concat = main_with_audio;
-                }
-
-                // Build concat list
-                let concat_list_path = temp_dir.join("concat_list.txt");
-                let mut concat_content = String::new();
-
-                if let Some(ref intro) = intro_file {
-                    concat_content.push_str(&format!("file '{}'\n", intro.to_string_lossy().replace("\\", "/")));
-                }
-
-                concat_content.push_str(&format!("file '{}'\n", main_for_concat.to_string_lossy().replace("\\", "/")));
-
-                if let Some(ref outro) = outro_file {
-                    concat_content.push_str(&format!("file '{}'\n", outro.to_string_lossy().replace("\\", "/")));
-                }
-
-                std::fs::write(&concat_list_path, concat_content)
-                    .map_err(|e| format!("Failed to write concat list: {}", e))?;
-
-                // Run FFmpeg concat (stream copy first — fast when codecs align)
-                println!("[Rust] MultiRegion: Concatenating intro/main/outro...");
-                let concat_list_str = concat_list_path.to_string_lossy().to_string();
-                let output_str = output_path.to_string_lossy().to_string();
-                let output = app
-                    .shell()
-                    .sidecar("ffmpeg")
-                    .unwrap()
-                    .args([
-                        "-nostdin",
-                        "-f",
-                        "concat",
-                        "-safe",
-                        "0",
-                        "-i",
-                        &concat_list_str,
-                        "-c",
-                        "copy",
-                        "-movflags",
-                        "+faststart",
-                        "-y",
-                        &output_str,
-                    ])
-                    .output()
-                    .await
-                    .map_err(|e| format!("Failed to run ffmpeg concat: {}", e))?;
-
-                if !output.status.success() {
-                    let stderr_copy = String::from_utf8_lossy(&output.stderr);
-                    println!(
-                        "[Rust] MultiRegion: concat -c copy failed; retrying with re-encode. First error: {}",
-                        stderr_copy
-                    );
-                    let output2 = app
-                        .shell()
-                        .sidecar("ffmpeg")
-                        .unwrap()
-                        .args([
-                            "-nostdin",
-                            "-f",
-                            "concat",
-                            "-safe",
-                            "0",
-                            "-i",
-                            &concat_list_str,
-                            "-c:v",
-                            "libx264",
-                            "-preset",
-                            "veryfast",
-                            "-crf",
-                            "18",
-                            "-c:a",
-                            "aac",
-                            "-b:a",
-                            "192k",
-                            "-ar",
-                            "48000",
-                            "-ac",
-                            "2",
-                            "-pix_fmt",
-                            "yuv420p",
-                            "-movflags",
-                            "+faststart",
-                            "-y",
-                            &output_str,
-                        ])
-                        .output()
-                        .await
-                        .map_err(|e| format!("Failed to run ffmpeg concat (re-encode): {}", e))?;
-                    if !output2.status.success() {
-                        let stderr = String::from_utf8_lossy(&output2.stderr);
-                        return Err(format!("FFmpeg concat failed: {}", stderr));
-                    }
-                }
-
-                println!("[Rust] MultiRegion: Concatenation complete");
-
-                // Clean up temp directory
-                let _ = std::fs::remove_dir_all(&temp_dir);
-            }
+            append_framing_bookends(app, output_path, target_aspect_ratio, quality, frame_rate, intro_path, outro_path, intro_outro_cache).await?;
         }
     }
 
@@ -4229,6 +4041,213 @@ pub async fn build_clip_with_framing_strategy(
         }
     }
 
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn append_framing_bookends(
+    app: &tauri::AppHandle,
+    output_path: &std::path::Path,
+    target_aspect_ratio: &str,
+    quality: &str,
+    frame_rate: u32,
+    intro_path: Option<&str>,
+    outro_path: Option<&str>,
+    intro_outro_cache: Arc<Mutex<IntroOutroCache>>,
+) -> Result<(), String> {
+// Handle intro/outro concatenation for Framing mode
+    if intro_path.is_some() || outro_path.is_some() {
+        println!("[Rust] Framing mode: intro/outro detected, preparing concatenation");
+
+        let paths = crate::storage::init_storage_dirs()
+            .map_err(|e| format!("Failed to get storage paths: {}", e))?;
+        let temp_dir = paths.temp.join(format!("multi_region_concat_{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&temp_dir)
+            .map_err(|e| format!("Failed to create temp directory: {}", e))?;
+
+        // Parse target aspect ratio for intro/outro preparation
+        let aspect_ratio = parse_aspect_ratio_string(target_aspect_ratio).unwrap_or(
+            super::types::AspectRatio {
+                width: 9.0,
+                height: 16.0,
+            },
+        );
+
+        // Calculate output dimensions for intro/outro (not crop dimensions)
+        // Use standard width of 1080px and calculate height based on aspect ratio
+        let output_w = 1080u32;
+        let output_h = (output_w as f32 * aspect_ratio.height / aspect_ratio.width) as u32;
+
+        println!("[Rust] Framing: Output dimensions for intro/outro: {}x{}", output_w, output_h);
+
+        // Prepare intro/outro to match aspect ratio
+        let mut intro_file: Option<std::path::PathBuf> = None;
+        let mut outro_file: Option<std::path::PathBuf> = None;
+
+        if let Some(intro) = intro_path {
+            println!("[Rust] Framing: Processing intro video...");
+            intro_file = Some(
+                prepare_intro_outro_for_concat(
+                    app,
+                    intro,
+                    &temp_dir,
+                    "intro",
+                    &aspect_ratio,
+                    quality,
+                    frame_rate,
+                    output_w,
+                    output_h,
+                    intro_outro_cache.clone(),
+                )
+                .await?,
+            );
+        }
+
+        if let Some(outro) = outro_path {
+            println!("[Rust] Framing: Processing outro video...");
+            outro_file = Some(
+                prepare_intro_outro_for_concat(
+                    app,
+                    outro,
+                    &temp_dir,
+                    "outro",
+                    &aspect_ratio,
+                    quality,
+                    frame_rate,
+                    output_w,
+                    output_h,
+                    intro_outro_cache.clone(),
+                )
+                .await?,
+            );
+        }
+
+        // Move the main clip to temp and concatenate
+        let main_clip_temp = temp_dir.join("main_clip.mp4");
+        std::fs::copy(output_path, &main_clip_temp)
+            .map_err(|e| format!("Failed to copy main clip: {}", e))?;
+
+        // Intro/outro from prepare_intro_outro_for_concat always include AAC audio.
+        // Multi-region main may be video-only (-map 0:a? when source has no audio).
+        // FFmpeg concat + stream copy requires compatible streams across all parts.
+        let mut main_for_concat = main_clip_temp.clone();
+        let main_has_audio = match probe_file_has_audio_stream(app, &main_for_concat).await {
+            Ok(v) => v,
+            Err(e) => {
+                println!(
+                    "[Rust] Framing: ffprobe could not detect audio ({}); assuming main has audio",
+                    e
+                );
+                true
+            }
+        };
+        if !main_has_audio {
+            println!(
+                "[Rust] Framing: main clip has no audio stream; muxing silent AAC for concat compatibility"
+            );
+            let main_with_audio = temp_dir.join("main_clip_with_silent_aac.mp4");
+            mux_silent_stereo_aac_under_video(app, &main_for_concat, &main_with_audio)
+                .await?;
+            main_for_concat = main_with_audio;
+        }
+
+        // Build concat list
+        let concat_list_path = temp_dir.join("concat_list.txt");
+        let mut concat_content = String::new();
+
+        if let Some(ref intro) = intro_file {
+            concat_content.push_str(&format!("file '{}'\n", intro.to_string_lossy().replace("\\", "/")));
+        }
+
+        concat_content.push_str(&format!("file '{}'\n", main_for_concat.to_string_lossy().replace("\\", "/")));
+
+        if let Some(ref outro) = outro_file {
+            concat_content.push_str(&format!("file '{}'\n", outro.to_string_lossy().replace("\\", "/")));
+        }
+
+        std::fs::write(&concat_list_path, concat_content)
+            .map_err(|e| format!("Failed to write concat list: {}", e))?;
+
+        // Run FFmpeg concat (stream copy first — fast when codecs align)
+        println!("[Rust] Framing: Concatenating intro/main/outro...");
+        let concat_list_str = concat_list_path.to_string_lossy().to_string();
+        let output_str = output_path.to_string_lossy().to_string();
+        let output = app
+            .shell()
+            .sidecar("ffmpeg")
+            .unwrap()
+            .args([
+                "-nostdin",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                &concat_list_str,
+                "-c",
+                "copy",
+                "-movflags",
+                "+faststart",
+                "-y",
+                &output_str,
+            ])
+            .output()
+            .await
+            .map_err(|e| format!("Failed to run ffmpeg concat: {}", e))?;
+
+        if !output.status.success() {
+            let stderr_copy = String::from_utf8_lossy(&output.stderr);
+            println!(
+                "[Rust] Framing: concat -c copy failed; retrying with re-encode. First error: {}",
+                stderr_copy
+            );
+            let output2 = app
+                .shell()
+                .sidecar("ffmpeg")
+                .unwrap()
+                .args([
+                    "-nostdin",
+                    "-f",
+                    "concat",
+                    "-safe",
+                    "0",
+                    "-i",
+                    &concat_list_str,
+                    "-c:v",
+                    "libx264",
+                    "-preset",
+                    "veryfast",
+                    "-crf",
+                    "18",
+                    "-c:a",
+                    "aac",
+                    "-b:a",
+                    "192k",
+                    "-ar",
+                    "48000",
+                    "-ac",
+                    "2",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-movflags",
+                    "+faststart",
+                    "-y",
+                    &output_str,
+                ])
+                .output()
+                .await
+                .map_err(|e| format!("Failed to run ffmpeg concat (re-encode): {}", e))?;
+            if !output2.status.success() {
+                let stderr = String::from_utf8_lossy(&output2.stderr);
+                return Err(format!("FFmpeg concat failed: {}", stderr));
+            }
+        }
+
+        println!("[Rust] Framing: Concatenation complete");
+
+        // Clean up temp directory
+        let _ = std::fs::remove_dir_all(&temp_dir);
+    }
     Ok(())
 }
 
@@ -4373,7 +4392,7 @@ pub async fn build_multi_segment_clip_with_framing_strategy(
                                 &target_ar,
                                 &quality,
                                 frame_rate,
-                                audio_settings.as_ref(),
+                                MultiRegionAudio::Segment(audio_settings.as_ref()),
                                 video_filter_segments.as_ref(),
                                 effects_filter.as_deref(),
                             )
@@ -4510,11 +4529,7 @@ pub async fn build_multi_segment_clip_with_framing_strategy(
             .map_err(|e| format!("Failed to move output: {}", e))?;
     }
 
-    // Note: Intro/outro not yet supported for framing strategy multi-segment builds
-    // The intro/outro cache is available but would need additional implementation
-    let _ = intro_path;
-    let _ = outro_path;
-    let _ = intro_outro_cache;
+    append_framing_bookends(app, output_path, target_aspect_ratio, quality, frame_rate, intro_path, outro_path, intro_outro_cache).await?;
 
     // Apply watermark if enabled
     if let Some(wm) = watermark_settings {

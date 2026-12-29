@@ -80,7 +80,7 @@ pub async fn build_editor_export_variants(
             &ratio,
             &quality,
             frame_rate,
-            None,
+            video_processor::MultiRegionAudio::Master,
             None,
             None,
         )

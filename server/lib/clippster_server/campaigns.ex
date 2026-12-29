@@ -47,6 +47,12 @@ defmodule ClippsterServer.Campaigns do
   @doc """
   Gets a campaign by ID.
   """
+  def in_organization?(id, org_id) do
+    Repo.exists?(from c in Campaign, where: c.id == ^id and c.organization_id == ^org_id)
+  end
+
+  def get_campaign_payment(id), do: Repo.get(CampaignPayment, id)
+
   def get_campaign(id) do
     Repo.get(Campaign, id)
   end
@@ -1470,78 +1476,66 @@ defmodule ClippsterServer.Campaigns do
   Uploads screenshot, stores transaction details, notifies clipper.
   """
   def verify_payment_completion(%CampaignPayment{} = payment, attrs, %User{} = verifier) do
-    campaign = get_campaign(payment.campaign_id)
-
-    if Organizations.is_admin?(campaign.organization_id, verifier.id) do
-      Repo.transaction(fn ->
-        # Update payment with verification details
-        {:ok, updated_payment} =
-          payment
-          |> CampaignPayment.verification_changeset(
-            Map.merge(attrs, %{
-              paid_by_user_id: verifier.id,
-              payment_date: attrs[:payment_date] || Date.utc_today()
-            })
-          )
-          |> Repo.update()
-
-        # Update campaign spent
-        campaign
-        |> Campaign.update_spent_changeset(%{
-          spent: Decimal.add(campaign.spent || Decimal.new(0), payment.amount)
+    settle_payment(payment, verifier, fn locked ->
+      CampaignPayment.verification_changeset(
+        locked,
+        Map.merge(attrs, %{
+          paid_by_user_id: verifier.id,
+          payment_date: attrs[:payment_date] || Date.utc_today()
         })
-        |> Repo.update()
-
-        # Mark submission as paid
-        submission = Repo.get!(CampaignSubmission, payment.submission_id)
-
-        submission
-        |> CampaignSubmission.mark_paid_changeset()
-        |> Repo.update()
-
-        # Send in-app notification + email
-        updated_payment = Repo.preload(updated_payment, [:campaign, :user])
-        ClippsterServer.Notifications.notify_payment_verified(updated_payment)
-
-        updated_payment
-      end)
-    else
-      {:error, :unauthorized}
-    end
+      )
+    end)
   end
 
-  @doc """
-  Marks a payment as completed.
-  """
   def complete_payment(%CampaignPayment{} = payment, attrs, %User{} = payer) do
-    campaign = get_campaign(payment.campaign_id)
+    settle_payment(payment, payer, fn locked ->
+      CampaignPayment.complete_changeset(locked, Map.put(attrs, :paid_by_user_id, payer.id))
+    end)
+  end
 
-    if Organizations.is_admin?(campaign.organization_id, payer.id) do
-      Repo.transaction(fn ->
-        # Update payment status
-        {:ok, updated_payment} =
-          payment
-          |> CampaignPayment.complete_changeset(Map.put(attrs, :paid_by_user_id, payer.id))
-          |> Repo.update()
+  defp settle_payment(payment, payer, change) do
+    Repo.transaction(fn ->
+      payment =
+        Repo.one!(from p in CampaignPayment, where: p.id == ^payment.id, lock: "FOR UPDATE")
 
-        # Update campaign spent amount
+      campaign =
+        Repo.one!(from c in Campaign, where: c.id == ^payment.campaign_id, lock: "FOR UPDATE")
+
+      unless Organizations.is_admin?(campaign.organization_id, payer.id),
+        do: Repo.rollback(:unauthorized)
+
+      if payment.status == "completed", do: Repo.rollback(:already_completed)
+      changeset = change.(payment)
+
+      if payment.status == "verified" and
+           Ecto.Changeset.get_field(changeset, :status) == "verified",
+         do: Repo.rollback(:already_completed)
+
+      unless changeset.valid?, do: Repo.rollback(:invalid_payment)
+      updated = Repo.update!(changeset)
+
+      unless payment.status == "verified" do
         campaign
         |> Campaign.update_spent_changeset(%{
           spent: Decimal.add(campaign.spent || Decimal.new(0), payment.amount)
         })
-        |> Repo.update()
+        |> Repo.update!()
 
-        # Mark submission as paid
-        submission = Repo.get!(CampaignSubmission, payment.submission_id)
-
-        submission
+        Repo.get!(CampaignSubmission, payment.submission_id)
         |> CampaignSubmission.mark_paid_changeset()
-        |> Repo.update()
+        |> Repo.update!()
+      end
 
-        updated_payment
-      end)
-    else
-      {:error, :unauthorized}
+      updated
+    end)
+    |> case do
+      {:ok, %{status: "verified"} = updated} ->
+        loaded = Repo.preload(updated, [:campaign, :user])
+        ClippsterServer.Notifications.notify_payment_verified(loaded)
+        {:ok, loaded}
+
+      result ->
+        result
     end
   end
 

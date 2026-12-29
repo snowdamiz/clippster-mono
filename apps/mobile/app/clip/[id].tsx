@@ -393,7 +393,7 @@ function ClipAdjustWorkspace({
           active = false
         }
       }
-      void getProjectVodPresetConfig(clip.project_id).then((next) => {
+      void getProjectVodPresetConfig(clip.project_id, clip.id).then((next) => {
         if (!active) return
         setVodPresetConfig(next)
         if (hasVisibleFraming(next?.framingConfig)) {

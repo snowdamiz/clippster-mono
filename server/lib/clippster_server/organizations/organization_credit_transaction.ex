@@ -24,7 +24,7 @@ defmodule ClippsterServer.Organizations.OrganizationCreditTransaction do
     timestamps(type: :utc_datetime)
   end
 
-  @pack_types ~w(starter creator pro studio)
+  @pack_types ClippsterServer.CreditAmount.pack_types()
   @statuses ~w(pending confirmed failed)
   @payment_methods ~w(solana stripe)
 

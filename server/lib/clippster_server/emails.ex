@@ -30,7 +30,7 @@ defmodule ClippsterServer.Emails do
     app_name = app_name()
     base_url = email_url_base()
 
-    reset_url = "#{base_url}/api/auth/email/reset-password/#{reset_token}"
+    reset_url = "#{base_url}/reset-password/#{reset_token}"
 
     email
     |> transactional_email()

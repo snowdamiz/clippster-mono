@@ -12,8 +12,9 @@ defmodule ClippsterServer.AI.EditorAccess do
 
   def can_access_video_editor?(_), do: false
 
-  def can_access_creator_tools?(%{subscription_tier: "creator"} = user),
-    do: can_access_video_editor?(user)
+  def can_access_creator_tools?(%{subscription_tier: tier} = user)
+      when tier in ["creator", "pro"],
+      do: can_access_video_editor?(user)
 
   def can_access_creator_tools?(_), do: false
 

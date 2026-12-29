@@ -343,6 +343,7 @@ export async function composeEditableFeedPreview(opts: {
 	canvasWidth?: number;
 	canvasHeight?: number;
 	feedWidth?: number;
+	format?: "image/png" | "image/jpeg";
 }): Promise<string> {
 	const width = opts.canvasWidth || opts.recipe?.canvas?.width || 1280;
 	const height = opts.canvasHeight || opts.recipe?.canvas?.height || 720;
@@ -382,7 +383,7 @@ export async function composeEditableFeedPreview(opts: {
 			ctx.fillText(content, x, y);
 		}
 
-		return canvas.toDataURL("image/jpeg", 0.88);
+		return canvas.toDataURL(opts.format ?? "image/jpeg", 0.88);
 	} finally {
 		bitmap.close();
 	}

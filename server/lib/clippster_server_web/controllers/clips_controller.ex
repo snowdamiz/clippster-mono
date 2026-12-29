@@ -71,7 +71,9 @@ defmodule ClippsterServerWeb.ClipsController do
 
   defp audio_duration_seconds_from_params(params) when is_map(params) do
     case Map.get(params, "duration") do
-      nil -> nil
+      nil ->
+        nil
+
       val ->
         case Float.parse(to_string(val)) do
           {seconds, _} -> seconds
@@ -82,7 +84,9 @@ defmodule ClippsterServerWeb.ClipsController do
 
   defp free_single_clip_total_duration_seconds(params) when is_map(params) do
     case Map.get(params, "free_single_clip_total_duration") do
-      nil -> nil
+      nil ->
+        nil
+
       val ->
         case Float.parse(to_string(val)) do
           {seconds, _} -> seconds
@@ -117,7 +121,7 @@ defmodule ClippsterServerWeb.ClipsController do
         %{"project_id" => project_id, "prompt" => user_prompt, "chunks" => chunks_json} = params
       ) do
     # Get user ID and admin status from token
-    case get_user_id_from_token(conn) do
+    case authenticated_user(conn) do
       {:ok, user_id, is_admin} ->
         IO.puts("[ClipsController] User authenticated: #{user_id}, Admin: #{is_admin}")
 
@@ -259,7 +263,11 @@ defmodule ClippsterServerWeb.ClipsController do
                        organization_id: organization_id,
                        enhanced: enhanced,
                        creator_skill: creator_skill,
-                       job_type: if(creator_skill, do: "clip_detection_creator_skill", else: "clip_detection")
+                       job_type:
+                         if(creator_skill,
+                           do: "clip_detection_creator_skill",
+                           else: "clip_detection"
+                         )
                      ) do
                   {:ok, result} ->
                     {:ok, result}
@@ -398,7 +406,7 @@ defmodule ClippsterServerWeb.ClipsController do
       )
     end
 
-    case retry_with_backoff(operation, 3, project_id) do
+    case retry_with_backoff(operation, 3, {user_id, project_id}) do
       {:ok, result_map} ->
         # Mark job as completed
         complete_job(job_id, %{clip_count: length(result_map.clips || [])})
@@ -439,10 +447,8 @@ defmodule ClippsterServerWeb.ClipsController do
 
         fail_job(job_id, error_msg)
 
-        # Still refund credits on server errors (legacy behavior)
-        refund_credits(user_id, credits_deducted, is_admin)
-
         ProgressChannel.broadcast_progress(
+          user_id,
           project_id,
           "error",
           0,
@@ -475,6 +481,7 @@ defmodule ClippsterServerWeb.ClipsController do
     mode_label = if enhanced, do: "enhanced", else: "chunked"
 
     ProgressChannel.broadcast_progress(
+      user_id,
       project_id,
       "starting",
       0,
@@ -485,7 +492,7 @@ defmodule ClippsterServerWeb.ClipsController do
     {chunk_transcripts, successful_chunks, failed_chunks} =
       case processing_mode do
         :pre_transcribed ->
-          process_pre_transcribed_chunks(chunks_metadata, project_id)
+          process_pre_transcribed_chunks(chunks_metadata, project_id, user_id)
 
         :raw_audio ->
           process_raw_audio_chunks(chunks_metadata, project_id, user_id)
@@ -516,7 +523,13 @@ defmodule ClippsterServerWeb.ClipsController do
       "[ClipsController] Reconstructing timeline from #{length(sorted_chunks)} successful chunks..."
     )
 
-    ProgressChannel.broadcast_progress(project_id, "analyzing", 30, "Reconstructing timeline...")
+    ProgressChannel.broadcast_progress(
+      user_id,
+      project_id,
+      "analyzing",
+      30,
+      "Reconstructing timeline..."
+    )
 
     reconstructed_transcript = reconstruct_timeline_from_chunks(sorted_chunks)
 
@@ -543,6 +556,7 @@ defmodule ClippsterServerWeb.ClipsController do
     )
 
     ProgressChannel.broadcast_progress(
+      user_id,
       project_id,
       "analyzing",
       35,
@@ -559,6 +573,7 @@ defmodule ClippsterServerWeb.ClipsController do
         IO.puts("[ClipsController] Starting ENHANCED detection with #{total_chunks} chunks...")
 
         ProgressChannel.broadcast_progress(
+          user_id,
           project_id,
           "analyzing",
           35,
@@ -585,6 +600,7 @@ defmodule ClippsterServerWeb.ClipsController do
         IO.puts("[ClipsController] Merging overlapping clips from chunk boundaries...")
 
         ProgressChannel.broadcast_progress(
+          user_id,
           project_id,
           "merging",
           92,
@@ -606,6 +622,7 @@ defmodule ClippsterServerWeb.ClipsController do
     IO.puts("[ClipsController] Running advanced duplicate detection...")
 
     ProgressChannel.broadcast_progress(
+      user_id,
       project_id,
       "deduplicating",
       93,
@@ -618,6 +635,7 @@ defmodule ClippsterServerWeb.ClipsController do
     IO.puts("[ClipsController] Filtering clips by quality threshold...")
 
     ProgressChannel.broadcast_progress(
+      user_id,
       project_id,
       "filtering",
       94,
@@ -635,6 +653,7 @@ defmodule ClippsterServerWeb.ClipsController do
     IO.puts("[ClipsController] Starting enhanced clip validation with full timeline data...")
 
     ProgressChannel.broadcast_progress(
+      user_id,
       project_id,
       "validating",
       95,
@@ -658,6 +677,7 @@ defmodule ClippsterServerWeb.ClipsController do
         total_processed = length(successful_chunks) + length(failed_chunks)
 
         ProgressChannel.broadcast_progress(
+          user_id,
           project_id,
           "completed",
           100,
@@ -690,6 +710,7 @@ defmodule ClippsterServerWeb.ClipsController do
         total_processed = length(successful_chunks) + length(failed_chunks)
 
         ProgressChannel.broadcast_progress(
+          user_id,
           project_id,
           "completed",
           100,
@@ -784,6 +805,7 @@ defmodule ClippsterServerWeb.ClipsController do
     )
 
     ProgressChannel.broadcast_progress(
+      user_id,
       project_id,
       "analyzing",
       50,
@@ -820,6 +842,7 @@ defmodule ClippsterServerWeb.ClipsController do
     )
 
     ProgressChannel.broadcast_progress(
+      user_id,
       project_id,
       "analyzing",
       50,
@@ -942,6 +965,7 @@ defmodule ClippsterServerWeb.ClipsController do
 
     # Update progress after parallel processing completes
     ProgressChannel.broadcast_progress(
+      user_id,
       project_id,
       "analyzing",
       90,
@@ -1065,6 +1089,7 @@ defmodule ClippsterServerWeb.ClipsController do
       end)
 
     ProgressChannel.broadcast_progress(
+      user_id,
       project_id,
       "analyzing",
       90,
@@ -1261,7 +1286,7 @@ defmodule ClippsterServerWeb.ClipsController do
   def transcribe(conn, %{"project_id" => project_id} = params) do
     IO.puts("[ClipsController] Starting transcription only for project #{project_id}")
 
-    case get_user_id_from_token(conn) do
+    case authenticated_user(conn) do
       {:ok, user_id, is_admin} ->
         if Map.has_key?(params, "audio") do
           audio_upload = params["audio"]
@@ -1308,35 +1333,26 @@ defmodule ClippsterServerWeb.ClipsController do
                 {:ok, %{credits: 0.0, job_id: nil, credit_source: :free_single_clip}}
 
               true ->
-                case deduct_credits_for_transcription(
+                case Credits.charge_job(
                        user_id,
                        duration_hours,
-                       organization_id,
-                       enhanced
+                       [
+                         project_id: project_id,
+                         job_type: "transcription",
+                         organization_id: organization_id
+                       ],
+                       fn ->
+                         deduct_credits_for_transcription(
+                           user_id,
+                           duration_hours * 60,
+                           organization_id,
+                           enhanced,
+                           project_id == "realtime-transcription"
+                         )
+                       end
                      ) do
-                  {:ok, credits, credit_source} ->
-                    # Create job record for refund tracking
-                    job_opts = [
-                      project_id: project_id,
-                      job_type: "transcription"
-                    ]
-
-                    job_opts =
-                      if credit_source == :organization and organization_id,
-                        do: [{:organization_id, organization_id} | job_opts],
-                        else: job_opts
-
-                    case Credits.create_processing_job(user_id, credits, duration_hours, job_opts) do
-                      {:ok, job} ->
-                        IO.puts(
-                          "[ClipsController] Created transcription job #{job.id} for tracking (#{Float.round(credits, 3)} credits from #{credit_source})"
-                        )
-
-                        {:ok, %{credits: credits, job_id: job.id, credit_source: credit_source}}
-
-                      {:error, _} ->
-                        {:ok, %{credits: credits, job_id: nil, credit_source: credit_source}}
-                    end
+                  {:ok, job} ->
+                    {:ok, job}
 
                   {:error, :insufficient_credits, remaining, needed} ->
                     {:halt,
@@ -1390,12 +1406,16 @@ defmodule ClippsterServerWeb.ClipsController do
                     operation_type: "transcription_only"
                   })
 
-                  json(conn, %{success: true, transcript: response, job_id: job_id})
+                  json(conn, %{
+                    success: true,
+                    transcript: response,
+                    job_id: job_id,
+                    credits_deducted: credits
+                  })
 
                 {:error, reason} ->
                   # Mark job as failed and refund
                   fail_job(job_id, inspect(reason))
-                  refund_credits(user_id, credits, is_admin)
 
                   conn
                   |> put_status(500)
@@ -1420,7 +1440,7 @@ defmodule ClippsterServerWeb.ClipsController do
     IO.puts("[ClipsController] User prompt: #{String.slice(user_prompt, 0, 100)}...")
 
     # Get user ID and admin status from token
-    case get_user_id_from_token(conn) do
+    case authenticated_user(conn) do
       {:ok, user_id, is_admin} ->
         IO.puts("[ClipsController] User authenticated: #{user_id}, Admin: #{is_admin}")
 
@@ -1478,7 +1498,11 @@ defmodule ClippsterServerWeb.ClipsController do
                        organization_id: organization_id,
                        enhanced: enhanced,
                        creator_skill: creator_skill,
-                       job_type: if(creator_skill, do: "clip_detection_creator_skill", else: "clip_detection")
+                       job_type:
+                         if(creator_skill,
+                           do: "clip_detection_creator_skill",
+                           else: "clip_detection"
+                         )
                      ) do
                   {:ok, result} ->
                     {:ok, result}
@@ -1581,7 +1605,7 @@ defmodule ClippsterServerWeb.ClipsController do
       execute_clip_detection(params, user_id, is_admin, enhanced, video_chunk_uploads)
     end
 
-    case retry_with_backoff(operation, 3, project_id) do
+    case retry_with_backoff(operation, 3, {user_id, project_id}) do
       {:ok, result_map} ->
         # Mark job as completed
         complete_job(job_id, %{clip_count: length(result_map.clips || [])})
@@ -1630,10 +1654,8 @@ defmodule ClippsterServerWeb.ClipsController do
 
         fail_job(job_id, error_msg)
 
-        # Refund credits on server error
-        refund_credits(user_id, credits_deducted, is_admin)
-
         ProgressChannel.broadcast_progress(
+          user_id,
           project_id,
           "error",
           0,
@@ -1660,6 +1682,7 @@ defmodule ClippsterServerWeb.ClipsController do
     mode_label = if enhanced, do: "enhanced", else: "standard"
 
     ProgressChannel.broadcast_progress(
+      user_id,
       project_id,
       "starting",
       0,
@@ -1673,6 +1696,7 @@ defmodule ClippsterServerWeb.ClipsController do
           IO.puts("[ClipsController] Using cached transcript data...")
 
           ProgressChannel.broadcast_progress(
+            user_id,
             project_id,
             "transcribing",
             40,
@@ -1695,6 +1719,7 @@ defmodule ClippsterServerWeb.ClipsController do
           IO.puts("[ClipsController] Sending audio to Whisper API...")
 
           ProgressChannel.broadcast_progress(
+            user_id,
             project_id,
             "transcribing",
             10,
@@ -1724,6 +1749,7 @@ defmodule ClippsterServerWeb.ClipsController do
           IO.puts("[ClipsController] WhisperAPI call completed")
 
           ProgressChannel.broadcast_progress(
+            user_id,
             project_id,
             "transcribing",
             40,
@@ -1845,6 +1871,7 @@ defmodule ClippsterServerWeb.ClipsController do
             )
 
             ProgressChannel.broadcast_progress(
+              user_id,
               project_id,
               "analyzing",
               50,
@@ -1873,7 +1900,14 @@ defmodule ClippsterServerWeb.ClipsController do
           end
 
         IO.puts("[ClipsController] AI detection completed")
-        ProgressChannel.broadcast_progress(project_id, "analyzing", 80, "AI analysis completed")
+
+        ProgressChannel.broadcast_progress(
+          user_id,
+          project_id,
+          "analyzing",
+          80,
+          "AI analysis completed"
+        )
 
         case ai_result do
           {:ok, ai_response, usage} ->
@@ -1898,6 +1932,7 @@ defmodule ClippsterServerWeb.ClipsController do
                   )
 
                   ProgressChannel.broadcast_progress(
+                    user_id,
                     project_id,
                     "completed",
                     100,
@@ -1927,6 +1962,7 @@ defmodule ClippsterServerWeb.ClipsController do
                   IO.puts("[ClipsController] Using original Whisper response for validation...")
 
                   ProgressChannel.broadcast_progress(
+                    user_id,
                     project_id,
                     "validating",
                     85,
@@ -1964,6 +2000,7 @@ defmodule ClippsterServerWeb.ClipsController do
 
                       # Step 6: Return enhanced response with validation data
                       ProgressChannel.broadcast_progress(
+                        user_id,
                         project_id,
                         "completed",
                         100,
@@ -2068,11 +2105,12 @@ defmodule ClippsterServerWeb.ClipsController do
   end
 
   # Process pre-transcribed chunks (contains raw_json, no transcription needed)
-  defp process_pre_transcribed_chunks(chunks_metadata, project_id) do
+  defp process_pre_transcribed_chunks(chunks_metadata, project_id, user_id) do
     total_chunks = length(chunks_metadata)
     IO.puts("[ClipsController] Processing #{total_chunks} pre-transcribed chunks")
 
     ProgressChannel.broadcast_progress(
+      user_id,
       project_id,
       "transcribing",
       10,
@@ -2087,6 +2125,7 @@ defmodule ClippsterServerWeb.ClipsController do
         chunk_progress = 10 + (chunk_index + 1) * 80 / total_chunks
 
         ProgressChannel.broadcast_progress(
+          user_id,
           project_id,
           "transcribing",
           trunc(chunk_progress),
@@ -2111,6 +2150,7 @@ defmodule ClippsterServerWeb.ClipsController do
     IO.puts("[ClipsController] Processing #{total_chunks} raw audio chunks")
 
     ProgressChannel.broadcast_progress(
+      user_id,
       project_id,
       "transcribing",
       10,
@@ -2134,6 +2174,7 @@ defmodule ClippsterServerWeb.ClipsController do
         batch_progress = 10 + batch_index * 70 / length(batches)
 
         ProgressChannel.broadcast_progress(
+          user_id,
           project_id,
           "transcribing",
           trunc(batch_progress),
@@ -2147,6 +2188,7 @@ defmodule ClippsterServerWeb.ClipsController do
             batch_progress + (chunk_index + 1) * (70 / length(batches)) / length(batch)
 
           ProgressChannel.broadcast_progress(
+            user_id,
             project_id,
             "transcribing",
             trunc(chunk_progress),
@@ -3062,15 +3104,21 @@ defmodule ClippsterServerWeb.ClipsController do
     end
   end
 
-  # Deduct credits for transcription only (0.3 rate, 0.6 when enhanced)
-  # Credits are rounded up to whole minutes
-  defp deduct_credits_for_transcription(user_id, duration_minutes, organization_id, enhanced) do
-    credit_rate = if enhanced, do: 0.6, else: 0.3
-    credits_to_deduct = Float.ceil(duration_minutes * credit_rate)
+  defp deduct_credits_for_transcription(
+         user_id,
+         duration_minutes,
+         organization_id,
+         enhanced,
+         live
+       ) do
+    amount = ClippsterServer.CreditAmount.transcription(duration_minutes, enhanced, live)
+    debit(user_id, amount, organization_id)
+  end
 
+  defp debit(user_id, credits_to_deduct, organization_id) do
     case Credits.deduct_credits_with_org_context(user_id, credits_to_deduct, organization_id) do
-      {:ok, %{source: source}} ->
-        {:ok, credits_to_deduct, source}
+      {:ok, %{source: source} = debit} ->
+        {:ok, credits_to_deduct, Map.get(debit, :funding, source)}
 
       {:error, :insufficient_credits, remaining, needed} ->
         {:error, :insufficient_credits, remaining, needed}
@@ -3083,169 +3131,20 @@ defmodule ClippsterServerWeb.ClipsController do
     end
   end
 
-  # Deduct credits based on processing type and duration
-  # Now supports optional organization_id for org credit deduction
-  # Credits are rounded up to whole minutes
-  # Enhanced and creator pre-editing are additive against the standard VOD cost.
-  defp deduct_credits_for_processing(
-         user_id,
-         duration_minutes,
-         is_first_run,
-         organization_id,
-         enhanced,
-         creator_skill
-       ) do
-    # Determine base credit rate based on processing type
-    base_rate = if is_first_run, do: 1.0, else: 0.7
-
-    multiplier =
-      cond do
-        enhanced and creator_skill -> 5.0
-        creator_skill -> 3.0
-        enhanced -> 2.0
-        true -> 1.0
-      end
-    credit_rate = base_rate * multiplier
-    credits_to_deduct = Float.ceil(duration_minutes * base_rate) * multiplier
-
-    IO.puts("[ClipsController] Credit deduction calculation:")
-    IO.puts("[ClipsController]   Duration: #{Float.round(duration_minutes, 3)} minutes")
-
-    IO.puts(
-      "[ClipsController]   Processing type: #{if is_first_run, do: "First run", else: "Followup run"}"
-    )
-
-    IO.puts("[ClipsController]   Enhanced mode: #{enhanced}")
-
-    IO.puts(
-      "[ClipsController]   Credit rate: #{credit_rate} credits/minute (#{multiplier}x detection total)"
-    )
-
-    IO.puts("[ClipsController]   Credits to deduct: #{Float.round(credits_to_deduct, 3)}")
-    IO.puts("[ClipsController]   Organization context: #{inspect(organization_id)}")
-
-    # First check if using org context
-    if organization_id do
-      # Use organization credits
-      case Credits.deduct_credits_with_org_context(user_id, credits_to_deduct, organization_id) do
-        {:ok, %{source: :organization, org_id: org_id}} ->
-          IO.puts(
-            "[ClipsController] Successfully deducted #{Float.round(credits_to_deduct, 3)} credits from org #{org_id}"
-          )
-
-          {:ok, credits_to_deduct, :organization}
-
-        {:error, :insufficient_credits, remaining, needed} ->
-          IO.puts("[ClipsController] Insufficient org credits: have #{remaining}, need #{needed}")
-          {:error, :insufficient_credits, remaining, needed}
-
-        {:error, :not_a_member} ->
-          IO.puts("[ClipsController] User is not a member of organization #{organization_id}")
-          {:error, :not_a_member, "User is not a member of the specified organization"}
-
-        {:error, reason} ->
-          IO.puts("[ClipsController] Failed to deduct org credits: #{inspect(reason)}")
-          {:error, :deduction_failed, reason}
-      end
-    else
-      # Use personal credits (original flow)
-      case Credits.get_user_balance(user_id) do
-        {:ok, %{hours_remaining: remaining}} when remaining != :unlimited ->
-          remaining_hours = Decimal.to_float(remaining)
-
-          if remaining_hours < credits_to_deduct do
-            {:error, :insufficient_credits, remaining_hours, credits_to_deduct}
-          else
-            # Deduct credits
-            case Credits.deduct_credits(user_id, credits_to_deduct) do
-              {:ok, _updated_credit} ->
-                IO.puts(
-                  "[ClipsController] Successfully deducted #{Float.round(credits_to_deduct, 3)} personal credits"
-                )
-
-                {:ok, credits_to_deduct, :personal}
-
-              {:error, reason} ->
-                IO.puts("[ClipsController] Failed to deduct credits: #{inspect(reason)}")
-                {:error, :deduction_failed, reason}
-            end
-          end
-
-        {:ok, %{hours_remaining: :unlimited}} ->
-          IO.puts("[ClipsController] User has unlimited credits, no deduction needed")
-          {:ok, 0.0, :unlimited}
-      end
-    end
-  end
-
-  # Deducts credits and creates a processing job record for tracking.
-  # Returns {:ok, %{credits: amount, job_id: id, credit_source: source}} on success.
-  # The job_id can be used by the client to cancel and get a refund.
-  # Supports optional organization_id for org credit deduction.
-  # Supports enhanced mode with 2x credit multiplier.
   defp deduct_credits_and_create_job(user_id, duration_hours, is_first_run, opts) do
-    project_id = Keyword.get(opts, :project_id)
-    video_url = Keyword.get(opts, :video_url)
-    job_type = Keyword.get(opts, :job_type, "clip_detection")
-    organization_id = Keyword.get(opts, :organization_id)
-    enhanced = Keyword.get(opts, :enhanced, false)
-    creator_skill = Keyword.get(opts, :creator_skill, false)
+    amount =
+      ClippsterServer.CreditAmount.detection(
+        duration_hours,
+        is_first_run,
+        opts[:enhanced],
+        opts[:creator_skill]
+      )
 
-    # First deduct credits (with optional org context and enhanced multiplier)
-    case deduct_credits_for_processing(
-           user_id,
-           duration_hours,
-           is_first_run,
-           organization_id,
-           enhanced,
-           creator_skill
-         ) do
-      {:ok, credits_deducted, credit_source}
-      when is_number(credits_deducted) and credits_deducted > 0 ->
-        # Create a processing job record for refund tracking
-        job_opts = [
-          project_id: project_id,
-          video_url: video_url,
-          job_type: job_type
-        ]
-
-        # Add organization_id to job if using org credits
-        job_opts =
-          if organization_id, do: [{:organization_id, organization_id} | job_opts], else: job_opts
-
-        case Credits.create_processing_job(user_id, credits_deducted, duration_hours, job_opts) do
-          {:ok, job} ->
-            IO.puts(
-              "[ClipsController] Created processing job #{job.id} for tracking (#{Float.round(credits_deducted, 3)} credits from #{credit_source})"
-            )
-
-            {:ok, %{credits: credits_deducted, job_id: job.id, credit_source: credit_source}}
-
-          {:error, reason} ->
-            IO.puts("[ClipsController] Warning: Failed to create job record: #{inspect(reason)}")
-            # Still return success - job tracking is not critical
-            {:ok, %{credits: credits_deducted, job_id: nil, credit_source: credit_source}}
-        end
-
-      {:ok, credits_deducted, credit_source}
-      when credits_deducted == 0 or credits_deducted == 0.0 ->
-        if creator_skill do
-          job_opts = [project_id: project_id, video_url: video_url, job_type: job_type]
-          job_opts = if organization_id, do: [{:organization_id, organization_id} | job_opts], else: job_opts
-          case Credits.create_processing_job(user_id, 0, duration_hours, job_opts) do
-            {:ok, job} -> {:ok, %{credits: 0.0, job_id: job.id, credit_source: credit_source}}
-            {:error, reason} -> {:error, :deduction_failed, reason}
-          end
-        else
-          {:ok, %{credits: 0.0, job_id: nil, credit_source: credit_source}}
-        end
-
-      error ->
-        error
-    end
+    Credits.charge_job(user_id, duration_hours, opts, fn ->
+      debit(user_id, amount, opts[:organization_id])
+    end)
   end
 
-  # Marks a processing job as completed.
   defp complete_job(job_id, result_data \\ nil)
   defp complete_job(nil, _result_data), do: :ok
 
@@ -3278,29 +3177,11 @@ defmodule ClippsterServerWeb.ClipsController do
     end
   end
 
-  # Get user ID and admin status from JWT token
-  defp get_user_id_from_token(conn) do
-    case get_req_header(conn, "authorization") do
-      ["Bearer " <> token] ->
-        # Simple JWT decode without verification (for development)
-        # In production, use proper JWT verification
-        case Jason.decode(
-               Base.url_decode64!(String.split(token, ".") |> Enum.at(1), padding: false)
-             ) do
-          {:ok, claims} ->
-            {:ok, claims["user_id"], claims["is_admin"] || false}
+  defp authenticated_user(%{assigns: %{current_user_id: id, is_admin: admin}})
+       when not is_nil(id), do: {:ok, id, admin}
 
-          _ ->
-            {:error, :invalid_token}
-        end
+  defp authenticated_user(_), do: {:error, :unauthorized}
 
-      _ ->
-        {:error, :no_token}
-    end
-  end
-
-  # Merge overlapping clips that were detected in adjacent chunks due to chunk overlap
-  # This prevents duplicate clips and ensures clips spanning chunk boundaries are properly merged
   defp merge_overlapping_clips(clips) do
     Logger.info("[ClipsController] Merging overlapping clips from #{length(clips)} total clips")
 
@@ -3769,7 +3650,7 @@ defmodule ClippsterServerWeb.ClipsController do
     end
   end
 
-  defp handle_retry(reason, fun, retries, project_id) do
+  defp handle_retry(reason, fun, retries, {user_id, project_id}) do
     error_msg =
       case reason do
         %RuntimeError{message: msg} -> msg
@@ -3781,6 +3662,7 @@ defmodule ClippsterServerWeb.ClipsController do
       IO.puts("[ClipsController] Error: #{error_msg}. Retrying... (#{retries} attempts left)")
 
       ProgressChannel.broadcast_progress(
+        user_id,
         project_id,
         "retrying",
         0,
@@ -3788,21 +3670,10 @@ defmodule ClippsterServerWeb.ClipsController do
       )
 
       Process.sleep(2000)
-      retry_with_backoff(fun, retries - 1, project_id)
+      retry_with_backoff(fun, retries - 1, {user_id, project_id})
     else
       # Failed after all retries
       {:error, reason}
-    end
-  end
-
-  defp refund_credits(user_id, amount, is_admin) do
-    if !is_admin and amount > 0 do
-      IO.puts("[ClipsController] Refunding #{amount} credits to user #{user_id}")
-
-      case Credits.add_credits(user_id, amount) do
-        {:ok, _} -> IO.puts("[ClipsController] Refund successful")
-        {:error, e} -> IO.puts("[ClipsController] Refund failed: #{inspect(e)}")
-      end
     end
   end
 
@@ -3819,53 +3690,6 @@ defmodule ClippsterServerWeb.ClipsController do
   end
 
   defp parse_org_id(_), do: nil
-
-  # Deduct credits for real-time detection
-  def deduct_realtime_credits(conn, %{"amount" => amount, "reason" => reason}) do
-    case get_user_id_from_token(conn) do
-      {:ok, user_id, is_admin} ->
-        # Skip deduction for admins
-        if is_admin do
-          Logger.info("[ClipsController] Admin user - skipping credit deduction")
-          json(conn, %{success: true, credits_deducted: 0})
-        else
-          case Credits.deduct_credits(user_id, amount) do
-            {:ok, _} ->
-              Logger.info("[ClipsController] Deducted #{amount} credits for: #{reason}")
-              json(conn, %{success: true, credits_deducted: amount})
-
-            {:error, :insufficient_credits} ->
-              Logger.warning("[ClipsController] Insufficient credits for user #{user_id}")
-
-              conn
-              |> put_status(402)
-              |> json(%{
-                success: false,
-                error: "Insufficient credits",
-                details: "Not enough credits to continue real-time detection"
-              })
-
-            {:error, reason} ->
-              Logger.error("[ClipsController] Credit deduction failed: #{inspect(reason)}")
-
-              conn
-              |> put_status(500)
-              |> json(%{
-                success: false,
-                error: "Credit deduction failed",
-                details: inspect(reason)
-              })
-          end
-        end
-
-      {:error, reason} ->
-        Logger.warning("[ClipsController] Authentication failed: #{reason}")
-
-        conn
-        |> put_status(401)
-        |> json(%{success: false, error: "Unauthorized"})
-    end
-  end
 
   # Real-time clip detection endpoint
   # Analyzes a rolling transcript buffer and returns detected clips
@@ -3902,7 +3726,7 @@ defmodule ClippsterServerWeb.ClipsController do
       )
     end
 
-    case get_user_id_from_token(conn) do
+    case authenticated_user(conn) do
       {:ok, user_id, is_admin} ->
         Logger.info("[ClipsController] Real-time detection for user: #{user_id}")
 

@@ -176,6 +176,7 @@ defmodule ClippsterServer.Subscriptions do
       {:error, :invalid_tier}
     else
       Repo.transaction(fn ->
+        ClippsterServer.CryptoSettlement.claim!(tx_signature)
         user = Repo.get!(User, user_id)
 
         start_date = DateTime.utc_now() |> DateTime.truncate(:second)
@@ -256,14 +257,14 @@ defmodule ClippsterServer.Subscriptions do
 
       {:ok, :already_renewed}
     else
-      do_renew_subscription(user_id, period_start_unix)
+      do_renew_subscription(user_id, period_start_unix, opts[:period_end_unix])
     end
   end
 
-  defp do_renew_subscription(user_id, period_start_unix) do
+  defp do_renew_subscription(user_id, period_start_unix, period_end) do
     Repo.transaction(fn ->
       user = Repo.get!(User, user_id)
-      tier = user.subscription_tier
+      tier = user.pending_subscription_tier || user.subscription_tier
       tier_info = get_tier_info(tier)
 
       unless tier_info do
@@ -288,7 +289,13 @@ defmodule ClippsterServer.Subscriptions do
             current_end
         end
 
-      new_end = DateTime.add(new_start, @subscription_days, :day)
+      new_end =
+        if is_integer(period_end),
+          do: DateTime.from_unix!(period_end),
+          else: DateTime.add(new_start, @subscription_days, :day)
+
+      annual = DateTime.diff(new_end, new_start, :day) >= 360
+      grant = tier_info.monthly_credits * if(annual, do: 12, else: 1)
 
       # Decrement admin discount counter and clear when exhausted
       discount_updates =
@@ -320,6 +327,8 @@ defmodule ClippsterServer.Subscriptions do
           Map.merge(
             %{
               subscription_status: "active",
+              subscription_tier: tier,
+              pending_subscription_tier: nil,
               subscription_end_date: new_end
             },
             discount_updates
@@ -337,18 +346,18 @@ defmodule ClippsterServer.Subscriptions do
           start_date: new_start,
           end_date: new_end,
           hours_included: Decimal.new("0"),
-          credits_granted: Decimal.new(to_string(tier_info.monthly_credits)),
+          credits_granted: Decimal.new(to_string(grant)),
           payment_method: user.subscription_renewal_method || "stripe",
           stripe_subscription_id: user.stripe_subscription_id,
-          amount_usd: Decimal.new(to_string(tier_info.usd))
+          amount_usd: Decimal.new(to_string(tier_info.usd * if(annual, do: 11, else: 1)))
         })
         |> Repo.insert()
 
       # Grant monthly credits
-      {:ok, _} = Credits.add_credits(user_id, tier_info.monthly_credits)
+      {:ok, _} = Credits.add_credits(user_id, grant)
 
       IO.puts(
-        "[Subscriptions] Renewed #{tier} subscription for user #{user_id}, granted #{tier_info.monthly_credits} credits"
+        "[Subscriptions] Renewed #{tier} subscription for user #{user_id}, granted #{grant} credits"
       )
 
       %{user: updated_user, subscription: subscription}
@@ -378,10 +387,10 @@ defmodule ClippsterServer.Subscriptions do
 
   @doc """
   Cancels a subscription (user-initiated).
-  IMMEDIATELY cancels billing in Stripe to prevent future charges.
+  Schedules cancellation at the end of the paid period.
   User retains access until end_date.
   """
-  def cancel_subscription(user_id) do
+  def cancel_subscription(user_id, notify_stripe \\ true) do
     Repo.transaction(fn ->
       user = Repo.get!(User, user_id)
 
@@ -389,28 +398,8 @@ defmodule ClippsterServer.Subscriptions do
         Repo.rollback(:not_active)
       end
 
-      # IMMEDIATELY cancel in Stripe to stop all future charges
-      if user.stripe_subscription_id && user.subscription_renewal_method == "stripe" do
-        case Stripe.Subscription.cancel(user.stripe_subscription_id) do
-          {:ok, _} ->
-            IO.puts(
-              "[Subscriptions] IMMEDIATELY cancelled Stripe subscription #{user.stripe_subscription_id} for user #{user_id} - no future charges"
-            )
-
-          {:error, %Stripe.Error{message: message}} ->
-            IO.puts(
-              "[Subscriptions] Failed to cancel Stripe subscription for user #{user_id}: #{message}"
-            )
-
-          # Continue anyway to mark as cancelled in DB
-
-          {:error, reason} ->
-            IO.puts(
-              "[Subscriptions] Failed to cancel Stripe subscription for user #{user_id}: #{inspect(reason)}"
-            )
-
-            # Continue anyway to mark as cancelled in DB
-        end
+      if notify_stripe and user.subscription_renewal_method == "stripe" do
+        ClippsterServer.SubscriptionBilling.cancel!(user.stripe_subscription_id, :period_end)
       end
 
       # Update user status to cancelled
@@ -779,65 +768,19 @@ defmodule ClippsterServer.Subscriptions do
   end
 
   @doc """
-  Applies a pending downgrade tier change. Called from webhook at renewal.
-  """
-  def apply_pending_tier_change(user_id) do
-    user = Repo.get!(User, user_id)
-
-    case user.pending_subscription_tier do
-      nil ->
-        {:ok, user}
-
-      pending_tier ->
-        tier_info = get_tier_info(pending_tier)
-
-        if tier_info do
-          {:ok, updated_user} =
-            user
-            |> User.subscription_changeset(%{
-              subscription_tier: pending_tier,
-              pending_subscription_tier: nil
-            })
-            |> Repo.update()
-
-          # If downgrading to basic tier, wipe all credits
-          if pending_tier == "basic" do
-            {:ok, _} = Credits.set_credits(user_id, 0)
-            IO.puts("[Subscriptions] Wiped all credits for user #{user_id} (downgraded to Basic)")
-          else
-            # Grant the new tier's credits
-            {:ok, _} = Credits.add_credits(user_id, tier_info.monthly_credits)
-          end
-
-          IO.puts(
-            "[Subscriptions] Applied pending downgrade for user #{user_id}: #{user.subscription_tier} -> #{pending_tier}"
-          )
-
-          {:ok, %{type: "downgrade_applied", user: updated_user}}
-        else
-          # Invalid pending tier, clear it
-          {:ok, updated_user} =
-            user
-            |> User.subscription_changeset(%{pending_subscription_tier: nil})
-            |> Repo.update()
-
-          {:ok, %{type: "cleared_invalid", user: updated_user}}
-        end
-    end
-  end
-
-  @doc """
   Cancels a pending downgrade (user changed their mind).
   """
   def cancel_pending_tier_change(user_id) do
     user = Repo.get!(User, user_id)
 
-    {:ok, updated_user} =
-      user
-      |> User.subscription_changeset(%{pending_subscription_tier: nil})
-      |> Repo.update()
-
-    {:ok, updated_user}
+    with {:ok, _} <-
+           ClippsterServer.SubscriptionBilling.next_price(
+             user,
+             user.subscription_tier,
+             get_tier_info(user.subscription_tier)
+           ) do
+      user |> User.subscription_changeset(%{pending_subscription_tier: nil}) |> Repo.update()
+    end
   end
 
   # Upgrade: update Stripe subscription immediately with proration, update DB tier now
@@ -926,75 +869,13 @@ defmodule ClippsterServer.Subscriptions do
 
   # Downgrade: schedule at period end, set pending_subscription_tier
   defp do_downgrade(user, new_tier) do
-    if user.stripe_subscription_id && user.subscription_renewal_method == "stripe" do
-      # For Stripe, we update the subscription to the new price at period end
-      new_tier_info = get_tier_info(new_tier)
-      new_amount_cents = trunc(new_tier_info.usd * 100)
-
-      case Stripe.Subscription.retrieve(user.stripe_subscription_id) do
-        {:ok, stripe_sub} ->
-          item = List.first(stripe_sub.items.data)
-
-          if item do
-            # Schedule the price change at period end (no proration)
-            update_params = %{
-              items: [
-                %{
-                  id: item.id,
-                  price_data: %{
-                    currency: "usd",
-                    product: item.price.product,
-                    unit_amount: new_amount_cents,
-                    recurring: %{interval: item.price.recurring.interval}
-                  }
-                }
-              ],
-              proration_behavior: "none",
-              metadata: %{
-                subscription_tier: new_tier,
-                monthly_credits: to_string(new_tier_info.monthly_credits),
-                pending_downgrade: "true",
-                wipe_credits_on_apply: if(new_tier == "basic", do: "true", else: "false")
-              }
-            }
-
-            case Stripe.Subscription.update(user.stripe_subscription_id, update_params) do
-              {:ok, _updated_sub} ->
-                # Don't change tier yet — store as pending
-                {:ok, updated_user} =
-                  user
-                  |> User.subscription_changeset(%{
-                    pending_subscription_tier: new_tier
-                  })
-                  |> Repo.update()
-
-                IO.puts(
-                  "[Subscriptions] Scheduled downgrade for user #{user.id}: #{user.subscription_tier} -> #{new_tier} at period end"
-                )
-
-                {:ok, %{type: "downgrade", user: updated_user}}
-
-              {:error, %Stripe.Error{message: message}} ->
-                IO.puts("[Subscriptions] Stripe downgrade error for user #{user.id}: #{message}")
-                {:error, "Stripe error: #{message}"}
-            end
-          else
-            {:error, :no_subscription_items}
-          end
-
-        {:error, %Stripe.Error{message: message}} ->
-          {:error, "Failed to retrieve subscription: #{message}"}
-      end
-    else
-      # Non-Stripe subscription — set pending, will be applied at renewal
-      {:ok, updated_user} =
-        user
-        |> User.subscription_changeset(%{
-          pending_subscription_tier: new_tier
-        })
-        |> Repo.update()
-
-      {:ok, %{type: "downgrade", user: updated_user}}
+    with {:ok, _} <-
+           ClippsterServer.SubscriptionBilling.next_price(user, new_tier, get_tier_info(new_tier)),
+         {:ok, updated} <-
+           user
+           |> User.subscription_changeset(%{pending_subscription_tier: new_tier})
+           |> Repo.update() do
+      {:ok, %{type: "downgrade", user: updated}}
     end
   end
 
@@ -1013,6 +894,7 @@ defmodule ClippsterServer.Subscriptions do
       payment_method = Keyword.get(opts, :payment_method, "stripe")
 
       Repo.transaction(fn ->
+        if payment_method == "crypto", do: ClippsterServer.CryptoSettlement.claim!(payment_intent)
         user = Repo.get!(User, user_id)
 
         start_date = DateTime.utc_now() |> DateTime.truncate(:second)

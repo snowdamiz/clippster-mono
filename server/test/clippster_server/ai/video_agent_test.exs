@@ -148,6 +148,16 @@ defmodule ClippsterServer.AI.VideoAgentTest do
     assert {:error, :invalid, _} = VideoAgent.turn(run, session, %{results: []})
   end
 
+  test "a saved cut still requires the latest review before completion", %{session: session, run: run} do
+    queue([completion(%{"content"=>nil,"tool_calls"=>[tool_call("edit","set_edit",%{})]},0.1),
+      completion(%{"content"=>"Ready"},0.1),
+      completion(%{"content"=>nil,"tool_calls"=>[tool_call("check","check",%{})]},0.1),
+      completion(%{"content"=>"Reviewed"},0.1)])
+    assert {:tools,_,_,next}=VideoAgent.turn(run,session,%{brief: %{"storyboard"=>%{"title"=>"Approved board"}}})
+    assert {:tools,[%{"name"=>"check"}],_,checked}=VideoAgent.turn(next,session,%{results: [%{"id"=>"edit","content"=>"Saved and compiled: one shot\n[Production review pending]"}]})
+    assert {:finish,"Reviewed",_}=VideoAgent.turn(checked,session,%{results: [%{"id"=>"check","content"=>"OK\n[Production review passed]"}]})
+  end
+
   test "asks for a valid edit when the model finishes before set_edit", %{session: session, run: run} do
     queue([
       completion(%{"content" => "Done", "tool_calls" => [tool_call("early", "finish", %{"message" => "Done"})]}, 0.1),

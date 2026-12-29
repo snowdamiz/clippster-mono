@@ -35,7 +35,7 @@ it.each(['basic', 'starter', 'creator', 'pro'])(
   (tier) => {
     const subscription = { status: 'active', tier, end_date: '2099-01-01T00:00:00Z' };
     expect(canAccessAIVideo({ subscription })).toBe(true);
-    expect(canAccessCreatorTools({ subscription })).toBe(tier === 'creator');
+    expect(canAccessCreatorTools({ subscription })).toBe(['creator', 'pro'].includes(tier));
     expect(canAccessAIVideo({ subscription: { ...subscription, status: 'expired' } })).toBe(false);
     expect(canAccessAIVideo({ subscription: { ...subscription, end_date: '2000-01-01' } })).toBe(
       false

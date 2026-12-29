@@ -91,7 +91,17 @@ function getFontFileName(family: string): string | null {
 	return map[family] ?? null;
 }
 
+const fontKey = "editor.customFonts";
+let restored = false;
 export function useFontManager() {
+  if (!restored && typeof localStorage !== "undefined") {
+    restored = true;
+    try {
+      const saved: LoadedFont[] = JSON.parse(localStorage.getItem(fontKey) ?? "[]");
+      customFonts.value = saved.filter(font => font.category === "custom" && font.filePath);
+      for (const font of customFonts.value) void loadFontFace(font.family, font.filePath);
+    } catch (error) { console.warn("Could not restore fonts", error); }
+  }
 	const allFonts = computed<LoadedFont[]>(() => {
 		const builtIn: LoadedFont[] = BUILT_IN_FONTS.map((f) => ({
 			family: f.family,
@@ -155,6 +165,7 @@ export function useFontManager() {
 				customFonts.value.push(font);
 			}
 
+			localStorage.setItem(fontKey, JSON.stringify(customFonts.value));
 			return font;
 		} catch (err) {
 			console.error("Failed to upload custom font:", err);

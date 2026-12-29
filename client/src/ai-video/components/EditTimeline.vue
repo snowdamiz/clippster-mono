@@ -84,6 +84,7 @@
       graphics: [],
       text: [],
       video: [],
+      voice: [],
       music: [],
       icons: [],
       images: [],
@@ -121,6 +122,9 @@
     for (const overlay of trim.document.value.overlays) result[overlay.lane === 'captions' ? 'text' : overlay.lane === 'sponsor' ? 'graphics' : overlay.lane].push({ ...overlay, trim: true });
     for (const block of timelineLayers(trim.document.value, props.inventories ?? []))
       result[block.category].push(block);
+    for(const [i,cue] of (trim.document.value.storyboard?.cues ?? []).entries()){
+      result.voice.push({id:'voice:'+i,start:cue.start,duration:cue.duration,label:cue.text||'Recording'});
+    }
     const music = trim.document.value.music;
     const song = music && props.media.find((item) => item.id === music.mediaId);
     if (music && song)

@@ -1,3 +1,5 @@
+import type { CanvasRenderer } from "../canvas-renderer";
+import { applyLut } from "./cube-lut";
 /**
  * Canvas 2D mask compositor for shape masks on video/image elements.
  *
@@ -129,20 +131,21 @@ export function setupMaskClip(
  * @param drawFn   Async function that draws the element onto a given ctx
  */
 export async function applyFeatheredMasks(
-	mainCtx: CanvasRenderingContext2D,
+	mainCtx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
 	masks: MaskShape[],
 	canvasW: number,
 	canvasH: number,
 	drawFn: (ctx: OffscreenCanvasRenderingContext2D) => Promise<void>,
 ): Promise<void> {
 	const featheredMasks = masks.filter((m) => m.feather > 0);
-	if (featheredMasks.length === 0) return;
+
 
 	// 1. Render element to temp canvas
 	const elemCanvas = new OffscreenCanvas(canvasW, canvasH);
 	const elemCtx = elemCanvas.getContext("2d", { willReadFrequently: false });
 	if (!elemCtx) return;
 	await drawFn(elemCtx);
+	if (!featheredMasks.length) { mainCtx.drawImage(elemCanvas, 0, 0); return; }
 
 	// 2. Create mask canvas and draw blurred shapes
 	const maskCanvas = new OffscreenCanvas(canvasW, canvasH);
@@ -206,4 +209,15 @@ export function hasMasks(masks: MaskShape[] | undefined): boolean {
 
 export function hasFeatheredMasks(masks: MaskShape[] | undefined): boolean {
 	return !!(masks && masks.some((m) => m.feather > 0));
+}
+
+export async function compositeLayer(renderer: CanvasRenderer, masks: MaskShape[] | undefined,
+  path: string | undefined, draw: (layer: CanvasRenderer) => Promise<void>) {
+  if (!path && !hasFeatheredMasks(masks)) return draw(renderer);
+  await applyFeatheredMasks(renderer.context, masks ?? [], renderer.width, renderer.height, async context => {
+    const layer: CanvasRenderer = Object.create(renderer);
+    layer.context = context;
+    await draw(layer);
+    if (path) await applyLut(context, path);
+  });
 }

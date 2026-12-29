@@ -23,6 +23,8 @@
 <template>
   <ChatPlanCard :title="plan.title" :icon="Clapperboard">
     <ChatPlanRow label="Video" :value="`${plural(Math.round(plan.seconds), 'second')}, ${shape}`" />
+    <ChatPlanRow v-if="plan.direction" label="Direction" :value="plan.direction" />
+    <ChatPlanRow v-if="plan.review" label="Review" :value="plan.review" />
     <ChatPlanRow v-if="plan.tone" label="Feel" :value="plan.tone" />
     <ChatPlanRow v-if="plan.notes" label="Include" :value="plan.notes" />
     <ChatPlanRow v-if="music" label="Music" :value="music" />
@@ -37,6 +39,7 @@
               <template v-if="beat.names.length">· {{ beat.names.join(', ') }}</template>
             </span>
             <span class="text-fg">{{ beat.what }}</span>
+            <span v-if="beat.narration" class="text-fg-muted">Voice · {{ beat.narration }}</span>
             <span v-if="beat.words" class="font-medium text-fg">"{{ beat.words }}"</span>
           </div>
         </li>

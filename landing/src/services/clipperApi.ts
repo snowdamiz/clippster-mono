@@ -176,7 +176,7 @@ export async function listClippers(filters?: DirectoryFilters) {
     if (filters.languages?.length) filters.languages.forEach(l => params.append('languages[]', l))
   }
   const qs = params.toString() ? `?${params.toString()}` : ''
-  const response = await api.get<{ success: boolean; profiles: ClipperProfile[]; error?: string }>(`/clipper-profiles${qs}`)
+  const response = await api.get<{ success: boolean; profiles: ClipperProfile[]; error?: string }>(`/clippers${qs}`)
   if (!response.success) return response
   return {
     ...response,
@@ -200,7 +200,7 @@ export async function createEndorsement(
 }
 
 export async function getLeaderboard(period: 'weekly' | 'monthly' = 'weekly') {
-  return api.get<{ success: boolean; entries: LeaderboardEntry[]; error?: string }>(`/clipper-profiles/leaderboard?period=${period}`)
+  return api.get<{ success: boolean; entries: LeaderboardEntry[]; error?: string }>(`/clippers/leaderboard?period=${period}`)
 }
 
 export function getExperienceLevelLabel(value: string): string {

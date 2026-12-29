@@ -8,6 +8,7 @@ defmodule ClippsterServer.Support.BugReport do
     field :severity, :string, default: "medium"
     field :expected_behavior, :string
     field :actual_behavior, :string
+    belongs_to :user, ClippsterServer.Accounts.User
     field :user_wallet_address, :string
     field :status, :string, default: "open"
 
@@ -23,10 +24,11 @@ defmodule ClippsterServer.Support.BugReport do
       :severity,
       :expected_behavior,
       :actual_behavior,
+      :user_id,
       :user_wallet_address,
       :status
     ])
-    |> validate_required([:title, :description, :user_wallet_address])
+    |> validate_required([:title, :description, :user_id])
     |> validate_inclusion(:severity, ["low", "medium", "high", "critical"])
     |> validate_inclusion(:status, ["open", "in_progress", "resolved", "closed"])
     |> validate_length(:title, min: 3, max: 200)

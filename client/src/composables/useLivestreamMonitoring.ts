@@ -796,9 +796,14 @@ async function startDvrRecordingForStreamer(streamer: MonitoredStreamer): Promis
     return false;
   }
 
-  // For Kick streams, use yt-dlp based recording
-  if (streamer.platform === 'Kick') {
-    return startKickDvrRecording(streamer);
+  switch (streamer.platform) {
+    case 'Kick': return startKickDvrRecording(streamer);
+    case 'Twitch': return startTwitchDvrRecording(streamer);
+    case 'Twitter': return startTwitterDvrRecording(streamer);
+    case 'YouTube': return startYouTubeDvrRecording(streamer);
+    case 'Rumble': return startRumbleDvrRecording(streamer);
+    case 'PumpFun': break;
+    default: return false;
   }
 
   // For PumpFun, use the existing DVR recording system

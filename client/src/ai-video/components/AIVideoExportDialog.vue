@@ -43,13 +43,19 @@
           </Button>
         </div>
       </div>
-      <p v-if="busy" class="text-sm text-fg-muted">Rendering… {{ project.exportState.value?.progress ?? 0 }}%</p>
+      <p v-if="busy" class="text-sm text-fg-muted">{{project.exportState.value?.reviewing?'Checking frames and audio':'Rendering'}}… {{ project.exportState.value?.progress ?? 0 }}%</p>
       <p v-if="error" role="alert" class="text-sm text-red-500">{{ error }}</p>
       <div v-if="done" class="space-y-1 text-sm text-fg">
         <p>
           Saved {{ 1 + (project.exportState.value?.variants?.length ?? 0) }} video{{ selected.length > 1 ? 's' : '' }}:
         </p>
         <p class="break-all text-xs text-fg-muted">{{ masterPath }}</p>
+        <p v-if="project.exportState.value?.audioCopied" class="text-xs text-fg-muted">Original audio copied and verified.</p>
+        <details v-if="project.exportState.value?.warnings?.length" class="max-h-36 overflow-auto text-xs text-fg-muted">
+          <summary class="cursor-pointer">Export review · {{project.exportState.value.warnings.length}} notes</summary>
+          <p v-for="(note,i) in project.exportState.value.warnings" :key="i" class="pt-2">{{note}}</p>
+        </details>
+        <p v-else class="text-xs text-fg-muted">Master file passed frame and audio checks.</p>
         <p
           v-for="variant in project.exportState.value?.variants ?? []"
           :key="variant.path"

@@ -205,6 +205,7 @@ defmodule ClippsterServer.OrganizationSubscriptions do
       {:error, :invalid_tier}
     else
       Repo.transaction(fn ->
+        ClippsterServer.CryptoSettlement.claim!(tx_signature)
         org = Repo.get!(Organization, organization_id)
 
         start_date = DateTime.utc_now() |> DateTime.truncate(:second)
@@ -356,6 +357,7 @@ defmodule ClippsterServer.OrganizationSubscriptions do
 
       true ->
         Repo.transaction(fn ->
+          ClippsterServer.CryptoSettlement.claim!(tx_signature)
           start_date = DateTime.utc_now() |> DateTime.truncate(:second)
           end_date = org.subscription_end_date
 
@@ -444,6 +446,7 @@ defmodule ClippsterServer.OrganizationSubscriptions do
 
   defp do_renew_subscription(organization_id, period_start_unix) do
     Repo.transaction(fn ->
+      {:ok, _} = apply_pending_tier_change(organization_id)
       org = Repo.get!(Organization, organization_id) |> Repo.preload(:members)
       tier = org.subscription_tier
       tier_info = get_tier_info(tier)
@@ -483,8 +486,21 @@ defmodule ClippsterServer.OrganizationSubscriptions do
       # Use the admin/org-configured values rather than the static tier_info,
       # because the "custom" tier has monthly_credits=0 / seats=nil / usd=0
       # in the static config — admins set the real values on the org row.
-      base_credits = org.monthly_credits || tier_info.monthly_credits || 0
-      base_seats = org.max_seats || tier_info.seats
+      # Stored totals include add-ons. Log each item separately without duplicating grants.
+      active_addons =
+        OrganizationSubscriptionAddon
+        |> where([a], a.organization_id == ^organization_id and a.status == "active")
+        |> Repo.all()
+
+      total_credits = org.monthly_credits || tier_info.monthly_credits || 0
+
+      base_credits =
+        max(0, total_credits - Enum.sum(Enum.map(active_addons, &(&1.monthly_credits || 0))))
+
+      base_seats =
+        org.max_seats &&
+          max(0, org.max_seats - Enum.sum(Enum.map(active_addons, &(&1.seats || 0))))
+
       base_amount_usd = base_amount_usd(org, tier_info)
 
       # Create history for base subscription renewal
@@ -505,47 +521,33 @@ defmodule ClippsterServer.OrganizationSubscriptions do
         })
         |> Repo.insert()
 
-      # Grant base subscription credits
-      total_credits = base_credits
+      Enum.each(active_addons, fn addon ->
+        addon_info = get_addon_info(addon.addon_tier)
 
-      # Renew and grant credits for active addons
-      active_addons =
-        OrganizationSubscriptionAddon
-        |> where([a], a.organization_id == ^organization_id and a.status == "active")
-        |> Repo.all()
+        if addon_info do
+          # Update addon end date
+          addon
+          |> OrganizationSubscriptionAddon.update_status_changeset(%{end_date: new_end})
+          |> Repo.update()
 
-      total_credits =
-        Enum.reduce(active_addons, total_credits, fn addon, acc ->
-          addon_info = get_addon_info(addon.addon_tier)
-
-          if addon_info do
-            # Update addon end date
-            addon
-            |> OrganizationSubscriptionAddon.update_status_changeset(%{end_date: new_end})
-            |> Repo.update()
-
-            # Create history
-            %OrganizationSubscription{}
-            |> OrganizationSubscription.create_changeset(%{
-              organization_id: organization_id,
-              subscription_type: "addon",
-              tier: addon.addon_tier,
-              status: "active",
-              start_date: new_start,
-              end_date: new_end,
-              seats: addon_info.seats,
-              credits_granted: Decimal.new(to_string(addon_info.monthly_credits)),
-              payment_method: org.subscription_renewal_method || "stripe",
-              stripe_subscription_id: addon.stripe_subscription_id,
-              amount_usd: Decimal.new(to_string(addon_info.usd))
-            })
-            |> Repo.insert()
-
-            acc + addon_info.monthly_credits
-          else
-            acc
-          end
-        end)
+          # Create history
+          %OrganizationSubscription{}
+          |> OrganizationSubscription.create_changeset(%{
+            organization_id: organization_id,
+            subscription_type: "addon",
+            tier: addon.addon_tier,
+            status: "active",
+            start_date: new_start,
+            end_date: new_end,
+            seats: addon_info.seats,
+            credits_granted: Decimal.new(to_string(addon_info.monthly_credits)),
+            payment_method: org.subscription_renewal_method || "stripe",
+            stripe_subscription_id: addon.stripe_subscription_id,
+            amount_usd: Decimal.new(to_string(addon_info.usd))
+          })
+          |> Repo.insert!()
+        end
+      end)
 
       # Grant total credits to org pool
       if total_credits > 0 do
@@ -595,10 +597,10 @@ defmodule ClippsterServer.OrganizationSubscriptions do
 
   @doc """
   Cancels organization subscription (user-initiated or owner-initiated).
-  IMMEDIATELY cancels in Stripe (base + all add-ons) to prevent future charges.
+  Schedules cancellation of the base subscription and add-ons at period end.
   Organization retains access until end_date.
   """
-  def cancel_subscription(organization_id) do
+  def cancel_subscription(organization_id, notify_stripe \\ true) do
     Repo.transaction(fn ->
       org = Repo.get!(Organization, organization_id)
 
@@ -606,60 +608,7 @@ defmodule ClippsterServer.OrganizationSubscriptions do
         Repo.rollback(:not_active)
       end
 
-      # IMMEDIATELY cancel base subscription in Stripe to stop future charges
-      if org.stripe_subscription_id && org.subscription_renewal_method == "stripe" do
-        case Stripe.Subscription.cancel(org.stripe_subscription_id) do
-          {:ok, _} ->
-            IO.puts(
-              "[OrgSubscriptions] IMMEDIATELY cancelled Stripe base subscription #{org.stripe_subscription_id} for org #{organization_id} - no future charges"
-            )
-
-          {:error, %Stripe.Error{message: message}} ->
-            IO.puts(
-              "[OrgSubscriptions] Failed to cancel Stripe base subscription for org #{organization_id}: #{message}"
-            )
-
-          # Continue anyway to mark as cancelled in DB
-
-          {:error, reason} ->
-            IO.puts(
-              "[OrgSubscriptions] Failed to cancel Stripe base subscription for org #{organization_id}: #{inspect(reason)}"
-            )
-
-            # Continue anyway to mark as cancelled in DB
-        end
-      end
-
-      # IMMEDIATELY cancel ALL add-ons in Stripe
-      active_addons =
-        OrganizationSubscriptionAddon
-        |> where([a], a.organization_id == ^organization_id and a.status == "active")
-        |> Repo.all()
-
-      Enum.each(active_addons, fn addon ->
-        if addon.stripe_subscription_id do
-          case Stripe.Subscription.cancel(addon.stripe_subscription_id) do
-            {:ok, _} ->
-              IO.puts(
-                "[OrgSubscriptions] IMMEDIATELY cancelled Stripe add-on subscription #{addon.stripe_subscription_id} (#{addon.addon_tier}) for org #{organization_id}"
-              )
-
-            {:error, %Stripe.Error{message: message}} ->
-              IO.puts(
-                "[OrgSubscriptions] Failed to cancel Stripe add-on #{addon.addon_tier} for org #{organization_id}: #{message}"
-              )
-
-            # Continue with other add-ons
-
-            {:error, reason} ->
-              IO.puts(
-                "[OrgSubscriptions] Failed to cancel Stripe add-on #{addon.addon_tier} for org #{organization_id}: #{inspect(reason)}"
-              )
-
-              # Continue with other add-ons
-          end
-        end
-      end)
+      if notify_stripe, do: cancel_billing!(org, :period_end)
 
       # Update status to cancelled
       {:ok, updated_org} =
@@ -1656,7 +1605,8 @@ defmodule ClippsterServer.OrganizationSubscriptions do
 
             case Stripe.Subscription.update(org.stripe_subscription_id, update_params) do
               {:ok, _updated_sub} ->
-                # Update DB immediately for upgrades
+                new_tier_info = totals(org, new_tier_info)
+
                 Repo.transaction(fn ->
                   {:ok, updated_org} =
                     org
@@ -1696,38 +1646,46 @@ defmodule ClippsterServer.OrganizationSubscriptions do
           {:error, "Failed to retrieve subscription: #{message}"}
       end
     else
-      # Non-Stripe subscription (admin/crypto) — just update tier directly
-      Repo.transaction(fn ->
-        {:ok, updated_org} =
-          org
-          |> Organization.subscription_changeset(%{
-            subscription_tier: new_tier,
-            max_seats: new_tier_info.seats,
-            monthly_credits: new_tier_info.monthly_credits,
-            pending_subscription_tier: nil
-          })
-          |> Repo.update()
-
-        # Grant additional credits if upgrading to a tier with more credits
-        current_credits = org.monthly_credits || 0
-        new_credits = new_tier_info.monthly_credits
-
-        if new_credits > current_credits do
-          credit_diff = new_credits - current_credits
-          {:ok, _} = Organizations.add_organization_credits(org.id, credit_diff)
-        end
-
-        IO.puts("[OrgSubscriptions] Upgraded org #{org.id} to #{new_tier} (non-Stripe)")
-
-        updated_org
-      end)
+      {:error, :payment_required}
     end
   end
 
+  def cancel_billing!(org, mode) do
+    addons =
+      Repo.all(
+        from a in OrganizationSubscriptionAddon,
+          where:
+            a.organization_id == ^org.id and not is_nil(a.stripe_subscription_id) and
+              a.status in ["active", "cancelled"],
+          select: a.stripe_subscription_id
+      )
+
+    [org.stripe_subscription_id | addons]
+    |> Enum.uniq()
+    |> Enum.each(&ClippsterServer.SubscriptionBilling.cancel!(&1, mode))
+  end
+
+  defp totals(org, info) do
+    addons =
+      Repo.all(
+        from a in OrganizationSubscriptionAddon,
+          where: a.organization_id == ^org.id and a.status == "active"
+      )
+
+    %{
+      seats: info.seats && info.seats + Enum.sum(Enum.map(addons, &(&1.seats || 0))),
+      monthly_credits:
+        info.monthly_credits + Enum.sum(Enum.map(addons, &(&1.monthly_credits || 0)))
+    }
+  end
+
   defp schedule_tier_downgrade(org, new_tier) do
-    org
-    |> Organization.subscription_changeset(%{pending_subscription_tier: new_tier})
-    |> Repo.update()
+    with {:ok, _} <-
+           ClippsterServer.SubscriptionBilling.next_price(org, new_tier, get_tier_info(new_tier)) do
+      org
+      |> Organization.subscription_changeset(%{pending_subscription_tier: new_tier})
+      |> Repo.update()
+    end
   end
 
   @doc """
@@ -1741,6 +1699,8 @@ defmodule ClippsterServer.OrganizationSubscriptions do
       tier_info = get_tier_info(new_tier)
 
       if tier_info do
+        tier_info = totals(org, tier_info)
+
         org
         |> Organization.subscription_changeset(%{
           subscription_tier: new_tier,

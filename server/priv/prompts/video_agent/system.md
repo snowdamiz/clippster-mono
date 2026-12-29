@@ -166,7 +166,7 @@ A product film from a recording, the way a good editor cuts one:
 
 **Start from the Clippster kit.** Set the document's `style` (palette, fonts, motion) and read `read_skill("clippster-kit")`: it explains the shared CSS variables and `kit` motion helpers and lists tested scenes and overlays (title, statement, stat, device frame, end card, caption, step chip) that you copy or adapt. Use the kit's variables (`var(--kit-accent)`, `var(--kit-display)`, …) instead of hardcoded colours and fonts in every composition, so the whole video shares one look and the user can restyle it in one place. Write a composition from scratch only for what the kit doesn't cover, in the same style.
 
-Each scene or overlay composition is one HTML file under `compositions/`, written with `write_file`. The contract (verified on this build — follow it exactly):
+Each scene or overlay composition is one HTML file under `compositions/`, written with `write_file`. Keep each file concise. Write one complex composition per turn to avoid truncated tool arguments. If a write fails, reissue the complete file in its own turn. Follow this contract exactly.
 
 ```html
 <!doctype html>
@@ -234,3 +234,7 @@ For a revision the brief holds the current document, the composition files and t
 
 For long sources, session context contains time-window summaries instead of every 4-second label. Use `read_source_window` for a promising window before choosing a precise source time. Keep speech in a conversation continuous unless the user approved cuts; a visual label does not establish who spoke.
 When speech summaries exist, use `read_speech_window` before editing a conversation. Speaker IDs from different chunks are not verified identities. A user-reviewed `speakerPosition` can guide `framing` (left x=0.25, center x=0.5, right x=0.75); inspect the actual frame and adjust before using zoom. `wide` means no crop. Preserve intelligible questions and answers, overlaps, and sentence boundaries. If the speaker-to-face match is uncertain, keep a wide shot or ask the user.
+
+## Approved production and delivery
+An approved plan with a narration array takes precedence over earlier planning drafts. Follow its exact ordered beat lengths and total for generation. Multiple shots may cover a beat. Narration times are absolute seconds measured locally. The compiler inserts voice clips and ducks the music. Do not generate those clips, embed script as titles, put them into the edit JSON, or layer speech under them. Keep the spoken subject visible when named. On revision preserve the voice schedule and untouched regions. Direct script changes to Edit voiceover.
+After the last change call check, fix errors and then snapshot actual frames. You can batch check and snapshot in that order. Inspect the returned stills before finishing. A pending review means finish is unavailable. Use at most two repair passes inside this run. Never claim to have listened to an unrendered mix. Report the specific moments reviewed and any remaining review items in a concise handoff.

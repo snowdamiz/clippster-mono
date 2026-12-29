@@ -196,114 +196,114 @@ defmodule ClippsterServer.Organizations do
   end
 
   defp build_public_profile_payload(organization) do
-        # Total campaigns excludes draft (not public) and includes active, paused, and completed
-        campaign_total =
-          from(c in Campaign,
-            where:
-              c.organization_id == ^organization.id and
-                c.status in ["active", "paused", "completed"],
-            select: count(c.id)
-          )
-          |> Repo.one()
+    # Total campaigns excludes draft (not public) and includes active, paused, and completed
+    campaign_total =
+      from(c in Campaign,
+        where:
+          c.organization_id == ^organization.id and
+            c.status in ["active", "paused", "completed"],
+        select: count(c.id)
+      )
+      |> Repo.one()
 
-        campaign_running =
-          from(c in Campaign,
-            where: c.organization_id == ^organization.id and c.status == "active",
-            select: count(c.id)
-          )
-          |> Repo.one()
+    campaign_running =
+      from(c in Campaign,
+        where: c.organization_id == ^organization.id and c.status == "active",
+        select: count(c.id)
+      )
+      |> Repo.one()
 
-        campaign_completed =
-          from(c in Campaign,
-            where: c.organization_id == ^organization.id and c.status == "completed",
-            select: count(c.id)
-          )
-          |> Repo.one()
+    campaign_completed =
+      from(c in Campaign,
+        where: c.organization_id == ^organization.id and c.status == "completed",
+        select: count(c.id)
+      )
+      |> Repo.one()
 
-        # Clippers count includes all members (member, admin, owner)
-        clippers_count =
-          from(m in OrganizationMember,
-            where: m.organization_id == ^organization.id,
-            select: count(m.id)
-          )
-          |> Repo.one()
+    # Clippers count includes all members (member, admin, owner)
+    clippers_count =
+      from(m in OrganizationMember,
+        where: m.organization_id == ^organization.id,
+        select: count(m.id)
+      )
+      |> Repo.one()
 
-        streamers =
-          from(p in OrganizationCreatorProfile,
-            where:
-              p.organization_id == ^organization.id and p.scope == "streamer" and
-                p.disabled == false,
-            preload: [:platform_links],
-            order_by: [desc: p.inserted_at]
-          )
-          |> Repo.all()
+    streamers =
+      from(p in OrganizationCreatorProfile,
+        where:
+          p.organization_id == ^organization.id and p.scope == "streamer" and
+            p.disabled == false,
+        preload: [:platform_links],
+        order_by: [desc: p.inserted_at]
+      )
+      |> Repo.all()
 
-        social_accounts =
-          from(a in SocialAccount,
-            where: a.organization_id == ^organization.id and a.is_active == true,
-            order_by: [desc: a.connected_at]
-          )
-          |> Repo.all()
+    social_accounts =
+      from(a in SocialAccount,
+        where: a.organization_id == ^organization.id and a.is_active == true,
+        order_by: [desc: a.connected_at]
+      )
+      |> Repo.all()
 
-        hiring_post =
-          from(h in HiringPost,
-            where:
-              h.organization_id == ^organization.id and h.status == "active" and
-                h.is_public == true,
-            limit: 1
-          )
-          |> Repo.one()
+    hiring_post =
+      from(h in HiringPost,
+        where:
+          h.organization_id == ^organization.id and h.status == "active" and
+            h.is_public == true,
+        limit: 1
+      )
+      |> Repo.one()
 
-        # Match client PostSubmissionsList.vue loadSummary():
-        # - published scheduled posts (PostSubmission), same window as get_analytics_summary/2 (default 30 days)
-        # - all external link submissions for the org (view_count sum)
-        # - all campaign submissions for the org's campaigns (view_count sum)
-        since_30d = DateTime.utc_now() |> DateTime.add(-30, :day)
+    # Match client PostSubmissionsList.vue loadSummary():
+    # - published scheduled posts (PostSubmission), same window as get_analytics_summary/2 (default 30 days)
+    # - all external link submissions for the org (view_count sum)
+    # - all campaign submissions for the org's campaigns (view_count sum)
+    since_30d = DateTime.utc_now() |> DateTime.add(-30, :day)
 
-        scheduled_post_views =
-          from(p in PostSubmission,
-            where: p.organization_id == ^organization.id,
-            where: p.status == "published",
-            where: p.posted_at >= ^since_30d,
-            select: sum(p.view_count)
-          )
-          |> Repo.one()
+    scheduled_post_views =
+      from(p in PostSubmission,
+        where: p.organization_id == ^organization.id,
+        where: p.status == "published",
+        where: p.posted_at >= ^since_30d,
+        select: sum(p.view_count)
+      )
+      |> Repo.one()
 
-        org_external_post_views =
-          from(e in ExternalPostSubmission,
-            where: e.organization_id == ^organization.id,
-            select: sum(e.view_count)
-          )
-          |> Repo.one()
+    org_external_post_views =
+      from(e in ExternalPostSubmission,
+        where: e.organization_id == ^organization.id,
+        select: sum(e.view_count)
+      )
+      |> Repo.one()
 
-        campaign_submission_views =
-          from(s in CampaignSubmission,
-            join: c in Campaign,
-            on: s.campaign_id == c.id,
-            where: c.organization_id == ^organization.id,
-            select: sum(s.view_count)
-          )
-          |> Repo.one()
+    campaign_submission_views =
+      from(s in CampaignSubmission,
+        join: c in Campaign,
+        on: s.campaign_id == c.id,
+        where: c.organization_id == ^organization.id,
+        select: sum(s.view_count)
+      )
+      |> Repo.one()
 
-        total_views =
-          (scheduled_post_views || 0) +
-            (org_external_post_views || 0) +
-            (campaign_submission_views || 0)
+    total_views =
+      (scheduled_post_views || 0) +
+        (org_external_post_views || 0) +
+        (campaign_submission_views || 0)
 
-        %{
-          organization: organization,
-          stats: %{
-            campaigns_total: campaign_total || 0,
-            campaigns_running: campaign_running || 0,
-            campaigns_completed: campaign_completed || 0,
-            clippers_count: clippers_count || 0,
-            streamers_count: length(streamers),
-            total_views: total_views
-          },
-          streamers: streamers,
-          social_accounts: social_accounts,
-          hiring_post: hiring_post
-        }
+    %{
+      organization: organization,
+      stats: %{
+        campaigns_total: campaign_total || 0,
+        campaigns_running: campaign_running || 0,
+        campaigns_completed: campaign_completed || 0,
+        clippers_count: clippers_count || 0,
+        streamers_count: length(streamers),
+        total_views: total_views
+      },
+      streamers: streamers,
+      social_accounts: social_accounts,
+      hiring_post: hiring_post
+    }
   end
 
   @doc """
@@ -326,15 +326,7 @@ defmodule ClippsterServer.Organizations do
   """
   def delete_organization(%Organization{} = organization, %User{} = user) do
     if is_owner?(organization.id, user.id) do
-      Repo.transaction(fn ->
-        # Clear owned_organization_id from owner
-        Repo.update_all(
-          from(u in User, where: u.owned_organization_id == ^organization.id),
-          set: [owned_organization_id: nil, account_type: "personal"]
-        )
-
-        Repo.delete(organization)
-      end)
+      delete_organization_as_admin(organization)
     else
       {:error, :unauthorized}
     end
@@ -346,12 +338,14 @@ defmodule ClippsterServer.Organizations do
   """
   def delete_organization_as_admin(%Organization{} = organization) do
     Repo.transaction(fn ->
+      ClippsterServer.OrganizationSubscriptions.cancel_billing!(organization, :delete)
+
       Repo.update_all(
         from(u in User, where: u.owned_organization_id == ^organization.id),
         set: [owned_organization_id: nil, account_type: "personal"]
       )
 
-      Repo.delete(organization)
+      Repo.delete!(organization)
     end)
   end
 
@@ -398,7 +392,17 @@ defmodule ClippsterServer.Organizations do
       "[Organizations] add_member called: org_id=#{organization_id}, user_id=#{user_id}, role=#{role}"
     )
 
-    # Skip seat limit check for owner role
+    if role == "owner" and
+         not Repo.exists?(
+           from o in Organization, where: o.id == ^organization_id and o.owner_id == ^user_id
+         ) do
+      {:error, :unauthorized}
+    else
+      insert_member(organization_id, user_id, role)
+    end
+  end
+
+  defp insert_member(organization_id, user_id, role) do
     if role == "owner" do
       result =
         %OrganizationMember{}
@@ -463,7 +467,8 @@ defmodule ClippsterServer.Organizations do
   Updates a member's role.
   """
   def update_member_role(organization_id, user_id, new_role, %User{} = requester) do
-    with {:ok, _} <- verify_admin(organization_id, requester.id),
+    with :ok <- if(new_role == "owner", do: {:error, :unauthorized}, else: :ok),
+         {:ok, _} <- verify_admin(organization_id, requester.id),
          member when not is_nil(member) <- get_member(organization_id, user_id) do
       # Cannot change owner role unless transferring ownership
       if member.role == "owner" and new_role != "owner" do
@@ -763,11 +768,7 @@ defmodule ClippsterServer.Organizations do
   Accepts an invitation and adds the user as a member.
   """
   def accept_invitation(token, %User{} = user) do
-    invitation =
-      OrganizationInvitation
-      |> where([i], i.token == ^token and i.status == "pending")
-      |> preload([:organization, :invited_by_user])
-      |> Repo.one()
+    invitation = get_invitation_by_token(token)
 
     cond do
       is_nil(invitation) ->
@@ -1059,6 +1060,7 @@ defmodule ClippsterServer.Organizations do
   """
   def create_member_account(organization_id, email, password, role, name, %User{} = creator) do
     with {:ok, _} <- verify_admin(organization_id, creator.id),
+         :ok <- if(role in ["member", "admin"], do: :ok, else: {:error, :unauthorized}),
          {:ok, _} <- check_not_solo_tier(organization_id),
          {:ok, _} <- ClippsterServer.OrganizationSubscriptions.can_add_member?(organization_id),
          nil <- Accounts.get_user_by_email(email) do
@@ -1108,7 +1110,7 @@ defmodule ClippsterServer.Organizations do
   Adds a user as a restricted member to an organization.
   Used when creating accounts directly for clippers.
   """
-  def add_member_restricted(organization_id, user_id, role \\ "member") do
+  defp add_member_restricted(organization_id, user_id, role) when role in ["member", "admin"] do
     %OrganizationMember{}
     |> OrganizationMember.create_changeset(%{
       organization_id: organization_id,
@@ -1235,6 +1237,7 @@ defmodule ClippsterServer.Organizations do
     case get_org_transaction_by_signature(tx_signature) do
       nil ->
         Repo.transaction(fn ->
+          if payment_method == "solana", do: ClippsterServer.CryptoSettlement.claim!(tx_signature)
           # Create transaction record
           tx_attrs = %{
             organization_id: organization_id,
@@ -1327,14 +1330,19 @@ defmodule ClippsterServer.Organizations do
   def allocate_credits_to_member(organization_id, user_id, hours, %User{} = allocator) do
     with {:ok, _} <- verify_admin(organization_id, allocator.id),
          true <- is_member?(organization_id, user_id),
-         org_credit when not is_nil(org_credit) <- Repo.get(OrganizationCredit, organization_id) do
-      hours_decimal = Decimal.new(to_string(hours))
+         {:ok, hours_decimal} <- ClippsterServer.CreditAmount.positive(hours) do
+      Repo.transaction(fn ->
+        org_credit =
+          Repo.one(
+            from o in OrganizationCredit,
+              where: o.organization_id == ^organization_id,
+              lock: "FOR UPDATE"
+          ) || Repo.rollback(:org_credits_not_found)
 
-      # Check if org has enough credits
-      if Decimal.compare(org_credit.hours_remaining, hours_decimal) == :lt do
-        {:error, :insufficient_org_credits}
-      else
-        Repo.transaction(fn ->
+        # Check if org has enough credits
+        if Decimal.compare(org_credit.hours_remaining, hours_decimal) == :lt do
+          Repo.rollback(:insufficient_org_credits)
+        else
           # Deduct from org pool
           {:ok, _} =
             org_credit
@@ -1351,8 +1359,8 @@ defmodule ClippsterServer.Organizations do
             |> Repo.update()
 
           updated_allocation
-        end)
-      end
+        end
+      end)
     else
       false -> {:error, :not_a_member}
       nil -> {:error, :org_credits_not_found}
@@ -1395,52 +1403,65 @@ defmodule ClippsterServer.Organizations do
   will deduct from org pool and track usage on member.
   """
   def deduct_member_credits(organization_id, user_id, hours) do
-    allocation = get_member_allocation(organization_id, user_id)
+    with {:ok, amount} <- ClippsterServer.CreditAmount.positive(hours) do
+      Repo.transaction(fn ->
+        {pool, member} = locked_balances(organization_id, user_id)
 
-    case MemberCreditAllocation.deduct_hours_changeset(allocation, hours) do
-      {:ok, changeset} ->
-        changeset |> Repo.update()
+        case MemberCreditAllocation.deduct_hours_changeset(member, hours) do
+          {:ok, changeset} ->
+            Repo.update!(changeset)
+            :organization
 
-      {:error, :insufficient_allocation} ->
-        # Check if this member has pool fallback enabled
-        if allocation && allocation.allow_pool_fallback do
-          # Try to deduct from org pool directly but still track user usage
-          case Repo.get(OrganizationCredit, organization_id) do
-            nil ->
-              {:error, :insufficient_credits}
+          {:error, :insufficient_allocation} ->
+            unless member.allow_pool_fallback and
+                     Decimal.compare(pool.hours_remaining, amount) != :lt,
+                   do: Repo.rollback(:insufficient_credits)
 
-            org_credit ->
-              hours_decimal = Decimal.new(to_string(hours))
-              # Check org pool has enough
-              if Decimal.compare(org_credit.hours_remaining, hours_decimal) == :lt do
-                {:error, :insufficient_credits}
-              else
-                # Deduct from org pool AND track the usage for this user
-                Repo.transaction(fn ->
-                  {:ok, _updated_credit} =
-                    org_credit
-                    |> OrganizationCredit.deduct_hours_changeset(hours)
-                    |> Repo.update()
+            pool |> OrganizationCredit.deduct_hours_changeset(hours) |> Repo.update!()
 
-                  # Track the usage (this may result in negative remaining, but that's ok for tracking)
-                  new_used = Decimal.add(allocation.hours_used, hours_decimal)
+            member
+            |> Ecto.Changeset.change(hours_used: Decimal.add(member.hours_used, amount))
+            |> Repo.update!()
 
-                  {:ok, updated_allocation} =
-                    allocation
-                    |> Ecto.Changeset.change(hours_used: new_used)
-                    |> Repo.update()
-
-                  updated_allocation
-                end)
-              end
-          end
-        else
-          {:error, :insufficient_credits}
+            :pool
         end
-
-      {:error, reason} ->
-        {:error, reason}
+      end)
     end
+  end
+
+  defp locked_balances(org_id, user_id) do
+    pool =
+      Repo.one(
+        from o in OrganizationCredit, where: o.organization_id == ^org_id, lock: "FOR UPDATE"
+      )
+
+    member =
+      Repo.one(
+        from m in MemberCreditAllocation,
+          where: m.organization_id == ^org_id and m.user_id == ^user_id,
+          lock: "FOR UPDATE"
+      )
+
+    if !pool or !member, do: Repo.rollback(:insufficient_credits)
+    {pool, member}
+  end
+
+  def refund_member!(job) do
+    {pool, member} = locked_balances(job.organization_id, job.user_id)
+    amount = job.credits_deducted
+
+    if job.pool_funded do
+      pool
+      |> Ecto.Changeset.change(
+        hours_remaining: Decimal.add(pool.hours_remaining, amount),
+        hours_used: Decimal.sub(pool.hours_used, amount)
+      )
+      |> Repo.update!()
+    end
+
+    member
+    |> Ecto.Changeset.change(hours_used: Decimal.sub(member.hours_used, amount))
+    |> Repo.update!()
   end
 
   @doc """
@@ -2150,7 +2171,15 @@ defmodule ClippsterServer.Organizations do
     key = Storage.generate_key(organization_id, "shared-clips", filename)
 
     with {:ok, url} <- Storage.upload_file(file_binary, key, content_type: content_type) do
-      insert_shared_clip(organization_id, user_id, attrs, url, byte_size(file_binary), filename, opts)
+      insert_shared_clip(
+        organization_id,
+        user_id,
+        attrs,
+        url,
+        byte_size(file_binary),
+        filename,
+        opts
+      )
     end
   end
 
@@ -2164,7 +2193,15 @@ defmodule ClippsterServer.Organizations do
 
     with {:ok, size} <- Storage.uploaded_size(key, prefix),
          :ok <- within_limit(key, size, Keyword.get(opts, :max_bytes, size)) do
-      insert_shared_clip(organization_id, user_id, attrs, Storage.build_public_url(key), size, filename, opts)
+      insert_shared_clip(
+        organization_id,
+        user_id,
+        attrs,
+        Storage.build_public_url(key),
+        size,
+        filename,
+        opts
+      )
     end
   end
 
@@ -2630,7 +2667,10 @@ defmodule ClippsterServer.Organizations do
 
           true ->
             %SharedAudioRecipient{}
-            |> SharedAudioRecipient.create_changeset(%{shared_audio_id: audio_id, user_id: user_id})
+            |> SharedAudioRecipient.create_changeset(%{
+              shared_audio_id: audio_id,
+              user_id: user_id
+            })
             |> Repo.insert()
         end
 
@@ -2847,9 +2887,15 @@ defmodule ClippsterServer.Organizations do
   Gets all creator profile IDs that a user is allowed to access.
   Returns :all if user is not restricted, otherwise returns list of assigned profile IDs.
   """
-  def get_allowed_creators_for_user(user_id) do
-    # Check if user is restricted
-    unless is_restricted_member?(user_id) do
+  def get_allowed_creators_for_user(user_id, organization_id \\ nil) do
+    restricted =
+      if organization_id do
+        match?(%OrganizationMember{is_restricted: true}, get_member(organization_id, user_id))
+      else
+        is_restricted_member?(user_id)
+      end
+
+    unless restricted do
       :all
     else
       # Get assigned creator profiles

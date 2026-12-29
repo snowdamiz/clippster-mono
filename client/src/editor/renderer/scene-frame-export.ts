@@ -3,7 +3,6 @@ import { buildPreviewSceneTree } from "./preview-scene-sync";
 import { CanvasRenderer } from "./canvas-renderer";
 import type { PreviewSceneInputs } from "./preview-scene-sync";
 import type { TBackground } from "../types/project";
-import { getPreviewDecodeSinkSize } from "../lib/preview-decode-settings";
 import { videoCache } from "../video-cache/service";
 import { getRenderFrame } from "./frame-policy";
 import { prewarmSceneSegmentsForExport } from "./scene-export-prewarm";
@@ -46,17 +45,16 @@ export function createPreviewParityExportRenderer({
 	fps: number;
 	background: TBackground;
 }): CanvasRenderer {
-	const backing = getPreviewDecodeSinkSize();
 	return new CanvasRenderer({
 		width,
 		height,
 		fps,
-		framePolicy: "realtime",
+		framePolicy: "exact-export",
 		prewarmUpcoming: true,
 		preferOffscreen: false,
-		previewEffectProcessing: true,
-		backingWidth: backing.width,
-		backingHeight: backing.height,
+		previewEffectProcessing: false,
+		backingWidth: width,
+		backingHeight: height,
 		exportRetainLastFrame: true,
 		clearStyle: isTransparentBackground(background) ? "transparent" : "black",
 	});

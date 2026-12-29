@@ -296,6 +296,7 @@ export interface EditStyle {
 }
 
 export interface EditDocument {
+  storyboard?: import('./director/production').Storyboard;
   /** Automatic creator brief revision used to build this edit, for safe retry reuse. */
   creatorSkillEditorialVersion?: number;
   title: string;
@@ -314,6 +315,9 @@ export type RunKind = 'generate' | 'revise' | 'reference' | 'plan';
 
 /** One step of the plan agreed in the planning chat: footage filling the frame, or a designed scene. */
 export interface PlanBeat {
+  narration?:string;
+  motion?:string;
+  sound?:string;
   seconds: number;
   kind: 'scene' | 'footage';
   what: string;
@@ -323,6 +327,9 @@ export interface PlanBeat {
 }
 
 export interface VideoPlan {
+  direction?:string;
+  goal?:string;
+  review?:string;
   title: string;
   /** Total length in seconds. */
   seconds: number;
@@ -355,6 +362,7 @@ export interface SessionMessage {
 }
 
 export interface VideoSession {
+  production?: Partial<import('./director/production').Production>;
   id: number;
   name: string | null;
   status: SessionStatus;

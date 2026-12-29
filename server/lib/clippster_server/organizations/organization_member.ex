@@ -42,7 +42,7 @@ defmodule ClippsterServer.Organizations.OrganizationMember do
     member
     |> cast(attrs, [:role])
     |> validate_required([:role])
-    |> validate_inclusion(:role, @roles)
+    |> validate_inclusion(:role, @roles -- ["owner"])
     |> validate_not_demoting_owner()
   end
 

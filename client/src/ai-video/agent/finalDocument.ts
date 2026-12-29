@@ -9,8 +9,7 @@ export function finalAgentDocument(
   maxSeconds: number,
   exampleShots = 0,
 ): EditDocument {
-  const usable = { ...document, overlays: document.overlays.filter((overlay) => overlay.composition in files) };
-  const result = validateDocument(usable, {
+  const result = validateDocument(document, {
     media,
     maxSeconds,
     exampleShots,
@@ -18,5 +17,5 @@ export function finalAgentDocument(
     requireFiles: true,
   });
   if (result.errors.length) throw new Error(`The finished edit is invalid: ${result.errors[0]}`);
-  return result.document;
+  return document.storyboard ? {...result.document,storyboard:document.storyboard} : result.document;
 }

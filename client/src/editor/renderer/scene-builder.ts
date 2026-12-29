@@ -219,6 +219,7 @@ export function buildScene(params: BuildSceneParams) {
 					animationOut: videoEl.animationOut,
 					animationLoop: videoEl.animationLoop,
 					masks: videoEl.masks,
+					lutPath: videoEl.lutPath,
 					canvasSourceFraming: assignCanvas169 ? canvasSourceFraming : null,
 				});
 			}
@@ -255,6 +256,7 @@ export function buildScene(params: BuildSceneParams) {
 					animationOut: imageEl.animationOut,
 					animationLoop: imageEl.animationLoop,
 					masks: imageEl.masks,
+					lutPath: imageEl.lutPath,
 					canvasSourceFraming: assignCanvas169 ? canvasSourceFraming : null,
 				});
 		}
