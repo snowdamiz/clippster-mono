@@ -302,7 +302,6 @@ describe("template rendering", () => {
 describe("queued template", () => {
 	it("is handed over once", () => {
 		queueTemplate("project", "paperboard");
-		queueTemplate("plain", null);
 		expect(takeQueuedTemplate("project")).toBe("paperboard");
 		expect(takeQueuedTemplate("project")).toBeNull();
 		expect(takeQueuedTemplate("plain")).toBeNull();

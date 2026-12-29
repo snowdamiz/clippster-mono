@@ -235,6 +235,7 @@
                   @play-clip="onClipsTabPlayClip"
                   @delete-clip="deleteFolderClip"
                   @edit-clip="onClipsTabEditClip"
+                  @quick-edit-clip="onClipsTabQuickEditClip"
                   @adjust-clip="onClipsTabAdjustClip"
                   @refresh-clips="onClipsTabRefreshClips"
                   @detect-clips="onClipsTabDetectClips"
@@ -587,7 +588,7 @@
         :open="isTemplatePickerOpen"
         :clip-title="templatePickerClip"
         @choose="chooseTemplate"
-        @cancel="chooseTemplate(undefined)"
+        @cancel="chooseTemplate(null)"
       />
 
       <!-- Auth Modal -->
@@ -1460,6 +1461,7 @@
     endTime: number;
     title: string;
     segments: { start_time: number; end_time: number }[];
+    template?: string;
   } | null>(null);
 
   // Folder clips grouping: Completed vs Found Clips
@@ -2889,13 +2891,24 @@
     }
   }
 
-  async function onClipsTabEditClip(clipId: string) {
+  const getClipTitle = (clip: ClipWithVersion) =>
+    clip.current_version?.name || clip.current_version_name || clip.name || 'Untitled Clip';
+
+  // Pick a template first, then open the clip in the video editor with it applied
+  async function onClipsTabQuickEditClip(clipId: string) {
+    const clip = folderClips.value.find((c) => c.id === clipId);
+    if (!clip) return;
+    const template = await pickTemplate(getClipTitle(clip));
+    if (template) await onClipsTabEditClip(clipId, template);
+  }
+
+  async function onClipsTabEditClip(clipId: string, template?: string) {
     const clip = folderClips.value.find((c) => c.id === clipId);
     if (!clip) {
       return;
     }
 
-    const clipTitle = clip.current_version?.name || clip.current_version_name || clip.name || 'Untitled Clip';
+    const clipTitle = getClipTitle(clip);
 
     let segments: { start_time: number; end_time: number }[] = [];
     if (clip.current_version_segments && clip.current_version_segments.length > 0) {
@@ -2926,6 +2939,7 @@
           endTime,
           title: clipTitle,
           segments,
+          template,
         };
         showExistingProjectDialog.value = true;
         return;
@@ -2934,7 +2948,7 @@
       console.warn('[Projects] Failed to check for existing projects:', error);
     }
 
-    await openClipInNewProject(clipId, clipTitle, startTime, endTime, segments);
+    await openClipInNewProject(clipId, clipTitle, startTime, endTime, segments, template);
   }
 
   async function onClipsTabRefreshClips() {
@@ -2987,11 +3001,9 @@
     clipTitle: string,
     startTime: number,
     endTime: number,
-    segments: { start_time: number; end_time: number }[]
+    segments: { start_time: number; end_time: number }[],
+    template?: string
   ) {
-    const template = await pickTemplate(clipTitle);
-    if (template === undefined) return;
-
     try {
       const result = await createVideoEditorProjectFromClip({
         clipId,
@@ -3002,7 +3014,7 @@
       });
 
       showFolderDialog.value = false;
-      queueTemplate(result.projectId, template);
+      if (template) queueTemplate(result.projectId, template);
       router.push({ path: '/editor', query: { projectId: result.projectId } });
     } catch (err) {
       console.error('[Projects] Failed to create video editor project:', err);
@@ -3019,6 +3031,7 @@
     existingProjectForClip.value = null;
 
     showFolderDialog.value = false;
+    if (pending.template) queueTemplate(project.id, pending.template);
     router.push({ path: '/editor', query: { projectId: project.id } });
   }
 
@@ -3035,7 +3048,7 @@
     showExistingProjectDialog.value = false;
     existingProjectForClip.value = null;
 
-    await openClipInNewProject(pending.clipId, pending.title, pending.startTime, pending.endTime, pending.segments);
+    await openClipInNewProject(pending.clipId, pending.title, pending.startTime, pending.endTime, pending.segments, pending.template);
   }
 
   // Build clip from folder view

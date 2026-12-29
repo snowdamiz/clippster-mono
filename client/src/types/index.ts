@@ -113,6 +113,7 @@ export interface TimelineEmits {
   (e: 'refreshClipsData'): void;
   (e: 'playFromTime', time: number): void;
   (e: 'editClip', clipId: string): void;
+  (e: 'quickEditClip', clipId: string): void;
 }
 
 export interface TimelineClipTrackProps {
@@ -382,6 +383,7 @@ export interface MediaPanelEmits {
   (e: 'seekVideo', time: number): void;
   (e: 'watermarkSettingsChanged', settings: WatermarkSettings): void;
   (e: 'editClip', clipId: string): void;
+  (e: 'quickEditClip', clipId: string): void;
   (e: 'adjustClip', clipId: string): void;
   (e: 'addClip'): void;
   (e: 'transcribeProject'): void;

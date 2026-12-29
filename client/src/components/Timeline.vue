@@ -229,6 +229,7 @@
       @close="closeClipContextMenu"
       @playClip="handlePlayClip"
       @editClip="handleEditClip"
+      @quickEditClip="(clipId: string) => emit('quickEditClip', clipId)"
     />
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  /** Shown when a clip is first opened in the editor: pick a look, or go in without one. */
+  /** Quick edit: pick a look, and the clip opens in the video editor with it applied. */
   import { computed, ref, watch } from 'vue';
   import { LayoutTemplate } from 'lucide-vue-next';
   import { Button } from '@/components/ui/button';
@@ -10,8 +10,7 @@
 
   const props = defineProps<{ open: boolean; clipTitle: string }>();
   const emit = defineEmits<{
-    /** Null means "edit without a template". */
-    choose: [templateId: string | null];
+    choose: [templateId: string];
     cancel: [];
   }>();
 
@@ -37,7 +36,7 @@
 <template>
   <Modal
     :open="open"
-    title="Pick a template"
+    title="Quick edit"
     :description="clipTitle"
     :icon="LayoutTemplate"
     size="2xl"
@@ -58,7 +57,6 @@
     </div>
     <TemplateGrid v-model="selectedId" :min="112" class="min-w-0 flex-1" @confirm="use" />
     <template #footer>
-      <Button variant="ghost" class="mr-auto" @click="emit('choose', null)">Edit without a template</Button>
       <Button variant="secondary" @click="emit('cancel')">Cancel</Button>
       <Button variant="primary" @click="use(selected.id)">Use {{ selected.name }}</Button>
     </template>

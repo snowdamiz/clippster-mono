@@ -43,6 +43,7 @@
       @scroll-to-timeline="onScrollToTimeline"
       @refresh-clips="refreshClips"
       @edit-clip="onEditClip"
+      @quick-edit-clip="onQuickEditClip"
       @adjust-clip="onAdjustClip"
       @add-clip="handleAddClip"
       @publish-now="onPublishNow"
@@ -331,6 +332,10 @@
 
   function onEditClip(clipId: string) {
     emit('editClip', clipId);
+  }
+
+  function onQuickEditClip(clipId: string) {
+    emit('quickEditClip', clipId);
   }
 
   function onAdjustClip(clipId: string) {

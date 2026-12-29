@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 
-/** A template id, null to edit without a template, or undefined when the user backed out. */
-export type TemplateChoice = string | null | undefined;
+/** A template id, or null when the user backed out. */
+export type TemplateChoice = string | null;
 
 /** Lets a click handler wait for TemplatePickerDialog, instead of splitting it across events. */
 export function useTemplatePicker() {
@@ -16,7 +16,7 @@ export function useTemplatePicker() {
   }
 
   function pickTemplate(title: string): Promise<TemplateChoice> {
-    choose(undefined);
+    choose(null);
     clipTitle.value = title;
     open.value = true;
     return new Promise((resolve) => {

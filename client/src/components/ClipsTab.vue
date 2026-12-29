@@ -545,6 +545,7 @@
     scrollToTimeline: [];
     refreshClips: [];
     editClip: [clipId: string];
+    quickEditClip: [clipId: string];
     addClip: [];
     adjustClip: [clipId: string];
     publishNow: [clip: ClipWithVersion];
@@ -1457,6 +1458,10 @@
 
   function onEditClip(clipId: string) {
     emit('editClip', clipId);
+  }
+
+  function onQuickEditClip(clipId: string) {
+    emit('quickEditClip', clipId);
   }
 
   function onPublishNow(clip: ClipWithVersion) {
@@ -3734,6 +3739,7 @@
     onDeleteClip,
     onDownloadAllBuiltClips,
     onEditClip,
+    onQuickEditClip,
     onPlayClip,
     onPublishNow,
     onSaveBuiltClip,

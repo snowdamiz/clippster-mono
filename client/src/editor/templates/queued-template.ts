@@ -1,12 +1,12 @@
 /**
- * Template picked while creating a project, waiting for the editor to open it. Not a URL
+ * Template picked with Quick edit, waiting for the editor to open it. Not a URL
  * parameter: the layout remounts the editor whenever the address changes, and a reload
  * would apply the template again over later edits.
  */
 const queued = new Map<string, string>();
 
-export function queueTemplate(projectId: string, templateId: string | null): void {
-	if (templateId) queued.set(projectId, templateId);
+export function queueTemplate(projectId: string, templateId: string): void {
+	queued.set(projectId, templateId);
 }
 
 export function takeQueuedTemplate(projectId: string): string | null {

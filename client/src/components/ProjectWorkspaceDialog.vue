@@ -238,6 +238,7 @@
                   @seekVideo="onSeekVideo"
                   @watermarkSettingsChanged="onWatermarkSettingsChanged"
                   @editClip="onEditClip"
+                  @quickEditClip="onQuickEditClip"
                   @addClip="onAddClip"
                   @publishNow="onPublishNow"
                   @buildDialogOpen="onBuildDialogOpen"
@@ -310,6 +311,7 @@
                 @refreshClipsData="onRefreshClipsData"
                 @playFromTime="onPlayFromTime"
                 @editClip="onEditClip"
+                @quickEditClip="onQuickEditClip"
                 @toggleSubtitles="onToggleSubtitles"
                 @toggleText="onToggleText"
               />
@@ -386,12 +388,12 @@
     @cancel="onExistingProjectCancel"
   />
 
-  <!-- Quick-edit template, asked before a clip's first edit -->
+  <!-- Quick edit template picker -->
   <TemplatePickerDialog
     :open="isTemplatePickerOpen"
     :clip-title="templatePickerClip"
     @choose="chooseTemplate"
-    @cancel="chooseTemplate(undefined)"
+    @cancel="chooseTemplate(null)"
   />
 
   <!-- Quick Publish Wizard -->
@@ -611,6 +613,7 @@
     endTime: number;
     title: string;
     segments: { start_time: number; end_time: number }[];
+    template?: string;
   } | null>(null);
 
   // Quick Publish Wizard state
@@ -5082,8 +5085,15 @@
     }
   }
 
-  // Function to open the clip editor dialog
-  async function onEditClip(clipId: string) {
+  // Pick a template first, then open the clip in the video editor with it applied
+  async function onQuickEditClip(clipId: string) {
+    const clip = timelineClips.value.find((c: any) => c.id === clipId);
+    const template = await pickTemplate(clip?.title || 'Untitled Clip');
+    if (template) await onEditClip(clipId, template);
+  }
+
+  // Open the clip in the video editor
+  async function onEditClip(clipId: string, template?: string) {
     isFullProjectEditorOpen.value = false;
     pendingFullProjectEdit.value = null;
 
@@ -5095,7 +5105,8 @@
     }
 
     const skillEdit = await getCreatorSkillEdit(clipId);
-    if (skillEdit?.selectedVersion === 'edited') {
+    // Templates lay out the original footage, so they skip the finished AI edit
+    if (skillEdit?.selectedVersion === 'edited' && !template) {
       if (!skillEdit.aiSessionId || !skillEdit.edited?.path) {
         showError('Edit still processing', 'Choose Raw to edit the original clip now.');
         return;
@@ -5125,9 +5136,9 @@
     }
 
     const clipTitle = clip.title || 'Untitled Clip';
-    if (skillEdit?.selectedVersion === 'raw') {
+    if (skillEdit && (skillEdit.selectedVersion === 'raw' || template)) {
       const rawSegments = skillEdit.rawSource.segments.map(({ start, end }) => ({ start_time: start, end_time: end }));
-      await openClipInNewProject(clipId, `${clipTitle} (Raw)`, startTime, endTime, rawSegments, true, skillEdit.rawSource.path);
+      await openClipInNewProject(clipId, `${clipTitle} (Raw)`, startTime, endTime, rawSegments, true, skillEdit.rawSource.path, template);
       return;
     }
 
@@ -5144,6 +5155,7 @@
           endTime,
           title: clipTitle,
           segments,
+          template,
         };
         showExistingProjectDialog.value = true;
         return;
@@ -5154,7 +5166,7 @@
     }
 
     // No existing project - create a new video editor project
-    await openClipInNewProject(clipId, clipTitle, startTime, endTime, segments);
+    await openClipInNewProject(clipId, clipTitle, startTime, endTime, segments, false, undefined, template);
   }
 
   // Open clip in a new video editor project
@@ -5166,10 +5178,8 @@
     segments: { start_time: number; end_time: number }[],
     forceRawSource = false,
     sourcePath?: string,
+    template?: string,
   ) {
-    const template = await pickTemplate(clipTitle);
-    if (template === undefined) return;
-
     isCreatingProject.value = true;
 
     try {
@@ -5201,9 +5211,9 @@
 
       console.log('[ProjectWorkspaceDialog] Navigating to editor with projectId:', result.projectId);
 
-      // Navigate to the new OpenCut editor, which applies the template once loaded
+      // Navigate to the new OpenCut editor, which applies a Quick edit template once loaded
       // Don't close the dialog - the route change will handle cleanup
-      queueTemplate(result.projectId, template);
+      if (template) queueTemplate(result.projectId, template);
       router.push({ path: '/editor', query: { projectId: result.projectId } });
     } catch (error) {
       console.error('[ProjectWorkspaceDialog] Failed to create video editor project:', error);
@@ -5253,6 +5263,8 @@
 
     console.log('[ProjectWorkspaceDialog] Navigating to editor with projectId:', project.id);
 
+    if (pending.template) queueTemplate(project.id, pending.template);
+
     // Navigate to the OpenCut editor
     // Don't close the dialog - the route change will handle cleanup
     router.push({ path: '/editor', query: { projectId: project.id } });
@@ -5287,7 +5299,16 @@
     showExistingProjectDialog.value = false;
     existingProjectForClip.value = null;
 
-    await openClipInNewProject(pending.clipId, pending.title, pending.startTime, pending.endTime, pending.segments);
+    await openClipInNewProject(
+      pending.clipId,
+      pending.title,
+      pending.startTime,
+      pending.endTime,
+      pending.segments,
+      false,
+      undefined,
+      pending.template
+    );
 
     pendingClipToEdit.value = null;
   }
