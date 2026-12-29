@@ -1,19 +1,7 @@
-import type { CanvasRenderer } from "../renderer/canvas-renderer";
-import type { CaptionElement } from "../types/timeline";
-import { CaptionNode } from "../renderer/nodes/caption-node";
-import { captionLinesFromWords, replaceCaptions } from "../lib/timeline-captions";
-import { createTemplateState } from "./catalog";
-import { DESIGN_HEIGHT, DESIGN_WIDTH } from "./draw-kit";
-import { drawTemplate } from "./render";
-import type { ClipTemplate, ClipTemplateState } from "./types";
+import type { PreviewClip } from "./preview";
 
-/** A drawn stand-in clip, so templates can be previewed before there is a video to show. */
+/** A drawn stand-in clip, for previews when the real video cannot be read. */
 const STAGE = { width: 960, height: 540 };
-export const SAMPLE_DURATION = 8;
-/** Settled frame for still thumbnails: intros have finished, the big moment has not begun. */
-export const SAMPLE_STILL_TIME = 1.6;
-const SAMPLE_PEAK = 3;
-
 const FACECAM = { x: 0.02, y: 0.56, width: 0.32, height: 0.42 };
 const GAMEPLAY = { x: 0.34, y: 0, width: 0.66, height: 1 };
 
@@ -22,18 +10,6 @@ const SAMPLE_WORDS = "wait he is actually going to make this turn no way he did 
 	start: i * 0.55,
 	end: (i + 1) * 0.55,
 }));
-
-const SAMPLE_TEXTS: Record<string, string> = {
-	title: "He took the last corner flat out",
-	joke: "me leaving five minutes late",
-	place: "Final lap",
-	when: "Last race of the night",
-	artist: "Your channel",
-	left: "Player",
-	right: "The corner",
-	date: "JUL 04 1998",
-	line2: "Here's how it ended.",
-};
 
 function drawSampleClip(ctx: OffscreenCanvasRenderingContext2D, time: number): void {
 	const { width, height } = STAGE;
@@ -137,49 +113,18 @@ function drawSampleClip(ctx: OffscreenCanvasRenderingContext2D, time: number): v
 	ctx.restore();
 }
 
-const captionsByTemplate = new Map<string, CaptionElement[]>();
+let surface: OffscreenCanvas | null = null;
 
-function sampleCaptions(template: ClipTemplate): CaptionElement[] {
-	let captions = captionsByTemplate.get(template.id);
-	if (!captions) {
-		const { style, y } = template.captions;
-		captions = replaceCaptions({
-			tracks: [],
-			lines: captionLinesFromWords(SAMPLE_WORDS, style.maxWordsPerLine),
-			style,
-			transformFor: () => ({ scale: 1, position: { x: 0, y: y - DESIGN_HEIGHT / 2 }, rotate: 0 }),
-		}).flatMap((track) => (track.type === "caption" ? track.elements : []));
-		captionsByTemplate.set(template.id, captions);
-	}
-	return captions;
-}
-
-let sampleSource: OffscreenCanvas | null = null;
-
-/** Draws a template over the stand-in clip, filling the whole canvas. */
-export async function drawTemplateSample(
-	ctx: CanvasRenderingContext2D,
-	template: ClipTemplate,
-	time: number,
-): Promise<void> {
-	sampleSource ??= new OffscreenCanvas(STAGE.width, STAGE.height);
-	const source = sampleSource.getContext("2d");
-	if (!source) return;
-	const timing = { time, duration: SAMPLE_DURATION, peak: SAMPLE_PEAK };
-	drawSampleClip(source, template.sourceTime?.(timing) ?? time);
-
-	const state: ClipTemplateState = {
-		...createTemplateState(template.id),
-		texts: SAMPLE_TEXTS,
-		peak: SAMPLE_PEAK,
-		regions: { facecam: FACECAM, gameplay: GAMEPLAY },
-	};
-	const canvas = { width: DESIGN_WIDTH, height: DESIGN_HEIGHT };
-	ctx.setTransform(ctx.canvas.width / DESIGN_WIDTH, 0, 0, ctx.canvas.height / DESIGN_HEIGHT, 0, 0);
-	drawTemplate({ ctx, template, state, canvas, time, duration: SAMPLE_DURATION, source: sampleSource, stage: STAGE });
-	const caption = sampleCaptions(template).find((el) => time >= el.startTime && time < el.startTime + el.duration);
-	if (!caption) return;
-	const node = new CaptionNode({ ...caption, canvasCenter: { x: DESIGN_WIDTH / 2, y: DESIGN_HEIGHT / 2 } });
-	// Captions only use the drawing surface and its size.
-	await node.render({ renderer: { context: ctx, ...canvas } as unknown as CanvasRenderer, time });
-}
+export const SAMPLE_CLIP: PreviewClip = {
+	title: "He took the last corner flat out",
+	duration: 8,
+	words: SAMPLE_WORDS,
+	regions: { facecam: FACECAM, gameplay: GAMEPLAY },
+	stage: STAGE,
+	frameAt(time) {
+		surface ??= new OffscreenCanvas(STAGE.width, STAGE.height);
+		const ctx = surface.getContext("2d");
+		if (ctx) drawSampleClip(ctx, time);
+		return surface;
+	},
+};

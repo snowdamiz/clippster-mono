@@ -74,7 +74,7 @@ export const STORY_TEMPLATES: ClipTemplate[] = [
 		texts: [
 			{ id: "title", label: "Headline", placeholder: "What happens in this clip", multiline: true },
 			{ id: "channel", label: "Channel name", placeholder: "CLIP NEWS" },
-			{ id: "ticker", label: "Ticker", placeholder: "Leave empty to repeat the headline" },
+			{ id: "ticker", label: "Ticker", placeholder: "Leave empty to repeat the headline", optional: true },
 		],
 		fonts: [FONTS.bold(58), FONTS.anton(76), FONTS.serif(80), FONTS.text(42, 900)],
 		captions: {

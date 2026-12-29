@@ -9,6 +9,10 @@
         <Badge variant="brand" class="hidden sm:inline-flex">Beta</Badge>
       </template>
       <template #actions>
+        <Button v-if="sourceClip" variant="secondary" size="sm" :disabled="!!project.running.value || openingTemplate" @click="onTemplates">
+          <WandSparkles />
+          Templates
+        </Button>
         <Button
           variant="primary"
           size="sm"
@@ -78,6 +82,14 @@
       @confirm="leave"
     />
     <AIVideoExportDialog v-model="showExport" />
+    <QuickEditDialog :clip="quickEditClip" templates-only @choose="chooseQuickEdit" />
+    <ExistingProjectDialog
+      :show="!!existingProject"
+      :existing-project="existingProject"
+      @open-existing="existingProject && openEditor(existingProject.id)"
+      @create-new="createTemplateProject"
+      @cancel="existingProject = null"
+    />
   </div>
 </template>
 
@@ -85,7 +97,16 @@
   /** One AI video project, full page like the AI image creator: sources and chat in the rail, the video on the right. */
   import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
   import { useRoute, useRouter } from 'vue-router';
-  import { AlertTriangle, Clapperboard, Download, Loader2, Wand2 } from 'lucide-vue-next';
+  import { AlertTriangle, Clapperboard, Download, Loader2, Wand2, WandSparkles } from 'lucide-vue-next';
+  import type { CreatorSkillClipEdit } from '@clippster/shared-types';
+  import ExistingProjectDialog from '@/components/clip-editor/ExistingProjectDialog.vue';
+  import QuickEditDialog from '@/components/clip-editor/QuickEditDialog.vue';
+  import { useQuickEdit } from '@/composables/useQuickEdit';
+  import { useToast } from '@/composables/useToast';
+  import { queueTemplate } from '@/editor/templates/queued-template';
+  import { getClip, getVideoEditorProjectsForClip, type VideoEditorProject } from '@/services/database';
+  import { getCreatorSkillEditByAiSession } from '@/services/database/creator-skill-edits';
+  import { createVideoEditorProjectFromClip } from '@/services/video-editor-project-creator';
   import ConfirmationModal from '@/components/ConfirmationModal.vue';
   import SessionHeader from '@/components/create/SessionHeader.vue';
   import SessionTitle from '@/components/create/SessionTitle.vue';
@@ -135,11 +156,69 @@
       bootError.value = 'It may have been deleted, or the connection dropped. Go back and try again.';
       return;
     }
+    void loadSourceClip(id).catch((err) => console.warn('[AIVideoSession] Could not look up the source clip:', err));
     const sources = takeStartingSources(id);
     if (!sources) return;
     await project.addMedia(sources.files);
     if (sources.example?.kind === 'url') project.setExampleUrl(sources.example.value);
     else if (sources.example) project.setExampleFile(sources.example.value);
+  }
+
+  // -- Templates: the same clip in the video editor, laid out with a template instead ----
+
+  const { quickEditClip, chooseQuickEdit, startQuickEdit } = useQuickEdit();
+  const { error: showError } = useToast();
+  const sourceClip = ref<{ title: string; edit: CreatorSkillClipEdit } | null>(null);
+  const existingProject = ref<VideoEditorProject | null>(null);
+  const openingTemplate = ref(false);
+  let chosenTemplate = '';
+
+  async function loadSourceClip(sessionId: number) {
+    const edit = await getCreatorSkillEditByAiSession(sessionId);
+    if (!edit) return;
+    const clip = await getClip(edit.clipId);
+    sourceClip.value = { title: clip?.name || title.value, edit };
+  }
+
+  async function onTemplates() {
+    const source = sourceClip.value;
+    if (!source) return;
+    await startQuickEdit({ id: source.edit.clipId, title: source.title }, async (template) => {
+      chosenTemplate = template;
+      const [existing] = await getVideoEditorProjectsForClip(source.edit.clipId);
+      if (existing) existingProject.value = existing;
+      else await createTemplateProject();
+    });
+  }
+
+  async function createTemplateProject() {
+    existingProject.value = null;
+    const source = sourceClip.value;
+    if (!source || openingTemplate.value) return;
+    openingTemplate.value = true;
+    try {
+      const { path, segments } = source.edit.rawSource;
+      const { projectId } = await createVideoEditorProjectFromClip({
+        clipId: source.edit.clipId,
+        clipTitle: `${source.title} (Raw)`,
+        videoSrc: path,
+        clipStartTime: Math.min(...segments.map(({ start }) => start)),
+        clipEndTime: Math.max(...segments.map(({ end }) => end)),
+        clipSegments: segments.map(({ start, end }) => ({ start_time: start, end_time: end })),
+        forceRawSource: true,
+      });
+      openEditor(projectId);
+    } catch (err) {
+      console.error('[AIVideoSession] Could not open the clip with a template:', err);
+      showError('Failed to Open Editor', 'Could not create the video editor project. Please try again.');
+    } finally {
+      openingTemplate.value = false;
+    }
+  }
+
+  function openEditor(projectId: string) {
+    queueTemplate(projectId, chosenTemplate);
+    void router.push({ path: '/editor', query: { projectId } });
   }
 
   function requestClose() {

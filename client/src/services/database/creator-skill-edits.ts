@@ -142,6 +142,12 @@ export async function getCreatorSkillEdit(clipId: string): Promise<CreatorSkillC
   return rows[0] ? decode(rows[0]) : null;
 }
 
+/** The clip whose AI edit lives in this AI video session, if it came from one. */
+export async function getCreatorSkillEditByAiSession(aiSessionId: number): Promise<CreatorSkillClipEdit | null> {
+  const rows = await (await table()).select<Row[]>('SELECT * FROM creator_skill_edits WHERE ai_session_id = ?', [aiSessionId]);
+  return rows[0] ? decode(rows[0]) : null;
+}
+
 export async function getCreatorSkillEditsForSession(sessionId: string): Promise<CreatorSkillClipEdit[]> {
   const rows = await (await table()).select<Row[]>('SELECT * FROM creator_skill_edits WHERE detection_session_id = ?', [sessionId]);
   return rows.map(decode);

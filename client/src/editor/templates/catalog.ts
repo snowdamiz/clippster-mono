@@ -44,3 +44,7 @@ export function createTemplateState(id: string, previous?: ClipTemplateState | n
 export function resolvePeak(peak: number | null, duration: number): number {
 	return Math.min(Math.max(0, peak ?? duration * 0.6), Math.max(0, duration));
 }
+
+/** The editor names projects after the clip, with suffixes nobody wants in a headline. */
+export const clipTitleFromProject = (projectName: string) =>
+	projectName.replace(/(\s+\(Raw\))?\s+-\s+Video Project$/, "").trim();

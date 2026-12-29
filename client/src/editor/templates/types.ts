@@ -73,7 +73,14 @@ export interface ClipTemplate {
 	category: TemplateCategory;
 	description: string;
 	boxes: { id: TemplateBoxId; label: string }[];
-	texts: { id: string; label: string; placeholder: string; multiline?: boolean }[];
+	texts: {
+		id: string;
+		label: string;
+		placeholder: string;
+		multiline?: boolean;
+		/** Works well empty, so previews do not show its hint. */
+		optional?: boolean;
+	}[];
 	/** True when the template does something at the big moment. */
 	usesPeak?: boolean;
 	/** Default marker position, for templates that point at something. */

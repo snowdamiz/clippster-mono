@@ -12,7 +12,6 @@ import { regionFor } from "../../templates/draw-kit";
 import type { TemplateBoxId, TemplateSourceId } from "../../templates/types";
 import { useClipTemplate, type AreaId } from "../../templates/useClipTemplate";
 import TemplateAreaPicker from "./TemplateAreaPicker.vue";
-import TemplateThumb from "./TemplateThumb.vue";
 
 const { editor, state, template, duration, captionRefs, peak, selectedBox, analysis, sourceOf, updateBox, resetBox, swapBoxes, setText, setPeak, setArea } =
 	useClipTemplate();
@@ -66,9 +65,6 @@ function playMoment() {
 	<div v-if="state && template" class="h-full overflow-y-auto overflow-x-hidden">
 		<InspectorSection>
 			<div class="flex items-center gap-3">
-				<div class="h-16 w-9 shrink-0 overflow-hidden rounded-md">
-					<TemplateThumb :template="template" :width="72" />
-				</div>
 				<div class="min-w-0 flex-1">
 					<p class="truncate text-sm font-medium text-fg">{{ template.name }}</p>
 					<p class="line-clamp-2 text-2xs text-fg-subtle">{{ template.description }}</p>

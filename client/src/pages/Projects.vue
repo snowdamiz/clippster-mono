@@ -2886,6 +2886,11 @@
     }
   }
 
+  const getClipParentProjectId = (clipId: string) => {
+    const projectId = folderClips.value.find((c) => c.id === clipId)?.project_id;
+    return projects.value.find((p) => p.id === projectId)?.parent_id ?? null;
+  };
+
   const getClipTitle = (clip: ClipWithVersion) =>
     clip.current_version?.name || clip.current_version_name || clip.name || 'Untitled Clip';
 
@@ -3004,6 +3009,9 @@
         clipStartTime: startTime,
         clipEndTime: endTime,
         clipSegments: segments,
+        // Templates cut the facecam and gameplay out of the original footage, never out of a finished build
+        forceRawSource: !!template,
+        rawVideoParentProjectId: getClipParentProjectId(clipId),
       });
 
       showFolderDialog.value = false;

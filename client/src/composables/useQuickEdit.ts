@@ -43,7 +43,10 @@ export function useQuickEdit() {
   async function startQuickEdit(clip: QuickEditClip, openWithTemplate: (templateId: string) => Promise<void>) {
     const choice = await pick(clip);
     if (choice?.kind === 'ai') await openAiEdit(clip.id);
-    if (choice?.kind === 'template') await openWithTemplate(choice.templateId);
+    if (choice?.kind !== 'template') return;
+    // From here on Edit clip should lead to the template, not back to the AI edit
+    if (await getCreatorSkillEdit(clip.id)) await selectCreatorSkillVersion(clip.id, 'raw');
+    await openWithTemplate(choice.templateId);
   }
 
   return { quickEditClip, chooseQuickEdit, startQuickEdit };

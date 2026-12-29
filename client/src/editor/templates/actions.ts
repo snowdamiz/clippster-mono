@@ -7,7 +7,7 @@ import {
 } from "../lib/commands";
 import { getCaptionElements } from "../lib/timeline-captions";
 import { applyTemplateCaptions } from "./captions";
-import { createTemplateState, getClipTemplate } from "./catalog";
+import { clipTitleFromProject, createTemplateState, getClipTemplate } from "./catalog";
 import { detectBigMoment, detectFacecam } from "./clip-analysis";
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from "./draw-kit";
 import { recallRegions } from "./region-memory";
@@ -16,9 +16,6 @@ import type { ClipTemplate, ClipTemplateState } from "./types";
 
 const getState = (editor: EditorCore): ClipTemplateState | null =>
 	editor.project.getActiveOrNull()?.settings.clipTemplate ?? null;
-
-/** The editor names projects after the clip, with a suffix nobody wants in a headline. */
-const clipTitle = (projectName: string) => projectName.replace(/\s+-\s+Video Project$/, "").trim();
 
 const isPortrait = ({ width, height }: TCanvasSize) =>
 	Math.abs(width / height - DESIGN_WIDTH / DESIGN_HEIGHT) < 0.01;
@@ -37,7 +34,7 @@ export async function applyClipTemplate(editor: EditorCore, id: string): Promise
 
 	const before = current.settings.clipTemplate ?? null;
 	const state = createTemplateState(id, before);
-	state.texts.title ??= clipTitle(current.metadata.name);
+	state.texts.title ??= clipTitleFromProject(current.metadata.name);
 	const { canvasSize } = current.settings;
 	const canvas = isPortrait(canvasSize) ? canvasSize : { width: DESIGN_WIDTH, height: DESIGN_HEIGHT };
 

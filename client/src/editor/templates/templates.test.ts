@@ -9,7 +9,8 @@ import { VideoNode } from "../renderer/nodes/video-node";
 import { buildScene } from "../renderer/scene-builder";
 import { facecamRegionFromFaces, loudestMoment, type FaceBox } from "./analyze-clip";
 import { applyTemplateCaptions } from "./captions";
-import { CLIP_TEMPLATES, createTemplateState, getClipTemplate, resolvePeak } from "./catalog";
+import { previewStillTime, type PreviewClip } from "./preview";
+import { CLIP_TEMPLATES, clipTitleFromProject, createTemplateState, getClipTemplate, resolvePeak } from "./catalog";
 import { FULL_REGION, regionBesideFacecam, regionFor, shotAt } from "./draw-kit";
 import { queueTemplate, takeQueuedTemplate } from "./queued-template";
 import { getStageSize, measureTemplateBoxes } from "./render";
@@ -296,6 +297,28 @@ describe("template rendering", () => {
 		const routing = { tracks: [mainTrack], sceneTransitions: [], canvasSourceFraming: null, background: inputs.background };
 		expect(canUseFastVideoExport(routing)).toBe(true);
 		expect(canUseFastVideoExport({ ...routing, clipTemplate })).toBe(false);
+	});
+});
+
+describe("template previews", () => {
+	const clip = (starts: number[]): PreviewClip => ({
+		title: "Clip",
+		duration: 8,
+		words: starts.map((start) => ({ word: "hi", start, end: start + 0.3 })),
+		regions: { facecam: null, gameplay: null },
+		stage: STAGE,
+		frameAt: () => null,
+	});
+
+	it("pauses thumbnails on a caption, after the intro and before the big moment", () => {
+		expect(previewStillTime(clip([0.2, 2.2, 2.6]))).toBeCloseTo(2.25);
+		expect(previewStillTime(clip([]))).toBeCloseTo(1.6);
+		expect(previewStillTime({ ...clip([0]), duration: 1 })).toBeLessThan(0.4);
+	});
+
+	it("takes the project suffixes out of the headline", () => {
+		expect(clipTitleFromProject("Big win (Raw) - Video Project")).toBe("Big win");
+		expect(clipTitleFromProject("Big win - Video Project")).toBe("Big win");
 	});
 });
 

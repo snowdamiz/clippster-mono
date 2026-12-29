@@ -10,12 +10,18 @@
   import TemplateGrid from '@/editor/components/clip-templates/TemplateGrid.vue';
   import TemplateThumb from '@/editor/components/clip-templates/TemplateThumb.vue';
   import { CLIP_TEMPLATES, getClipTemplate } from '@/editor/templates/catalog';
+  import { providePreviewClip } from '@/editor/templates/usePreviewClip';
+  import { resolveClipPreviewSource } from '@/services/clip-preview-source';
   import { getCreatorSkillEdit } from '@/services/database/creator-skill-edits';
   import { getClip } from '@/services/database/clips';
   import { getProject } from '@/services/database/projects';
   import { aiEditStatus } from './aiEditStatus';
 
-  const props = defineProps<{ clip: QuickEditClip | null }>();
+  const props = defineProps<{
+    clip: QuickEditClip | null;
+    /** Leave the AI edit out, for places where it is already open. */
+    templatesOnly?: boolean;
+  }>();
   const emit = defineEmits<{ choose: [choice: QuickEditChoice] }>();
 
   const LAST_USED_KEY = 'clippster:last-template';
@@ -23,6 +29,8 @@
 
   const selectedId = ref(CLIP_TEMPLATES[0]!.id);
   const selected = computed(() => getClipTemplate(selectedId.value) ?? CLIP_TEMPLATES[0]!);
+
+  const { load: loadPreview, clear: clearPreview, usingSample } = providePreviewClip();
 
   const aiEdit = ref<CreatorSkillClipEdit | null>(null);
   const aiLoaded = ref(false);
@@ -47,12 +55,16 @@
   watch(
     () => props.clip?.id,
     (clipId, _previous, onCleanup) => {
+      clearPreview();
       aiEdit.value = null;
       aiLoaded.value = false;
       aiError.value = '';
       if (!clipId) return;
       const last = getClipTemplate(localStorage.getItem(LAST_USED_KEY));
       if (last) selectedId.value = last.id;
+      const { clip } = props;
+      void loadPreview((signal) => (clip ? resolveClipPreviewSource(clip, signal) : Promise.resolve(null)));
+      if (props.templatesOnly) return;
       void refreshAiEdit();
       const timer = window.setInterval(() => {
         if (ai.value.busy) void refreshAiEdit();
@@ -105,7 +117,7 @@
 <template>
   <Modal
     :open="!!clip"
-    title="Quick Edits"
+    :title="templatesOnly ? 'Templates' : 'Quick Edits'"
     :description="clip?.title"
     :icon="WandSparkles"
     size="2xl"
@@ -114,7 +126,11 @@
     body-class="mt-3 flex flex-col overflow-hidden border-t border-line-subtle"
     @close="emit('choose', null)"
   >
-    <section class="flex shrink-0 items-center gap-3 border-b border-line-subtle px-4 py-3" aria-label="AI edit">
+    <section
+      v-if="!templatesOnly"
+      class="flex shrink-0 items-center gap-3 border-b border-line-subtle px-4 py-3"
+      aria-label="AI edit"
+    >
       <IconTile :icon="Sparkles" size="md" />
       <div class="min-w-0 flex-1">
         <h3 class="text-sm font-semibold text-fg">AI edit</h3>
@@ -143,7 +159,10 @@
           <p class="text-sm font-medium text-fg">{{ selected.name }}</p>
           <p class="mt-0.5 text-xs text-fg-muted">{{ selected.description }}</p>
         </div>
-        <p class="text-2xs text-fg-subtle">Preview uses a sample clip. You can change everything after.</p>
+        <p class="text-2xs text-fg-subtle">
+          {{ usingSample ? "This clip's video isn't on this computer, so this is a sample." : 'Shows the start of your clip.' }}
+          You can change everything after.
+        </p>
       </div>
       <TemplateGrid v-model="selectedId" :min="112" class="min-w-0 flex-1" @confirm="applyTemplate" />
     </section>

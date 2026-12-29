@@ -48,12 +48,19 @@ export async function captureSourceFrame(editor: EditorCore, time: number): Prom
 	return target;
 }
 
-/** Find the facecam with the face model that ships with the app. Runs locally. */
-export async function detectFacecam(editor: EditorCore, signal: AbortSignal): Promise<TemplateRegion | null> {
+type Frame = CanvasImageSource & { width: number; height: number };
+
+/**
+ * Find the facecam with the face model that ships with the app. Runs locally.
+ * `frameAt` gets a position in the clip from 0 to 1, and returns null to skip it.
+ */
+export async function detectFacecamInFrames(
+	frameAt: (position: number) => Promise<Frame | null>,
+	signal: AbortSignal,
+): Promise<TemplateRegion | null> {
 	const { createLocalFaceDetector } = await import("@/services/auto-framing/detector");
 	const detector = await createLocalFaceDetector();
 	try {
-		const duration = editor.timeline.getTotalDuration();
 		const tile = document.createElement("canvas");
 		const ctx = tile.getContext("2d", { willReadFrequently: true });
 		if (!ctx) return null;
@@ -61,9 +68,8 @@ export async function detectFacecam(editor: EditorCore, signal: AbortSignal): Pr
 		let frames = 0;
 		let aspect = 16 / 9;
 		for (let frame = 0; frame < SAMPLE_FRAMES; frame++) {
-			// Playback owns the decoder; leave it alone rather than make it stutter.
-			if (signal.aborted || editor.playback.getIsPlaying()) break;
-			const source = await captureSourceFrame(editor, ((frame + 0.5) / SAMPLE_FRAMES) * duration);
+			if (signal.aborted) break;
+			const source = await frameAt((frame + 0.5) / SAMPLE_FRAMES);
 			if (!source) continue;
 			frames++;
 			aspect = source.width / source.height;
@@ -97,6 +103,15 @@ export async function detectFacecam(editor: EditorCore, signal: AbortSignal): Pr
 	} finally {
 		detector.close();
 	}
+}
+
+export function detectFacecam(editor: EditorCore, signal: AbortSignal): Promise<TemplateRegion | null> {
+	const duration = editor.timeline.getTotalDuration();
+	return detectFacecamInFrames(
+		// Playback owns the decoder; leave it alone rather than make it stutter.
+		async (position) => (editor.playback.getIsPlaying() ? null : captureSourceFrame(editor, position * duration)),
+		signal,
+	);
 }
 
 /** Timeline second of the loudest reaction, read from the first clip on the main track. */

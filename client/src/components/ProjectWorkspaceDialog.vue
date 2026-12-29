@@ -611,6 +611,8 @@
     title: string;
     segments: { start_time: number; end_time: number }[];
     template?: string;
+    forceRawSource?: boolean;
+    sourcePath?: string;
   } | null>(null);
 
   // Quick Publish Wizard state
@@ -5144,11 +5146,15 @@
       segments = [{ start_time: startTime, end_time: endTime }];
     }
 
-    const clipTitle = clip.title || 'Untitled Clip';
-    if (skillEdit && (skillEdit.selectedVersion === 'raw' || template)) {
-      const rawSegments = skillEdit.rawSource.segments.map(({ start, end }) => ({ start_time: start, end_time: end }));
-      await openClipInNewProject(clipId, `${clipTitle} (Raw)`, startTime, endTime, rawSegments, true, skillEdit.rawSource.path, template);
-      return;
+    let clipTitle = clip.title || 'Untitled Clip';
+    // Templates cut the facecam and gameplay out of the original footage, never out of a finished build
+    let forceRawSource = !!template;
+    let sourcePath: string | undefined;
+    if (skillEdit) {
+      clipTitle = `${clipTitle} (Raw)`;
+      segments = skillEdit.rawSource.segments.map(({ start, end }) => ({ start_time: start, end_time: end }));
+      forceRawSource = true;
+      sourcePath = skillEdit.rawSource.path;
     }
 
     // Check if there are existing video editor projects for this clip
@@ -5165,6 +5171,8 @@
           title: clipTitle,
           segments,
           template,
+          forceRawSource,
+          sourcePath,
         };
         showExistingProjectDialog.value = true;
         return;
@@ -5175,7 +5183,7 @@
     }
 
     // No existing project - create a new video editor project
-    await openClipInNewProject(clipId, clipTitle, startTime, endTime, segments, false, undefined, template);
+    await openClipInNewProject(clipId, clipTitle, startTime, endTime, segments, forceRawSource, sourcePath, template);
   }
 
   // Open clip in a new video editor project
@@ -5314,8 +5322,8 @@
       pending.startTime,
       pending.endTime,
       pending.segments,
-      false,
-      undefined,
+      pending.forceRawSource,
+      pending.sourcePath,
       pending.template
     );
 
